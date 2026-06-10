@@ -1,7 +1,7 @@
 clear
 if [[ $1 == "re" ]]
 then
-    echo "------------RE-BUILD"------------
+    echo "------------RE-BUILD------------"
     rm -rf ./build/ ./arcade
     mkdir ./build/ && cd ./build/
     cmake .. -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release -Wno-dev
@@ -11,7 +11,7 @@ then
 
 elif [[ $1 == "d" ]]
 then
-    echo ""------------DEBUG"------------"
+    echo "------------DEBUG------------"
     rm -rf ./build/ ./arcade
     mkdir ./build/ && cd ./build/
     cmake .. -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Debug -Wno-dev
