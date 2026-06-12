@@ -293,4 +293,8 @@ FodyWeavers.xsd
 # JetBrains Rider
 *.sln.iml
 
+# Zappy project
 zappy_ref-v3.0.1/
+zappy_gui
+zappy_server
+
