@@ -5,7 +5,7 @@
 ** Map
 */
 
-#include "../include/Map.hpp"
+#include "Map.hpp"
 
 
 
