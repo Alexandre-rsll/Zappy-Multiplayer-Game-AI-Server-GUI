@@ -1,0 +1,146 @@
+/*
+** EPITECH PROJECT, 2026
+** zappy
+** File description:
+** Window
+*/
+
+#ifndef RAYLIB_CPP_WINDOW_HPP
+    #define RAYLIB_CPP_WINDOW_HPP
+
+#include "raylib.h"
+    #include "rlcpp/Camera2D.hpp"
+    #include "rlcpp/Camera3D.hpp"
+    #include "rlcpp/Color.hpp"
+    #include "rlcpp/Context.hpp"
+    #include "rlcpp/RLCPPException.hpp"
+    #include "rlcpp/Vec2X.hpp"
+
+namespace rlcpp {
+
+    class WindowRLCPPException : public RLCPPException {
+    public:
+        explicit WindowRLCPPException(const std::string &msg) : RLCPPException(msg) {}
+        explicit WindowRLCPPException(const std::string &msg, const std::exception &reason) : RLCPPException(msg, reason) {}
+
+    };
+
+    class Window {
+    public:
+        explicit Window(Vec2I size, const std::string &name);
+        ~Window();
+
+        [[nodiscard]]
+        bool shouldClose() const;
+        [[nodiscard]]
+        bool isReady() const;
+        [[nodiscard]]
+        bool isFullscreen() const;
+        [[nodiscard]]
+        bool isHidden() const;
+        [[nodiscard]]
+        bool isMinimized() const;
+        [[nodiscard]]
+        bool isMaximized() const;
+        [[nodiscard]]
+        bool isFocused() const;
+        [[nodiscard]]
+        bool isResized() const;
+
+        //bool isWindowState(int flags);
+        //void setWindowState(int flags);
+        //void clearWindowState();
+
+        [[nodiscard]]
+        Vec2I getScreenSize() const;
+        [[nodiscard]]
+        Vec2I getRenderSize() const;
+
+        void setEventWaitingState(bool enabled);
+        void setFullscreen(bool on);
+        void toggleBorderless();
+        void maximize();
+        void minimize();
+        void restore();
+
+        //void SetWindowIcon(Image image);
+        //void SetWindowIcons(Image *images, int count);
+
+        void setTitle(const std::string &newTitle);
+
+        [[nodiscard]]
+        Vec2F getPosition() const;
+        void setPosition(Vec2I newPos);
+        [[nodiscard]]
+        Vec2F getScaleDPI() const;
+
+        //void SetWindowMonitor(int monitor);
+        //int GetMonitorCount(void);
+        //int GetCurrentMonitor(void);
+        //Vector2 GetMonitorPosition(int monitor);
+        //int GetMonitorWidth(int monitor);
+        //int GetMonitorHeight(int monitor);
+        //int GetMonitorPhysicalWidth(int monitor);
+        //int GetMonitorPhysicalHeight(int monitor);
+        //int GetMonitorRefreshRate(int monitor);
+        //const char *GetMonitorName(int monitor);
+
+        void setMinSize(Vec2I minSize);
+        void setMaxSize(Vec2I maxSize);
+        void setSize(Vec2I size);
+
+        void setOpacity(float opacity);
+
+        void makeFocused();
+
+        //void *GetWindowHandle(void);
+        //void SetClipboardText(const char *text);
+        // const char *GetClipboardText(void);
+        //Image GetClipboardImage(void);
+
+        void setCursorVisibility(bool visible);
+        [[nodiscard]]
+        bool getCursorVisibility() const;
+        void enableCursor();
+        void disableCursor();
+        bool isCursorOnScreen();
+
+        void clearBackground(Color color);
+        void beginDrawing();
+        void endDrawing();
+
+        void beginMode2D(const Camera2D &camera);
+        void endMode2D();
+        void beginMode3D(const Camera3D &camera);
+        void endMode3D();
+        void beginTextureMode(const RenderTexture2D &texture);
+        void endTextureMode();
+
+
+
+    private:
+        static inline bool initialized = false;
+    };
+
+    template<method<Window> S, method<Window> E>
+    using WindowContext = Context<Window, S, E>;
+
+    using WindowDrawingContext = WindowContext<
+        [](Window &win) { win.beginDrawing(); },
+        [](Window &win) { win.endDrawing(); }
+    >;
+
+    template<Camera2D &camera>
+    using WindowMode2DContext = WindowContext<
+        [](Window &win) { win.beginMode2D(camera); },
+        [](Window &win) { win.endDrawing(); }
+    >;
+
+    template<Camera3D &camera>
+    using WindowMode3DContext = WindowContext<
+        [](Window &win) { win.beginMode3D(camera); },
+        [](Window &win) { win.endDrawing(); }
+    >;
+}
+
+#endif //RAYLIB_CPP_WINDOW_HPP
