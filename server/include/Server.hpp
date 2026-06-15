@@ -58,8 +58,6 @@ namespace server
         std::vector<struct pollfd> _pollFds;
         std::unordered_map<int, std::unique_ptr<Client>> _clients;
         bool _pollChanges = false;
-
-        bool _running;
     };
 } // server
 

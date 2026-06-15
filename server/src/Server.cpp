@@ -11,15 +11,24 @@
 #include <poll.h>
 #include <iostream>
 #include <stdexcept>
+#include <csignal>
 
 #include "Server.hpp"
 
 namespace server
 {
-    Server::Server(ServerConfig config) : _cfg(std::move(config)), _running(true)
+    static bool running = false;
+
+    void stop(UNUSED int sig)
+    {
+        running = false;
+    }
+
+    Server::Server(ServerConfig config) : _cfg(std::move(config))
     {
         _setupServer();
         _setupPoll();
+        running = true;
     }
 
     Server::~Server()
@@ -68,7 +77,8 @@ namespace server
 
     void Server::run()
     {
-        while (_running) {
+        signal(SIGINT, stop);
+        while (running) {
             if (_pollChanges)
                 _setupPoll();
             // TODO block poll until world timeout in ms
