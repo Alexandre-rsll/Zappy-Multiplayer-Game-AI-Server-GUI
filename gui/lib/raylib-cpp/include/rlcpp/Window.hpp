@@ -127,6 +127,14 @@ namespace rlcpp {
         //VrStereoConfig LoadVrStereoConfig(VrDeviceInfo device);
         //void UnloadVrStereoConfig(VrStereoConfig config);
 
+        void setTargetFPS(int fps);
+        [[nodiscard]]
+        float getFrameTime() const;
+        [[nodiscard]]
+        double getTime() const;
+        [[nodiscard]]
+        int getFPS() const;
+
         Window(const Window &) = delete;
         Window &operator=(const Window &) = delete;
         Window(Window &&other) = delete;

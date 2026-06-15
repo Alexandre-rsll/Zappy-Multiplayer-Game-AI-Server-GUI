@@ -246,4 +246,23 @@ namespace rlcpp {
         EndMode3D();
     }
 
+    int Window::getFPS() const
+    {
+        return GetFPS();
+    }
+
+    double Window::getTime() const
+    {
+        return GetTime();
+    }
+
+    float Window::getFrameTime() const
+    {
+        return GetFrameTime();
+    }
+
+    void Window::setTargetFPS(int fps)
+    {
+        SetTargetFPS(fps);
+    }
 }
