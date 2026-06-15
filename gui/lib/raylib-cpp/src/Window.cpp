@@ -386,4 +386,23 @@ namespace rlcpp {
     {
         SetMouseScale(scale.x, scale.y);
     }
+
+    void Window::drawPixel(const Pixel &pixel)
+    {
+        DrawPixel(
+            pixel.getPosition().x,
+            pixel.getPosition().y,
+            RaylibMappingUtil::mapToRaylib(pixel.getColor())
+        );
+    }
+
+    void Window::drawLine(const Line &line)
+    {
+        DrawLineEx(
+            RaylibMappingUtil::mapToRaylib(line.getP1()),
+            RaylibMappingUtil::mapToRaylib(line.getP2()),
+            line.getThickness(),
+            RaylibMappingUtil::mapToRaylib(line.getColor())
+        );
+    }
 }

@@ -1,0 +1,14 @@
+/*
+** EPITECH PROJECT, 2026
+** zappy
+** File description:
+** Shapes
+*/
+
+#ifndef ZAPPY_SHAPES_HPP
+    #define ZAPPY_SHAPES_HPP
+
+    #include "rlcpp/shapes/Pixel.hpp"
+    #include "rlcpp/shapes/Line.hpp"
+
+#endif //ZAPPY_SHAPES_HPP

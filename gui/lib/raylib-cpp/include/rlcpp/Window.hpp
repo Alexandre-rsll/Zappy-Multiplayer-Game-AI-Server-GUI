@@ -19,6 +19,7 @@
     #include "rlcpp/MouseButton.hpp"
     #include "rlcpp/MouseCursor.hpp"
     #include "rlcpp/Vec2X.hpp"
+    #include "rlcpp/shapes/Shapes.hpp"
 
 namespace rlcpp {
 
@@ -199,6 +200,9 @@ namespace rlcpp {
 
         //void UpdateCamera(Camera *camera, int mode);
         //void UpdateCameraPro(Camera *camera, Vector3 movement, Vector3 rotation, float zoom);
+
+        void drawPixel(const Pixel &pixel);
+        void drawLine(const Line &line);
 
         Window(const Window &) = delete;
         Window &operator=(const Window &) = delete;
