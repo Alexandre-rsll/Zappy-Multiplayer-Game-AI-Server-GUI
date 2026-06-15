@@ -16,6 +16,8 @@
     #include "rlcpp/Context.hpp"
     #include "rlcpp/Key.hpp"
     #include "rlcpp/RLCPPException.hpp"
+    #include "rlcpp/MouseButton.hpp"
+    #include "rlcpp/MouseCursor.hpp"
     #include "rlcpp/Vec2X.hpp"
 
 namespace rlcpp {
@@ -165,21 +167,20 @@ namespace rlcpp {
         //int SetGamepadMappings(const char *mappings);
         //void SetGamepadVibration(int gamepad, float leftMotor, float rightMotor, float duration);
 
-        //TODO
-        //bool IsMouseButtonPressed(int button);
-        //bool IsMouseButtonDown(int button);
-        //bool IsMouseButtonReleased(int button);
-        //bool IsMouseButtonUp(int button);
-        //int GetMouseX(void);
-        //int GetMouseY(void);
-        //Vector2 GetMousePosition(void);
-        //Vector2 GetMouseDelta(void);
-        //void SetMousePosition(int x, int y);
-        //void SetMouseOffset(int offsetX, int offsetY);
-        //void SetMouseScale(float scaleX, float scaleY);
-        //float GetMouseWheelMove(void);
-        //Vector2 GetMouseWheelMoveV(void);
-        //void SetMouseCursor(int cursor);
+        bool isMouseButtonPressed(MouseButton button);
+        bool isMouseButtonDown(MouseButton button);
+        bool isMouseButtonReleased(MouseButton button);
+        bool isMouseButtonUp(MouseButton button);
+        int getMouseX();
+        int getMouseY();
+        Vec2F getMousePosition();
+        Vec2F getMouseDelta();
+        void setMousePosition(const Vec2I &pos);
+        void setMouseOffset(const Vec2I &offset);
+        void setMouseScale(const Vec2F &scale);
+        float getMouseWheelMove();
+        Vec2F getMouseWheelMoveV();
+        void setMouseCursor(MouseCursor cursor);
 
         //int GetTouchX(void);
         //int GetTouchY(void);

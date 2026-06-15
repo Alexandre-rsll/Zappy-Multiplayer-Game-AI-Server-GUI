@@ -317,4 +317,73 @@ namespace rlcpp {
         return RaylibMappingUtil::mapFromRaylib(static_cast<KeyboardKey>(GetKeyPressed()));
     }
 
+    Vec2F Window::getMouseDelta()
+    {
+        return RaylibMappingUtil::mapFromRaylib(GetMouseDelta());
+    }
+
+    int Window::getMouseY()
+    {
+        return GetMouseY();
+    }
+
+    int Window::getMouseX()
+    {
+        return GetMouseX();
+    }
+
+    Vec2F Window::getMousePosition()
+    {
+        return RaylibMappingUtil::mapFromRaylib(GetMousePosition());
+    }
+
+    float Window::getMouseWheelMove()
+    {
+        return GetMouseWheelMove();
+    }
+
+    Vec2F Window::getMouseWheelMoveV()
+    {
+        return RaylibMappingUtil::mapFromRaylib(GetMouseWheelMoveV());
+    }
+
+    bool Window::isMouseButtonDown(MouseButton button)
+    {
+        return IsMouseButtonDown(RaylibMappingUtil::mapToRaylib(button));
+    }
+
+    bool Window::isMouseButtonPressed(MouseButton button)
+    {
+        return IsMouseButtonPressed(RaylibMappingUtil::mapToRaylib(button));
+    }
+
+    bool Window::isMouseButtonReleased(MouseButton button)
+    {
+        return IsMouseButtonReleased(RaylibMappingUtil::mapToRaylib(button));
+    }
+
+    bool Window::isMouseButtonUp(MouseButton button)
+    {
+        return IsMouseButtonUp(RaylibMappingUtil::mapToRaylib(button));
+    }
+
+    void Window::setMouseOffset(const Vec2I &offset)
+    {
+        SetMouseOffset(offset.x, offset.y);
+    }
+
+    void Window::setMouseCursor(MouseCursor cursor)
+    {
+        SetMouseCursor(RaylibMappingUtil::mapToRaylib(cursor));
+    }
+
+    void Window::setMousePosition(const Vec2I &pos)
+    {
+        SetMousePosition(pos.x, pos.y);
+    }
+
+    void Window::setMouseScale(const Vec2F &scale)
+    {
+        SetMouseScale(scale.x, scale.y);
+    }
 }

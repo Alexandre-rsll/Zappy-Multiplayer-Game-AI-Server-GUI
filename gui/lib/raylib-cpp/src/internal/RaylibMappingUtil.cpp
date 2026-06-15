@@ -7,8 +7,6 @@
 
 #include "internal/RaylibMappingUtil.hpp"
 
-
-
 namespace rlcpp {
     ::Camera2D RaylibMappingUtil::mapToRaylib(const Camera2D &camera2D)
     {
@@ -114,5 +112,25 @@ namespace rlcpp {
     Key RaylibMappingUtil::mapFromRaylib(const KeyboardKey &keyboardKey)
     {
         return static_cast<Key>(keyboardKey);
+    }
+
+    ::MouseButton RaylibMappingUtil::mapToRaylib(const MouseButton &button)
+    {
+        return static_cast<::MouseButton>(button);
+    }
+
+    MouseButton RaylibMappingUtil::mapFromRaylib(const ::MouseButton &button)
+    {
+        return static_cast<MouseButton>(button);
+    }
+
+    ::MouseCursor RaylibMappingUtil::mapToRaylib(const MouseCursor &cursor)
+    {
+        return static_cast<::MouseCursor>(cursor);
+    }
+
+    MouseCursor RaylibMappingUtil::mapFromRaylib(const ::MouseCursor &cursor)
+    {
+        return static_cast<MouseCursor>(cursor);
     }
 }

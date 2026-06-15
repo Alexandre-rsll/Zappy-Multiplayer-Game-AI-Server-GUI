@@ -13,6 +13,8 @@
     #include "rlcpp/Camera3D.hpp"
     #include "rlcpp/Vec3X.hpp"
     #include "rlcpp/Key.hpp"
+    #include "rlcpp/MouseButton.hpp"
+    #include "rlcpp/MouseCursor.hpp"
 
 namespace rlcpp {
     class RaylibMappingUtil {
@@ -49,6 +51,16 @@ namespace rlcpp {
         static KeyboardKey mapToRaylib(const Key &key);
         [[nodiscard]]
         static Key mapFromRaylib(const KeyboardKey &keyboardKey);
+
+        [[nodiscard]]
+        static ::MouseButton mapToRaylib(const MouseButton &button);
+        [[nodiscard]]
+        static MouseButton mapFromRaylib(const ::MouseButton &button);
+
+        [[nodiscard]]
+        static ::MouseCursor mapToRaylib(const MouseCursor &cursor);
+        [[nodiscard]]
+        static MouseCursor mapFromRaylib(const ::MouseCursor &cursor);
     };
 }
 
