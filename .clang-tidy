@@ -4,9 +4,10 @@ Checks: >
   modernize-*,
   readability-*,
   cppcoreguidelines-*,
-  clang-analyzer-*
-  -modernize-use-if-init
-  -modernize-use-trailing-return-type
+  clang-analyzer-*,
+  -modernize-use-if-init,
+  -modernize-use-trailing-return-type,
+  -performance-avoid-endl
 
 WarningsAsErrors: '*'
 
