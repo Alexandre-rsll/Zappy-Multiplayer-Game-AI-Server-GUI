@@ -197,6 +197,7 @@ namespace server
     void Server::_assignClientToTeamGUI(Client &client)
     {
         client.setState(ClientState::GUI);
+        std::cout << "[server]: fd=" << client.fd() << " is a GUI client" << std::endl;
 
         // TODO send all the data to the GUI client with client.pushResponse(msg);
 
