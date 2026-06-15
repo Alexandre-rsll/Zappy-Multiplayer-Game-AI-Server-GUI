@@ -185,7 +185,7 @@ namespace server
             _pollChanges = true;
     }
 
-    void Server::_assignClientToTeam(Client &client, std::string &teamName)
+    void Server::_assignClientToTeam(Client &client, const std::string &teamName)
     {
         if (teamName == "GRAPHIC") {
             _assignClientToTeamGUI(client);

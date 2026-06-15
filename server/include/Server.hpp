@@ -49,7 +49,7 @@ namespace server
         void _readClient(Client &client);
         void _writeToClient(Client &client);
 
-        void _assignClientToTeam(Client &client, std::string &teamName);
+        void _assignClientToTeam(Client &client, const std::string &teamName);
         void _assignClientToTeamGUI(Client &client);
 
         ServerConfig _cfg;
