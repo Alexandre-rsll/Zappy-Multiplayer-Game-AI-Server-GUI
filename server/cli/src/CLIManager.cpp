@@ -45,7 +45,22 @@ namespace cli {
 
             const CLIOption *option = optionByKey.at(param);
             std::optional<std::string> value = std::nullopt;
+            if (option->hasMultipleValues) {
+                std::vector<std::string> values;
+                std::size_t j = i + 1;
 
+                while (j < params.size() && !optionByKey.contains(params[j])) {
+                    values.push_back(params[j]);
+                    ++j;
+                }
+
+                if (values.empty())
+                    throw CLIManagerException("Missing value for option: " + param);
+
+                _results[option->key] = CLIOptionConfig(option->key, true, values);
+                i = j - 1;
+                continue;
+            }
             if (option->hasValue) {
                 if (i + 1 >= params.size())
                     throw CLIManagerException("Missing value for option: " + param);
