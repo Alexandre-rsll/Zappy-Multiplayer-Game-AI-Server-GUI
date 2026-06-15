@@ -20,8 +20,8 @@ namespace cli {
         std::string key;
         std::string description = "No description";
         bool hasValue = false;
+        bool hasMultipleValues = false;
         bool isOptional = false;
-        std::optional<std::string> defaultValue;
     };
 
 
@@ -42,15 +42,15 @@ namespace cli {
             return *this;
         }
 
-        CLIOptionBuilder &setIsOptional(const bool isOptional)
+        CLIOptionBuilder &setHasMultipleValues(const bool hasMultipleValues)
         {
-            _config.isOptional = isOptional;
+            _config.hasMultipleValues = hasMultipleValues;
             return *this;
         }
 
-        CLIOptionBuilder &setDefaultValue(const std::optional<std::string> &defaultValue)
+        CLIOptionBuilder &setIsOptional(const bool isOptional)
         {
-            _config.defaultValue = defaultValue;
+            _config.isOptional = isOptional;
             return *this;
         }
 
