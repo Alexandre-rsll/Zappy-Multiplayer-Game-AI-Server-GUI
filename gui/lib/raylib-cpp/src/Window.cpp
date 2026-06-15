@@ -243,7 +243,6 @@ namespace rlcpp {
 
     void Window::endMode3D()
     {
-        RenderTexture2D
         EndMode3D();
     }
 

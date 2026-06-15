@@ -8,7 +8,7 @@
 #ifndef RAYLIB_CPP_WINDOW_HPP
     #define RAYLIB_CPP_WINDOW_HPP
 
-#include "raylib.h"
+    #include "raylib.h"
     #include "rlcpp/Camera2D.hpp"
     #include "rlcpp/Camera3D.hpp"
     #include "rlcpp/Color.hpp"
@@ -115,8 +115,22 @@ namespace rlcpp {
         void endMode3D();
         void beginTextureMode(const RenderTexture2D &texture);
         void endTextureMode();
+        void beginShaderMode(const Shader &shader);
+        void endShaderMode();
 
+        //void BeginBlendMode(int mode);
+        //void EndBlendMode();
+        //void BeginScissorMode(int x, int y, int width, int height);
+        //void EndScissorMode(void);
+        //void BeginVrStereoMode(VrStereoConfig config);
+        //void EndVrStereoMode(void);
+        //VrStereoConfig LoadVrStereoConfig(VrDeviceInfo device);
+        //void UnloadVrStereoConfig(VrStereoConfig config);
 
+        Window(const Window &) = delete;
+        Window &operator=(const Window &) = delete;
+        Window(Window &&other) = delete;
+        Window &operator=(Window &&other) = delete;
 
     private:
         static inline bool initialized = false;
