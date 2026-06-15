@@ -8,6 +8,7 @@
 #ifndef RAYLIB_CPP_WINDOW_HPP
     #define RAYLIB_CPP_WINDOW_HPP
 
+    #include "rlcpp/Shader.hpp"
     #include "raylib.h"
     #include "rlcpp/Camera2D.hpp"
     #include "rlcpp/Camera3D.hpp"

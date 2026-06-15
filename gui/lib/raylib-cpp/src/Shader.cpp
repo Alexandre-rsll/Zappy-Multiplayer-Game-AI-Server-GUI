@@ -10,14 +10,10 @@
 
 #include "raylib.h"
 
-#include "rlcpp/Shader.hpp"
+#include "internal/ShaderImpl.hpp"
 #include "internal/RaylibMappingUtil.hpp"
 
 namespace rlcpp {
-
-    struct Shader::Impl {
-        ::Shader shader;
-    };
 
     Shader::Shader(const ShaderCode &shaderCode)
     {

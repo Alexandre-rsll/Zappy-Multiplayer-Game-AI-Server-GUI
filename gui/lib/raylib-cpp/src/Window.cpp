@@ -8,6 +8,7 @@
 #include "rlcpp/Window.hpp"
 #include "raylib.h"
 #include "internal/RaylibMappingUtil.hpp"
+#include "internal/ShaderImpl.hpp"
 
 namespace rlcpp {
 
@@ -265,4 +266,15 @@ namespace rlcpp {
     {
         SetTargetFPS(fps);
     }
+
+    void Window::beginShaderMode(const Shader &shader)
+    {
+        BeginShaderMode(shader.getImpl().shader);
+    }
+
+    void Window::endShaderMode()
+    {
+        EndShaderMode();
+    }
+
 }

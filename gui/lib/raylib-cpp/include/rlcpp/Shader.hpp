@@ -65,6 +65,7 @@ namespace rlcpp {
 
         void setValue(const std::string &name, int value);
         void setValue(const std::string &name, const std::vector<int> &values);
+
     private:
         struct Impl;
         std::unique_ptr<Impl> _impl;
@@ -82,6 +83,9 @@ namespace rlcpp {
         static bool _isValidImpl(const Impl &impl);
         static void _assertValidImpl(const Impl &impl);
 
+    public:
+        [[nodiscard]]
+        const Impl &getImpl() const { return *_impl; };
     };
 }
 
