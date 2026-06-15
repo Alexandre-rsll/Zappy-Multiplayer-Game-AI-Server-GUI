@@ -277,4 +277,44 @@ namespace rlcpp {
         EndShaderMode();
     }
 
+    char Window::getPressedChar()
+    {
+        return GetCharPressed();
+    }
+
+    bool Window::isKeyDown(Key key) const
+    {
+        return IsKeyDown(RaylibMappingUtil::mapToRaylib(key));
+    }
+
+    bool Window::isKeyPressed(Key key) const
+    {
+        return IsKeyPressed(RaylibMappingUtil::mapToRaylib(key));
+    }
+
+    bool Window::isKeyPressedRepeat(Key key) const
+    {
+        return IsKeyPressedRepeat(RaylibMappingUtil::mapToRaylib(key));
+    }
+
+    bool Window::isKeyReleased(Key key) const
+    {
+        return IsKeyReleased(RaylibMappingUtil::mapToRaylib(key));
+    }
+
+    bool Window::isKeyUp(Key key) const
+    {
+        return IsKeyUp(RaylibMappingUtil::mapToRaylib(key));
+    }
+
+    void Window::setExitKey(Key key)
+    {
+        SetExitKey(RaylibMappingUtil::mapToRaylib(key));
+    }
+
+    Key Window::getPressedKey()
+    {
+        return RaylibMappingUtil::mapFromRaylib(static_cast<KeyboardKey>(GetKeyPressed()));
+    }
+
 }

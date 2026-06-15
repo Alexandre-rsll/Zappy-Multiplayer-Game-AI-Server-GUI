@@ -14,6 +14,7 @@
     #include "rlcpp/Camera3D.hpp"
     #include "rlcpp/Color.hpp"
     #include "rlcpp/Context.hpp"
+    #include "rlcpp/Key.hpp"
     #include "rlcpp/RLCPPException.hpp"
     #include "rlcpp/Vec2X.hpp"
 
@@ -135,6 +136,22 @@ namespace rlcpp {
         double getTime() const;
         [[nodiscard]]
         int getFPS() const;
+
+        [[nodiscard]]
+        bool isKeyPressed(Key key) const;
+        [[nodiscard]]
+        bool isKeyPressedRepeat(Key key) const;
+        [[nodiscard]]
+        bool isKeyDown(Key key) const;
+        [[nodiscard]]
+        bool isKeyReleased(Key key) const;
+        [[nodiscard]]
+        bool isKeyUp(Key key) const;
+        [[nodiscard]]
+        Key getPressedKey();
+        [[nodiscard]]
+        char getPressedChar();
+        void setExitKey(Key key);
 
         Window(const Window &) = delete;
         Window &operator=(const Window &) = delete;

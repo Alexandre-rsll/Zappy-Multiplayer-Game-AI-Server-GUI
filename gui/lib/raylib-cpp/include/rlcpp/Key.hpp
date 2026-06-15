@@ -7,6 +7,7 @@
 
 #ifndef ZAPPY_KEY_HPP
     #define ZAPPY_KEY_HPP
+#include <string>
 
 namespace rlcpp {
     enum class Key : int {
@@ -128,6 +129,15 @@ namespace rlcpp {
         Menu            = 5,        // Key: Android menu button
         VolumeUp        = 24,       // Key: Android volume up button
         VolumeDown      = 25        // Key: Android volume down button
+    };
+
+    class KeyUtil {
+    public:
+        explicit KeyUtil() = delete;
+        ~KeyUtil() = default;
+
+        [[nodiscard]]
+        static std::string getKeyName(Key key);
     };
 }
 
