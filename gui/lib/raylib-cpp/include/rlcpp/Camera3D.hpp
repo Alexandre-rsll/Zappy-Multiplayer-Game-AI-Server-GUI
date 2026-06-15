@@ -8,16 +8,54 @@
 #ifndef RAYLIB_CPP_CAMERA3D_HPP
     #define RAYLIB_CPP_CAMERA3D_HPP
 
+    #include <memory>
+
     #include "rlcpp/Vec3X.hpp"
 
 namespace rlcpp {
-    typedef struct Camera3D {
-        Vec3F position;
-        Vec3F target;
-        Vec3F up;
-        float fovy;
-        int projection;
-    } Camera3D;
+    enum class CameraMode {
+        Custom = 0,              // Camera custom, controlled by user (UpdateCamera() does nothing)
+        Free,                    // Camera free mode
+        Orbital,                 // Camera orbital, around target, zoom supported
+        FirstPerson,             // Camera first person
+        ThirdPerson              // Camera third person
+    };
+
+    class Camera3D {
+        struct Impl;
+    public:
+        explicit Camera3D(std::unique_ptr<Impl> impl);
+        explicit Camera3D();
+        explicit Camera3D(Vec3F position, Vec3F target, Vec3F up, float fovy, int projection);
+        ~Camera3D() = default;
+
+        [[nodiscard]]
+        Vec3F getPosition() const;
+        void setPosition(const Vec3F &position);
+        [[nodiscard]]
+        Vec3F getTarget() const;
+        void setTarget(const Vec3F &target);
+        [[nodiscard]]
+        Vec3F getUp() const;
+        void setUp(const Vec3F &up);
+        [[nodiscard]]
+        float getFovY() const;
+        void setFovY(float fovy);
+        [[nodiscard]]
+        int getProjection() const;
+        void setProjection(int projection);
+
+        void updateMode(CameraMode mode);
+        void update(const Vec3F &movement, const Vec3F &rotation, float zoom);
+
+    private:
+        std::unique_ptr<Impl> _impl{};
+
+    public:
+        [[nodiscard]]
+        const Impl &getImpl() const;
+    };
+
 }
 
 #endif //RAYLIB_CPP_CAMERA3D_HPP

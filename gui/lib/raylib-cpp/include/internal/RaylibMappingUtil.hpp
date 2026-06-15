@@ -61,6 +61,11 @@ namespace rlcpp {
         static ::MouseCursor mapToRaylib(const MouseCursor &cursor);
         [[nodiscard]]
         static MouseCursor mapFromRaylib(const ::MouseCursor &cursor);
+
+        [[nodiscard]]
+        static ::CameraMode mapToRaylib(const CameraMode &cameraMode);
+        [[nodiscard]]
+        static CameraMode mapFromRaylib(const ::CameraMode &cameraMode);
     };
 }
 

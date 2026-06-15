@@ -4,4 +4,5 @@ target_sources(${PROJECT_NAME} PRIVATE
         Window.cpp
         Shader.cpp
         Key.cpp
+        Camera3D.cpp
 )

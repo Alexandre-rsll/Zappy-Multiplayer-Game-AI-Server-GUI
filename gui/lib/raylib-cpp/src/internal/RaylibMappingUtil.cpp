@@ -6,6 +6,7 @@
 */
 
 #include "internal/RaylibMappingUtil.hpp"
+#include "internal/Camera3DImpl.hpp"
 
 namespace rlcpp {
     ::Camera2D RaylibMappingUtil::mapToRaylib(const Camera2D &camera2D)
@@ -20,13 +21,13 @@ namespace rlcpp {
 
     Camera3D RaylibMappingUtil::mapFromRaylib(const ::Camera3D &camera3D)
     {
-        return Camera3D {
-            .position = mapFromRaylib(camera3D.position),
-            .target = mapFromRaylib(camera3D.target),
-            .up = mapFromRaylib(camera3D.up),
-            .fovy = camera3D.fovy,
-            .projection = camera3D.projection
-        };
+        return Camera3D(
+            mapFromRaylib(camera3D.position),
+            mapFromRaylib(camera3D.target),
+            mapFromRaylib(camera3D.up),
+            camera3D.fovy,
+            camera3D.projection
+        );
     }
 
     Camera2D RaylibMappingUtil::mapFromRaylib(const ::Camera2D &camera2D)
@@ -68,13 +69,7 @@ namespace rlcpp {
 
     ::Camera3D RaylibMappingUtil::mapToRaylib(const Camera3D &camera3D)
     {
-        return ::Camera3D {
-            .position = mapToRaylib(camera3D.position),
-            .target = mapToRaylib(camera3D.target),
-            .up = mapToRaylib(camera3D.up),
-            .fovy = camera3D.fovy,
-            .projection = camera3D.projection
-        };
+        return camera3D.getImpl().camera;
     }
 
     ::Color RaylibMappingUtil::mapToRaylib(const Color &color)
@@ -132,5 +127,15 @@ namespace rlcpp {
     MouseCursor RaylibMappingUtil::mapFromRaylib(const ::MouseCursor &cursor)
     {
         return static_cast<MouseCursor>(cursor);
+    }
+
+    ::CameraMode RaylibMappingUtil::mapToRaylib(const CameraMode &cameraMode)
+    {
+        return static_cast<::CameraMode>(cameraMode);
+    }
+
+    CameraMode RaylibMappingUtil::mapFromRaylib(const ::CameraMode &cameraMode)
+    {
+        return static_cast<CameraMode>(cameraMode);
     }
 }
