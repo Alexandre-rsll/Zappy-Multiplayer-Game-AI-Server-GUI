@@ -20,13 +20,13 @@ namespace logger {
     const Color Color::Grey = Color(0x9C9C9C);
     const Color Color::Reset = Color();
 
-    std::ostream &operator<<(std::ostream &os, const Color &color) {
+    std::ostream& operator<<(std::ostream& os, const Color& color)
+    {
         if (color.isReset()) {
             return os << "\033[0m";
         }
-        return os << "\033[38;2;"
-               << static_cast<int>(color.getR()) << ';'
-               << static_cast<int>(color.getG()) << ';'
-               << static_cast<int>(color.getB()) << "m";
+        return os << "\033[38;2;" << static_cast<int>(color.getR()) << ';'
+                  << static_cast<int>(color.getG()) << ';'
+                  << static_cast<int>(color.getB()) << "m";
     }
-}
+} // namespace logger

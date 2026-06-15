@@ -14,13 +14,11 @@ namespace logger {
     const Level Level::warning = Level("WARN", 20, Color::Orange);
     const Level Level::error = Level("ERROR", 30, Color::Red);
 
-    const Level &Level::defaultLevel =
-        #ifdef DEBUG
-            Level::debug;
-        #else //DEBUG
-            Level::info;
-        #endif //DEBUG
+    const Level& Level::defaultLevel =
+#ifdef DEBUG
+        Level::debug;
+#else  // DEBUG
+        Level::info;
+#endif // DEBUG
 
-
-
-}
+} // namespace logger
