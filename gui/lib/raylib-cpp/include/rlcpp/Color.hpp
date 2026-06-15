@@ -10,10 +10,10 @@
 
 namespace rlcpp {
     struct Color {
-        int r;
-        int g;
-        int b;
-        int a;
+        unsigned char r;
+        unsigned char g;
+        unsigned char b;
+        unsigned char a;
     };
 }
 

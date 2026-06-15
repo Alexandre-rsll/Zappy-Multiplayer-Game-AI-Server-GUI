@@ -12,6 +12,8 @@
 
 namespace rlcpp {
 
+    bool Window::initialized = false;
+
     Window::Window(const Vec2I size, const std::string &name)
     {
         if (initialized) {
@@ -405,4 +407,15 @@ namespace rlcpp {
             RaylibMappingUtil::mapToRaylib(line.getColor())
         );
     }
+
+    void Window::endTextureMode()
+    {
+        //TODO
+    }
+
+    void Window::beginTextureMode(const RenderTexture2D &texture)
+    {
+        //TODO
+    }
+
 }

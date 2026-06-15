@@ -7,9 +7,23 @@
 
 #include <iostream>
 
-#include "gui_cli/MainRunner.hpp"
+#include "rlcpp/Color.hpp"
+#include "rlcpp/Vec2X.hpp"
+#include "rlcpp/Window.hpp"
 
-int main(int ac, char **av)
+int main()
 {
-    return gui::MainRunner::run(ac, av);
+    rlcpp::Window window(rlcpp::Vec2I{1080, 720}, "fallus");
+
+    window.setTargetFPS(60);
+    window.setExitKey(rlcpp::Key::Escape);
+
+    while (!window.shouldClose()) {
+        rlcpp::WindowDrawingContext ctx(window);
+
+        window.clearBackground(rlcpp::Color{255, 255, 200, 255});
+    }
+
+    std::cout << "Hello World" << std::endl;
+    return 0;
 }

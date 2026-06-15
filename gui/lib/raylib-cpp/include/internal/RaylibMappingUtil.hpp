@@ -13,6 +13,7 @@
     #include "rlcpp/Camera3D.hpp"
     #include "rlcpp/Vec3X.hpp"
     #include "rlcpp/Key.hpp"
+    #include "rlcpp/Color.hpp"
     #include "rlcpp/MouseButton.hpp"
     #include "rlcpp/MouseCursor.hpp"
 

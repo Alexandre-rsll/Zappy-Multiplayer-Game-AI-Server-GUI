@@ -16,6 +16,9 @@ add_subdirectory(src)
 target_link_libraries(${PROJECT_NAME} PRIVATE gui_cli)
 
 add_subdirectory(lib)
+
+target_link_libraries(${PROJECT_NAME} PUBLIC rlcpp)
+
 set_target_properties(${PROJECT_NAME} PROPERTIES
         OUTPUT_NAME "${PROJECT_NAME}"
         PREFIX "zappy_"

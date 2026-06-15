@@ -9,9 +9,9 @@
     #define RAYLIB_CPP_WINDOW_HPP
 
     #include "rlcpp/Shader.hpp"
-    #include "raylib.h"
     #include "rlcpp/Camera2D.hpp"
     #include "rlcpp/Camera3D.hpp"
+    #include "rlcpp/RenderTexture2D.hpp"
     #include "rlcpp/Color.hpp"
     #include "rlcpp/Context.hpp"
     #include "rlcpp/Key.hpp"
@@ -210,28 +210,94 @@ namespace rlcpp {
         Window &operator=(Window &&other) = delete;
 
     private:
-        static inline bool initialized = false;
+        static bool initialized;
     };
 
-    template<method<Window> S, method<Window> E>
-    using WindowContext = Context<Window, S, E>;
+    struct WindowOps {
+        static void beginDrawing(Window& w) {
+            w.beginDrawing();
+        }
 
-    using WindowDrawingContext = WindowContext<
-        [](Window &win) { win.beginDrawing(); },
-        [](Window &win) { win.endDrawing(); }
-    >;
+        static void endDrawing(Window& w) {
+            w.endDrawing();
+        }
 
-    template<Camera2D &camera>
-    using WindowMode2DContext = WindowContext<
-        [](Window &win) { win.beginMode2D(camera); },
-        [](Window &win) { win.endDrawing(); }
-    >;
+        static void beginMode2D(Window &w, Camera2D &cam) {
+            w.beginMode2D(cam);
+        }
 
-    template<Camera3D &camera>
-    using WindowMode3DContext = WindowContext<
-        [](Window &win) { win.beginMode3D(camera); },
-        [](Window &win) { win.endDrawing(); }
-    >;
+        static void endMode2D(Window &w) {
+            w.endMode2D();
+        }
+
+        static void beginMode3D(Window &w, Camera3D &cam) {
+            w.beginMode3D(cam);
+        }
+
+        static void endMode3D(Window &w) {
+            w.endMode3D();
+        }
+    };
+
+    class WindowDrawingContext {
+    public:
+        explicit WindowDrawingContext(Window &w)
+            : _w(w)
+        {
+            WindowOps::beginDrawing(_w);
+        }
+
+        ~WindowDrawingContext() {
+            WindowOps::endDrawing(_w);
+        }
+
+        WindowDrawingContext(const WindowDrawingContext &) = delete;
+        WindowDrawingContext &operator=(const WindowDrawingContext &) = delete;
+
+    private:
+        Window &_w;
+    };
+
+    class WindowMode2DContext {
+    public:
+        WindowMode2DContext(Window &w, Camera2D &cam)
+            : _w(w), _cam(cam)
+        {
+            WindowOps::beginMode2D(_w, _cam);
+        }
+
+        ~WindowMode2DContext() {
+            WindowOps::endMode2D(_w);
+        }
+
+        WindowMode2DContext(const WindowMode2DContext &) = delete;
+        WindowMode2DContext &operator=(const WindowMode2DContext &) = delete;
+
+    private:
+        Window &_w;
+        Camera2D &_cam;
+    };
+
+    class WindowMode3DContext {
+    public:
+        WindowMode3DContext(Window &w, Camera3D &cam)
+            : _w(w), _cam(cam)
+        {
+            WindowOps::beginMode3D(_w, _cam);
+        }
+
+        ~WindowMode3DContext() {
+            WindowOps::endMode2D(_w);
+        }
+
+        WindowMode3DContext(const WindowMode3DContext &) = delete;
+        WindowMode3DContext &operator=(const WindowMode3DContext &) = delete;
+
+    private:
+        Window &_w;
+        Camera3D &_cam;
+    };
+
 }
 
 #endif //RAYLIB_CPP_WINDOW_HPP

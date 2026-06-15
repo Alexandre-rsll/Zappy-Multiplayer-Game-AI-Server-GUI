@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.20)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-project(raylib-cpp)
+project(rlcpp)
 
 add_library(${PROJECT_NAME} STATIC)
 add_subdirectory(src)

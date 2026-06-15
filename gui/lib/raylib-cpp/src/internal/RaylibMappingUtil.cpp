@@ -40,16 +40,6 @@ namespace rlcpp {
         };
     }
 
-    Color RaylibMappingUtil::mapFromRaylib(const Color &color)
-    {
-        return Color {
-            .r = color.r,
-            .g = color.g,
-            .b = color.b,
-            .a = color.a
-        };
-    }
-
     Vec2F RaylibMappingUtil::mapFromRaylib(const Vector2 &vector2)
     {
         return Vec2F {
@@ -75,6 +65,16 @@ namespace rlcpp {
     ::Color RaylibMappingUtil::mapToRaylib(const Color &color)
     {
         return ::Color {
+            .r = color.r,
+            .g = color.g,
+            .b = color.b,
+            .a = color.a
+        };
+    }
+
+    Color RaylibMappingUtil::mapFromRaylib(const ::Color &color)
+    {
+        return Color {
             .r = color.r,
             .g = color.g,
             .b = color.b,
