@@ -9,6 +9,7 @@
     #define ZAPPY_SHAPES_HPP
 
     #include "rlcpp/shapes/Pixel.hpp"
+    #include "rlcpp/shapes/LineStrip.hpp"
     #include "rlcpp/shapes/Line.hpp"
 
 #endif //ZAPPY_SHAPES_HPP

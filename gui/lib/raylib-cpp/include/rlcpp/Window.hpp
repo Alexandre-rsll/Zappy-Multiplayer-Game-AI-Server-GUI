@@ -203,6 +203,7 @@ namespace rlcpp {
 
         void drawPixel(const Pixel &pixel);
         void drawLine(const Line &line);
+        void drawLineStrip(const LineStrip &lineStrip);
 
         Window(const Window &) = delete;
         Window &operator=(const Window &) = delete;

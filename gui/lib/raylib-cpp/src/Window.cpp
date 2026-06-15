@@ -6,6 +6,10 @@
 */
 
 #include "rlcpp/Window.hpp"
+
+#include <ranges>
+#include <iterator>
+
 #include "raylib.h"
 #include "internal/RaylibMappingUtil.hpp"
 #include "internal/ShaderImpl.hpp"
@@ -405,6 +409,17 @@ namespace rlcpp {
             RaylibMappingUtil::mapToRaylib(line.getP2()),
             line.getThickness(),
             RaylibMappingUtil::mapToRaylib(line.getColor())
+        );
+    }
+
+    void Window::drawLineStrip(const LineStrip &lineStrip)
+    {
+        DrawLineStrip(
+            (lineStrip.getPoints()
+                | std::ranges::views::transform( [] (auto x) { return RaylibMappingUtil::mapToRaylib(x);})
+                | std::ranges::to<std::vector>()).data(),
+            static_cast<int>(lineStrip.getPoints().size()),
+            RaylibMappingUtil::mapToRaylib(lineStrip.getColor())
         );
     }
 

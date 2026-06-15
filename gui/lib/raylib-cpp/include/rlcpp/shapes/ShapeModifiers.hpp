@@ -27,7 +27,7 @@ namespace rlcpp {
 
     class ThicknessShape {
     public:
-        explicit ThicknessShape() = default;
+        explicit ThicknessShape() : _thickness(1.0f) {};
         explicit ThicknessShape(const float thickness) : _thickness(thickness) {};
 
         [[nodiscard]]
