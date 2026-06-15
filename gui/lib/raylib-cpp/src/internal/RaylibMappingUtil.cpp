@@ -105,4 +105,14 @@ namespace rlcpp {
             .z = vec3f.z
         };
     }
+
+    KeyboardKey RaylibMappingUtil::mapToRaylib(const Key &key)
+    {
+        return static_cast<KeyboardKey>(key);
+    }
+
+    Key RaylibMappingUtil::mapFromRaylib(const KeyboardKey &keyboardKey)
+    {
+        return static_cast<Key>(keyboardKey);
+    }
 }

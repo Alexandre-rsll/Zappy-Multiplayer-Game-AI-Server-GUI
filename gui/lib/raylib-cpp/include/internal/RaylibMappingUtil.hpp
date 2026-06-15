@@ -12,6 +12,7 @@
     #include "rlcpp/Camera2D.hpp"
     #include "rlcpp/Camera3D.hpp"
     #include "rlcpp/Vec3X.hpp"
+    #include "rlcpp/Key.hpp"
 
 namespace rlcpp {
     class RaylibMappingUtil {
@@ -43,6 +44,11 @@ namespace rlcpp {
         static ::Vector3 mapToRaylib(const Vec3F &vec3f);
         [[nodiscard]]
         static Vec3F mapFromRaylib(const Vector3 &vector3);
+
+        [[nodiscard]]
+        static KeyboardKey mapToRaylib(const Key &key);
+        [[nodiscard]]
+        static Key mapFromRaylib(const KeyboardKey &keyboardKey);
     };
 }
 
