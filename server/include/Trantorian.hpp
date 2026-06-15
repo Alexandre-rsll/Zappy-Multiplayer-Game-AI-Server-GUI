@@ -14,6 +14,7 @@
 #include <map>
 #include <random>
 
+#include "Map.hpp"
 #include "Resources.hpp"
 
 enum DIRECTION {
@@ -25,13 +26,18 @@ enum DIRECTION {
 
 class Trantorian {
 public:
-    Trantorian(std::string team, int x, int y);
+    Trantorian(std::string team, int width, int height);
     ~Trantorian() = default;
 
     std::size_t getLife() const;
     std::string getTeam() const;
 
     void checkLife(int f);
+    void move(int width, int height, DIRECTION direction);
+    std::string look(const Map &map);
+
+    int getX() const;
+    int getY() const;
 
 private:
     std::string _team;

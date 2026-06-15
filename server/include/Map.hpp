@@ -9,18 +9,18 @@
 #define ZAPPY_MAP_HPP
 
 #include <chrono>
-
-#include "Resources.hpp"
-
 #include <map>
+#include <memory>
 #include <vector>
 #include <random>
+#include <algorithm>
 
-struct Tile;
+#include "Resources.hpp"
+#include "Trantorian.hpp"
 
 struct Tile {
     std::map<ResourceType, std::size_t> resources;
-    //std::vector<Terran> terrans;
+    std::vector<std::shared_ptr<Trantorian>> trantorian;
 };
 
 class Map {
@@ -29,9 +29,17 @@ public:
     ~Map() = default;
 
     void generateResources();
-    Tile getTile(std::size_t x, std::size_t y);
     void clearResource();
+    Tile &getTile(std::size_t x, std::size_t y);
+
+    void addTrantorianToTile(std::shared_ptr<Trantorian> trantorian, int x, int y);
+    std::shared_ptr<Trantorian> spawnTrantorian(const std::string &team);
+    void moveTrantorian(std::shared_ptr<Trantorian> trantorian, DIRECTION direction);
+
     void checkTime(int f);
+
+    int getWidth() const;
+    int getHeight() const;
 
 private:
     int _width;

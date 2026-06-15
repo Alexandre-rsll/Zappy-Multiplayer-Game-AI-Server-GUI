@@ -8,12 +8,17 @@
 #include "../include/Trantorian.hpp"
 
 
-Trantorian::Trantorian(std::string team, int x, int y) : _team(team), _x(x), _y(y), _lvl(1), _life(10) {
+Trantorian::Trantorian(std::string team, int width, int height) : _team(team), _lvl(1), _life(10) {
     _lastLifeUpdate = std::chrono::system_clock::now();
     std::random_device pos;
     std::mt19937 rng(pos());
     std::uniform_int_distribution<std::mt19937::result_type> dist(0, 3);
     _direction = static_cast<DIRECTION>(dist(rng));
+
+    std::uniform_int_distribution<std::mt19937::result_type> distX(0, width - 1);
+    std::uniform_int_distribution<std::mt19937::result_type> distY(0, height - 1);
+    _x = distX(rng);
+    _y = distY(rng);
 }
 
 std::size_t Trantorian::getLife() const {
@@ -31,4 +36,36 @@ void Trantorian::checkLife(int f) {
         --_life;
         _lastLifeUpdate = std::chrono::high_resolution_clock::now();
     }
+}
+
+void Trantorian::move(const int width, const int height, DIRECTION direction) {
+    _direction = direction;
+    if (_direction == UP) {
+        _y += 1;
+        if (_y >= height)
+            _y = 0;
+    }
+    if (_direction == DOWN) {
+        _y -= 1;
+        if (_y < 0)
+            _y = height - 1;
+    }
+    if (_direction == LEFT) {
+        _x -= 1;
+        if (_x < 0)
+            _x = width - 1;
+    }
+    if (_direction == RIGHT) {
+        _x += 1;
+        if (_x >= width)
+            _x = width;
+    }
+}
+
+int Trantorian::getX() const {
+    return _x;
+}
+
+int Trantorian::getY() const {
+    return _y;
 }
