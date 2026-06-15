@@ -153,6 +153,52 @@ namespace rlcpp {
         char getPressedChar();
         void setExitKey(Key key);
 
+        //bool IsGamepadAvailable(int gamepad);
+        //const char *GetGamepadName(int gamepad);
+        //bool IsGamepadButtonPressed(int gamepad, int button);
+        //bool IsGamepadButtonDown(int gamepad, int button);
+        //bool IsGamepadButtonReleased(int gamepad, int button);
+        //bool IsGamepadButtonUp(int gamepad, int button);
+        //int GetGamepadButtonPressed(void);
+        //int GetGamepadAxisCount(int gamepad);
+        //float GetGamepadAxisMovement(int gamepad, int axis);
+        //int SetGamepadMappings(const char *mappings);
+        //void SetGamepadVibration(int gamepad, float leftMotor, float rightMotor, float duration);
+
+        //TODO
+        //bool IsMouseButtonPressed(int button);
+        //bool IsMouseButtonDown(int button);
+        //bool IsMouseButtonReleased(int button);
+        //bool IsMouseButtonUp(int button);
+        //int GetMouseX(void);
+        //int GetMouseY(void);
+        //Vector2 GetMousePosition(void);
+        //Vector2 GetMouseDelta(void);
+        //void SetMousePosition(int x, int y);
+        //void SetMouseOffset(int offsetX, int offsetY);
+        //void SetMouseScale(float scaleX, float scaleY);
+        //float GetMouseWheelMove(void);
+        //Vector2 GetMouseWheelMoveV(void);
+        //void SetMouseCursor(int cursor);
+
+        //int GetTouchX(void);
+        //int GetTouchY(void);
+        //Vector2 GetTouchPosition(int index);
+        //int GetTouchPointId(int index);
+        //int GetTouchPointCount(void);
+
+        //void SetGesturesEnabled(unsigned int flags);
+        //bool IsGestureDetected(unsigned int gesture);
+        //int GetGestureDetected(void);
+        //float GetGestureHoldDuration(void);
+        //Vector2 GetGestureDragVector(void);
+        //float GetGestureDragAngle(void);
+        //Vector2 GetGesturePinchVector(void);
+        //float GetGesturePinchAngle(void);
+
+        //void UpdateCamera(Camera *camera, int mode);
+        //void UpdateCameraPro(Camera *camera, Vector3 movement, Vector3 rotation, float zoom);
+
         Window(const Window &) = delete;
         Window &operator=(const Window &) = delete;
         Window(Window &&other) = delete;
