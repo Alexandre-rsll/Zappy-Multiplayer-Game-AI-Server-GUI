@@ -73,13 +73,13 @@ namespace logger {
     void Logger::writePrefix(const Level& level,
                              const std::source_location& location) const
     {
-        if (level.getColor().has_value()) {
-            const auto& color = *level.getColor();
-            _stream << color;
+        const auto& colorOpt = level.getColor();
+        if (colorOpt.has_value()) {
+            _stream << *colorOpt;
         }
 
         _stream << '[' << level.getName() << ']';
-        if (level.getColor().has_value()) {
+        if (colorOpt.has_value()) {
             _stream << Color::reset;
         }
 
