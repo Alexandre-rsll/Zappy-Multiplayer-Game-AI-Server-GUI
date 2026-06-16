@@ -6,7 +6,7 @@
 */
 
 #include "../include/Trantorian.hpp"
-
+#include "../include/Map.hpp"
 
 Trantorian::Trantorian(std::string team, int width, int height) : _team(team), _lvl(1), _life(10) {
     _lastLifeUpdate = std::chrono::system_clock::now();
@@ -68,4 +68,79 @@ int Trantorian::getX() const {
 
 int Trantorian::getY() const {
     return _y;
+}
+
+std::string Trantorian::look(const Map &map) {
+    Vec2d forward = getForward();
+    Vec2d side = getSide();
+    std::string result = "[";
+    std::vector<std::string> tiles;
+
+    for (std::size_t i = 0; i <= _lvl; ++i) {
+        for (int j = -i; j <= static_cast<int>(i); ++j) {
+            int tileX = (_x + forward.x * i + side.x * j + map.getWidth()) % map.getWidth();
+            int tileY = (_y + forward.y * i + side.y * j + map.getHeight()) % map.getHeight();
+            tiles.push_back(contentToString(map, tileX, tileY));
+        }
+    }
+    for (std::size_t i = 0; i < tiles.size(); ++i) {
+        result += tiles[i];
+        if (i < tiles.size() - 1)
+            result += ", ";
+    }
+    result += "]";
+    return result;
+}
+
+std::string Trantorian::contentToString(const Map &map, int tileX, int tileY) {
+    std::string content = "";
+
+    if (map.getTileSize(tileX, tileY) > 0) {
+        for (std::size_t x = 0; x < map.getTiles()[tileY * map.getWidth() + tileX].trantorian.size(); ++x) {
+            content += "player";
+            content += " ";
+        }
+        for (const auto &resource : map.getTiles()[tileY * map.getWidth() + tileX].resources) {
+            content += RESOURCE_NAME[resource.first];
+            content += " ";
+        }
+    }
+
+    return content;
+}
+
+Vec2d Trantorian::getForward() const {
+    Vec2d forward{};
+
+    if (_direction == UP) {
+        forward = {0, -1};
+    }
+    if (_direction == DOWN) {
+        forward = {0, 1};
+    }
+    if (_direction == LEFT) {
+        forward = {-1, 0};
+    }
+    if (_direction == RIGHT) {
+        forward = {1, 0};
+    }
+    return forward;
+}
+
+Vec2d Trantorian::getSide() const {
+    Vec2d side{};
+
+    if (_direction == UP) {
+        side = {1, 0};
+    }
+    if (_direction == DOWN) {
+        side = {-1, 0};
+    }
+    if (_direction == LEFT) {
+        side = {0, -1};
+    }
+    if (_direction == RIGHT) {
+        side = {0, 1};
+    }
+    return side;
 }

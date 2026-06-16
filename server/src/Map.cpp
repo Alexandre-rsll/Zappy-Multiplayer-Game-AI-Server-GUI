@@ -78,3 +78,11 @@ int Map::getWidth() const {
 int Map::getHeight() const {
     return _height;
 }
+
+std::vector<Tile> &Map::getTiles() const {
+    return const_cast<std::vector<Tile> &>(_map);
+}
+
+std::size_t Map::getTileSize(int x, int y) const {
+    return _map[y * _width + x].resources.size() + _map[y * _width + x].trantorian.size();
+}

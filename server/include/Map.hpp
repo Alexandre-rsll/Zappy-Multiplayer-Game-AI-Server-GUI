@@ -41,6 +41,9 @@ public:
     int getWidth() const;
     int getHeight() const;
 
+    std::vector<Tile> &getTiles() const;
+    std::size_t getTileSize(int x, int y) const;
+
 private:
     int _width;
     int _height;

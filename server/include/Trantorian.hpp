@@ -14,7 +14,6 @@
 #include <map>
 #include <random>
 
-#include "Map.hpp"
 #include "Resources.hpp"
 
 enum DIRECTION {
@@ -23,6 +22,13 @@ enum DIRECTION {
     LEFT,
     RIGHT,
 };
+
+struct Vec2d {
+    int x;
+    int y;
+};
+
+class Map;
 
 class Trantorian {
 public:
@@ -38,6 +44,12 @@ public:
 
     int getX() const;
     int getY() const;
+
+    std::string contentToString(const Map &map, int x, int y);
+
+    Vec2d getForward() const;
+    Vec2d getSide() const;
+
 
 private:
     std::string _team;
