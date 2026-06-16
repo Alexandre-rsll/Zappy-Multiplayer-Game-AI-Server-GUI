@@ -85,7 +85,7 @@ namespace logger {
         bool _isReset;
     };
 
-    std::ostream& operator<<(std::ostream& out, const Color& color);
+    std::ostream &operator<<(std::ostream &out, const Color &color);
 } // namespace logger
 
 #endif // LIBLOGGER_COLOR_HPP

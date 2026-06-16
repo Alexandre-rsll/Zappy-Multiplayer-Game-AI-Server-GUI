@@ -14,7 +14,7 @@ namespace logger {
     const Level Level::warning = Level("WARN", 20, Color(0xF56A00));
     const Level Level::error = Level("ERROR", 30, Color(0xD10000));
 
-    const Level& Level::defaultLevel =
+    const Level &Level::defaultLevel =
 #ifdef DEBUG
         Level::debug;
 #else  // DEBUG

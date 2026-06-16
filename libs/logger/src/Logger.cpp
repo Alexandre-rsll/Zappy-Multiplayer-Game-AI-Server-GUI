@@ -8,7 +8,7 @@
 #include "logger/Logger.hpp"
 
 namespace logger {
-    static std::size_t findLastScopeAt(const std::string& name,
+    static std::size_t findLastScopeAt(const std::string &name,
                                        const std::size_t end)
     {
         std::size_t lastScope = std::string::npos;
@@ -28,7 +28,7 @@ namespace logger {
         return lastScope;
     }
 
-    static void stripNamespacePrefixes(std::string& result)
+    static void stripNamespacePrefixes(std::string &result)
     {
         std::size_t pos = 0;
         while ((pos = result.find("::", pos)) != std::string::npos) {
@@ -46,7 +46,7 @@ namespace logger {
         }
     }
 
-    std::string Logger::extractContext(const std::string& functionName)
+    std::string Logger::extractContext(const std::string &functionName)
     {
         const std::size_t parenthesis = functionName.find('(');
         const std::size_t end = parenthesis == std::string::npos
@@ -70,10 +70,10 @@ namespace logger {
         return result;
     }
 
-    void Logger::writePrefix(const Level& level,
-                             const std::source_location& location) const
+    void Logger::writePrefix(const Level &level,
+                             const std::source_location &location) const
     {
-        const auto& colorOpt = level.getColor();
+        const auto &colorOpt = level.getColor();
         if (colorOpt.has_value()) {
             _stream << *colorOpt;
         }
@@ -95,28 +95,28 @@ namespace logger {
         _minPower = level;
     }
 
-    std::ostream& Logger::error(const std::source_location& location)
+    std::ostream &Logger::error(const std::source_location &location)
     {
         return log(Level::error, location);
     }
 
-    std::ostream& Logger::warning(const std::source_location& location)
+    std::ostream &Logger::warning(const std::source_location &location)
     {
         return log(Level::warning, location);
     }
 
-    std::ostream& Logger::info(const std::source_location& location)
+    std::ostream &Logger::info(const std::source_location &location)
     {
         return log(Level::info, location);
     }
 
-    std::ostream& Logger::debug(const std::source_location& location)
+    std::ostream &Logger::debug(const std::source_location &location)
     {
         return log(Level::debug, location);
     }
 
-    std::ostream& Logger::log(const Level& level,
-                              const std::source_location& location)
+    std::ostream &Logger::log(const Level &level,
+                              const std::source_location &location)
     {
         if (level.getLevelPower() < _minPower) {
             return _nullStream;

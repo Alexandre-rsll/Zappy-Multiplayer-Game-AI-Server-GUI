@@ -30,14 +30,14 @@ namespace logger {
     class Logger {
     public:
         explicit Logger(
-            std::ostream& stream, std::string context,
+            std::ostream &stream, std::string context,
             const LevelPower minLevel = Level::defaultLevel.getLevelPower())
             : _minPower(minLevel), _stream(stream),
               _context(std::move(context)), _nullStream(&_nullBuffer)
         {}
 
         explicit Logger(
-            std::ostream& stream = std::cout,
+            std::ostream &stream = std::cout,
             const LevelPower minLevel = Level::defaultLevel.getLevelPower(),
             const std::source_location location =
                 std::source_location::current())
@@ -46,32 +46,32 @@ namespace logger {
               _nullStream(&_nullBuffer)
         {}
 
-        std::ostream& log(const Level& level,
-                          const std::source_location& location =
+        std::ostream &log(const Level &level,
+                          const std::source_location &location =
                               std::source_location::current());
 
-        std::ostream& debug(const std::source_location& location =
+        std::ostream &debug(const std::source_location &location =
                                 std::source_location::current());
 
-        std::ostream& info(const std::source_location& location =
+        std::ostream &info(const std::source_location &location =
                                std::source_location::current());
 
-        std::ostream& warning(const std::source_location& location =
+        std::ostream &warning(const std::source_location &location =
                                   std::source_location::current());
 
-        std::ostream& error(const std::source_location& location =
+        std::ostream &error(const std::source_location &location =
                                 std::source_location::current());
 
         void setLevel(LevelPower level);
 
     private:
-        static std::string extractContext(const std::string& functionName);
+        static std::string extractContext(const std::string &functionName);
 
-        void writePrefix(const Level& level,
-                         const std::source_location& location) const;
+        void writePrefix(const Level &level,
+                         const std::source_location &location) const;
 
         LevelPower _minPower;
-        std::ostream& _stream;
+        std::ostream &_stream;
         std::string _context;
 
         NullBuffer _nullBuffer;
