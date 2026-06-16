@@ -8,103 +8,79 @@
 #include "logger/Logger.hpp"
 
 namespace logger {
-    std::string Logger::_extractContext(const std::string& functionName)
+    static std::size_t findLastScopeAt(const std::string& name, const std::size_t end)
+    {
+        std::size_t lastScope = std::string::npos;
+        int templateDepth = 0;
+
+        for (std::size_t i = 0; i + 1 < end; ++i) {
+            if (name[i] == '<') {
+                ++templateDepth;
+            } else if (name[i] == '>') {
+                --templateDepth;
+            } else if (templateDepth == 0 && name[i] == ':' &&
+                       name[i + 1] == ':') {
+                lastScope = i;
+                ++i;
+            }
+        }
+        return lastScope;
+    }
+
+    static void stripNamespacePrefixes(std::string& result)
+    {
+        std::size_t pos = 0;
+        while ((pos = result.find("::", pos)) != std::string::npos) {
+            std::size_t start = pos;
+            while (start > 0) {
+                const char chr = result[start - 1];
+                if (std::isalnum(static_cast<unsigned char>(chr)) == 0 &&
+                    chr != '_') {
+                    break;
+                }
+                --start;
+            }
+            result.erase(start, pos + 2 - start);
+            pos = start;
+        }
+    }
+
+    std::string Logger::extractContext(const std::string& functionName)
     {
         const std::size_t parenthesis = functionName.find('(');
         const std::size_t end = parenthesis == std::string::npos
                                     ? functionName.size()
                                     : parenthesis;
 
-        std::size_t lastScope = std::string::npos;
-        int templateDepth = 0;
-
-        for (std::size_t i = 0; i + 1 < end; ++i) {
-            if (functionName[i] == '<')
-                ++templateDepth;
-            else if (functionName[i] == '>')
-                --templateDepth;
-            else if (templateDepth == 0 && functionName[i] == ':' &&
-                     functionName[i + 1] == ':') {
-                lastScope = i;
-                ++i;
-            }
-        }
+        const std::size_t lastScope = findLastScopeAt(functionName, end);
 
         if (lastScope == std::string::npos) {
             std::string result = functionName.substr(0, end);
-
-            std::size_t pos = 0;
-            while ((pos = result.find("::", pos)) != std::string::npos) {
-                std::size_t start = pos;
-
-                while (start > 0) {
-                    const char c = result[start - 1];
-
-                    if (!std::isalnum(static_cast<unsigned char>(c)) &&
-                        c != '_')
-                        break;
-
-                    --start;
-                }
-
-                result.erase(start, pos + 2 - start);
-                pos = start;
-            }
-
+            stripNamespacePrefixes(result);
             return result;
         }
 
-        std::size_t previousScope = std::string::npos;
-        templateDepth = 0;
-
-        for (std::size_t i = 0; i + 1 < lastScope; ++i) {
-            if (functionName[i] == '<')
-                ++templateDepth;
-            else if (functionName[i] == '>')
-                --templateDepth;
-            else if (templateDepth == 0 && functionName[i] == ':' &&
-                     functionName[i + 1] == ':') {
-                previousScope = i;
-                ++i;
-            }
-        }
-
+        const std::size_t previousScope =
+            findLastScopeAt(functionName, lastScope);
         const std::size_t start =
             previousScope == std::string::npos ? 0 : previousScope + 2;
-
         std::string result = functionName.substr(start, lastScope - start);
-
-        std::size_t pos = 0;
-        while ((pos = result.find("::", pos)) != std::string::npos) {
-            std::size_t nsStart = pos;
-
-            while (nsStart > 0) {
-                const char c = result[nsStart - 1];
-
-                if (!std::isalnum(static_cast<unsigned char>(c)) && c != '_')
-                    break;
-
-                --nsStart;
-            }
-
-            result.erase(nsStart, pos + 2 - nsStart);
-            pos = nsStart;
-        }
-
+        stripNamespacePrefixes(result);
         return result;
     }
 
-    void Logger::_writePrefix(const Level& level,
-                              const std::source_location& location) const
+    void Logger::writePrefix(const Level& level,
+                             const std::source_location& location) const
     {
-        if (level.getColor()) {
-            const auto& c = *level.getColor();
-            _stream << c;
+        if (level.getColor().has_value()) {
+            const auto& color = *level.getColor();
+            _stream << color;
         }
 
         _stream << '[' << level.getName() << ']';
-        if (level.getColor())
-            _stream << Color::Reset;
+        if (level.getColor().has_value()) {
+            _stream << Color::reset;
+        }
 
 #ifdef DEBUG
         _stream << " [" << location.file_name() << ':' << location.line()
@@ -141,10 +117,11 @@ namespace logger {
     std::ostream& Logger::log(const Level& level,
                               const std::source_location& location)
     {
-        if (level.getLevelPower() < _minPower)
+        if (level.getLevelPower() < _minPower) {
             return _nullStream;
+        }
 
-        _writePrefix(level, location);
+        writePrefix(level, location);
         return _stream;
     }
 } // namespace logger

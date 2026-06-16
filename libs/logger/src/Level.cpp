@@ -9,10 +9,10 @@
 
 namespace logger {
 
-    const Level Level::debug = Level("DEBUG", 0, Color::Green);
-    const Level Level::info = Level("INFO", 10, Color::Grey);
-    const Level Level::warning = Level("WARN", 20, Color::Orange);
-    const Level Level::error = Level("ERROR", 30, Color::Red);
+    const Level Level::debug = Level("DEBUG", 0, Color(0x1CE31C));
+    const Level Level::info = Level("INFO", 10, Color(0x9C9C9C));
+    const Level Level::warning = Level("WARN", 20, Color(0xF56A00));
+    const Level Level::error = Level("ERROR", 30, Color(0xD10000));
 
     const Level& Level::defaultLevel =
 #ifdef DEBUG
