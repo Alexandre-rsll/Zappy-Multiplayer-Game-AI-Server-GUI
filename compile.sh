@@ -4,7 +4,7 @@ then
     echo "------------RE-BUILD------------"
     rm -rf ./build/ ./arcade
     mkdir ./build/ && cd ./build/
-    cmake .. -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release -Wno-dev
+    cmake .. -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Wno-dev
     cmake --build .
     cd ..
     echo "------------END------------"
@@ -14,7 +14,7 @@ then
     echo "------------DEBUG------------"
     rm -rf ./build/ ./arcade
     mkdir ./build/ && cd ./build/
-    cmake .. -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Debug -Wno-dev
+    cmake .. -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Wno-dev
     cmake --build . -v
     cd ..
     echo "------------END------------"
@@ -24,7 +24,7 @@ then
     echo "------------CLEAN------------"
     rm -rf ./build/
     mkdir ./build/ && cd ./build/
-    cmake .. -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release -Wno-dev
+    cmake .. -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Wno-dev
     cmake --build . --target clean
     cd ..
     rm -rf ./build/
@@ -35,7 +35,7 @@ else
     if [ ! -d "./build/" ]
     then
         mkdir ./build/ && cd ./build/
-        cmake .. -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release -Wno-dev
+        cmake .. -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -Wno-dev
         cd ..
     else
         cmake --build ./build/

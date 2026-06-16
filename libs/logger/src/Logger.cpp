@@ -14,12 +14,12 @@ namespace logger {
         std::size_t lastScope = std::string::npos;
         int templateDepth = 0;
 
-        for (std::size_t i = 0; i + 1 < end; ++i) {
+        for (std::size_t i = 0; i < end; ++i) {
             if (name[i] == '<') {
                 ++templateDepth;
             } else if (name[i] == '>') {
                 --templateDepth;
-            } else if (templateDepth == 0 && name[i] == ':' &&
+            } else if (i + 1 < end && templateDepth == 0 && name[i] == ':' &&
                        name[i + 1] == ':') {
                 lastScope = i;
                 ++i;
