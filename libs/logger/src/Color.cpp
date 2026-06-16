@@ -20,7 +20,7 @@ namespace logger {
     const Color Color::grey = Color(0x9C9C9C);
     const Color Color::reset = Color();
 
-    std::ostream& operator<<(std::ostream& out, const Color& color)
+    std::ostream &operator<<(std::ostream &out, const Color &color)
     {
         if (color.isReset()) {
             return out << "\033[0m";

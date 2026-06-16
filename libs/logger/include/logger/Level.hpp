@@ -29,7 +29,7 @@ namespace logger {
             : _name(std::move(name)), _levelPower(levelPower), _color(color)
         {}
 
-        [[nodiscard]] const std::string& getName() const
+        [[nodiscard]] const std::string &getName() const
         {
             return _name;
         }
@@ -37,12 +37,12 @@ namespace logger {
         {
             return _levelPower;
         }
-        [[nodiscard]] const std::optional<Color>& getColor() const
+        [[nodiscard]] const std::optional<Color> &getColor() const
         {
             return _color;
         }
 
-        static const Level& defaultLevel;
+        static const Level &defaultLevel;
 
         static const Level debug;
         static const Level info;
