@@ -21,13 +21,11 @@ namespace logger {
 
     class NullBuffer : public std::streambuf {
     protected:
-        int overflow(const int c) override
+        int overflow(const int chr) override
         {
-            return c;
+            return chr;
         }
     };
-
-    static std::ostream& classicOut = std::cout;
 
     class Logger {
     public:
@@ -39,12 +37,12 @@ namespace logger {
         {}
 
         explicit Logger(
-            std::ostream& stream = classicOut,
+            std::ostream& stream = std::cout,
             const LevelPower minLevel = Level::defaultLevel.getLevelPower(),
             const std::source_location location =
                 std::source_location::current())
             : _minPower(minLevel), _stream(stream),
-              _context(_extractContext(location.function_name())),
+              _context(extractContext(location.function_name())),
               _nullStream(&_nullBuffer)
         {}
 
@@ -67,10 +65,10 @@ namespace logger {
         void setLevel(LevelPower level);
 
     private:
-        static std::string _extractContext(const std::string& functionName);
+        static std::string extractContext(const std::string& functionName);
 
-        void _writePrefix(const Level& level,
-                          const std::source_location& location) const;
+        void writePrefix(const Level& level,
+                         const std::source_location& location) const;
 
         LevelPower _minPower;
         std::ostream& _stream;
