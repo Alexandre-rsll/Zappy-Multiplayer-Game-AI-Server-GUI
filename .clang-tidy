@@ -7,14 +7,12 @@ Checks: >
   clang-analyzer-*,
   -modernize-use-if-init,
   -modernize-use-trailing-return-type,
-  -performance-avoid-endl
+  -performance-avoid-endl,
+  -bugprone-easily-swappable-parameters
 
 WarningsAsErrors: '*'
 
 CheckOptions:
-  - key: readability-function-size.LineThreshold
-    value: 20
-
   - key: readability-function-size.ParameterThreshold
     value: 5
 

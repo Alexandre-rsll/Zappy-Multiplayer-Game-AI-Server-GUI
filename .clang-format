@@ -29,7 +29,7 @@ AllowShortBlocksOnASingleLine: Never
 SpaceBeforeParens: ControlStatements
 SpacesInParentheses: false
 PointerAlignment: Right
-ReferenceAlignment: Left
+ReferenceAlignment: Right
 
 AccessModifierOffset: -4
 
