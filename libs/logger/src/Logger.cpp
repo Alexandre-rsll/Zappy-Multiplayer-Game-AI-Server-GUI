@@ -8,7 +8,8 @@
 #include "logger/Logger.hpp"
 
 namespace logger {
-    static std::size_t findLastScopeAt(const std::string& name, const std::size_t end)
+    static std::size_t findLastScopeAt(const std::string& name,
+                                       const std::size_t end)
     {
         std::size_t lastScope = std::string::npos;
         int templateDepth = 0;
