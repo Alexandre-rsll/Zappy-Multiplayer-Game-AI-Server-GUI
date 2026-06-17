@@ -12,6 +12,8 @@
 #include <queue>
 #include <string>
 
+static constexpr std::size_t maxClientInput = 4096;
+
 namespace server {
     enum class ClientState { PENDING, AI, GUI };
 

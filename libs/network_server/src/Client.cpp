@@ -7,6 +7,7 @@
 
 #include <unistd.h>
 #include <sys/socket.h>
+#include <array>
 
 #include "network_server/Client.hpp"
 
@@ -60,12 +61,12 @@ namespace server {
 
     bool Client::readSocket()
     {
-        char buffer[4096] = {0};
-        const ssize_t bytesRead = read(_fd, buffer, sizeof(buffer));
+        std::array<char, maxClientInput> buffer{};
+        const ssize_t bytesRead = read(_fd, buffer.data(), buffer.size());
         if (bytesRead <= 0) {
             return false;
         }
-        _readBuffer.append(buffer, bytesRead);
+        _readBuffer.append(buffer.data(), bytesRead);
         return true;
     }
 
