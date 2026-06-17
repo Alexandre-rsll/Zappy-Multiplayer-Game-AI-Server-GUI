@@ -5,14 +5,9 @@
 ** CLIManager file
 */
 
-#include "CLIManager.hpp"
+#include "cli/CLIManager.hpp"
 
 namespace cli {
-    CLIManager::CLIManager() : _logger(logger::classicOut)
-    {
-
-    }
-
     const CLIOptionConfig &CLIManager::getConfig(const std::string &key) const
     {
         return _results.at(key);
@@ -34,14 +29,15 @@ namespace cli {
         }
 
         for (std::size_t i = 0; i < params.size(); ++i) {
-            const std::string &param = params[i];
+            const std::string &param = params.at(i);
 
             if (param == "--help" || param == "-h") {
                 printHelp(std::cout);
                 return false;
             }
-            if (!optionByKey.contains(param))
+            if (!optionByKey.contains(param)) {
                 throw CLIManagerException("Unknown CLI option: " + param);
+            }
 
             const CLIOption *option = optionByKey.at(param);
             std::optional<std::string> value = std::nullopt;
@@ -49,26 +45,33 @@ namespace cli {
                 std::vector<std::string> values;
                 std::size_t j = i + 1;
 
-                while (j < params.size() && !optionByKey.contains(params[j])) {
-                    values.push_back(params[j]);
+                while (j < params.size() && !optionByKey.contains(params.at(j))) {
+                    values.push_back(params.at(j));
                     ++j;
                 }
 
-                if (values.empty())
-                    throw CLIManagerException("Missing value for option: " + param);
+                if (values.empty()) {
+                    throw CLIManagerException("Missing value for option: " +
+                                              param);
+                }
 
-                _results[option->key] = CLIOptionConfig(option->key, true, values);
+                _results[option->key] =
+                    CLIOptionConfig(option->key, true, values);
                 i = j - 1;
                 continue;
             }
             if (option->hasValue) {
-                if (i + 1 >= params.size())
-                    throw CLIManagerException("Missing value for option: " + param);
+                if (i + 1 >= params.size()) {
+                    throw CLIManagerException("Missing value for option: " +
+                                              param);
+                }
 
-                const std::string &next = params[i + 1];
+                const std::string &next = params.at(i + 1);
 
-                if (optionByKey.contains(next))
-                    throw CLIManagerException("Missing value for option: " + param);
+                if (optionByKey.contains(next)) {
+                    throw CLIManagerException("Missing value for option: " +
+                                              param);
+                }
 
                 value = next;
                 ++i;
@@ -78,17 +81,17 @@ namespace cli {
         }
 
         for (const auto &option : _options) {
-            if (_results.contains(option.key))
+            if (_results.contains(option.key)) {
                 continue;
+            }
 
-            if (!option.isOptional)
-                throw CLIManagerException("Missing required option: -" + option.key);
+            if (!option.isOptional) {
+                throw CLIManagerException("Missing required option: -" +
+                                          option.key);
+            }
 
-            _results[option.key] = CLIOptionConfig(
-                option.key,
-                false,
-                option.defaultValue
-            );
+            // _results[option.key] =
+                // CLIOptionConfig(option.key, false, option.defaultValue);
         }
         return true;
     }
@@ -96,14 +99,16 @@ namespace cli {
     void CLIManager::printHelp(std::ostream &stream) const noexcept
     {
         stream << "USAGE: ./zappy_server" << std::endl;
-        for (auto &option : _options) {
+        for (const auto &option : _options) {
             stream << " -" << option.key << " " << option.description;
         }
+        stream << std::endl;
     }
 
     void CLIManager::registerConfigOption(const CLIOption &configOption)
     {
         _options.push_back(configOption);
-        _logger.info() << "config option '" << configOption.key << "' registered." << std::endl;
+        _logger.info() << "config option '" << configOption.key
+                       << "' registered." << std::endl;
     }
-}
+} // namespace cli

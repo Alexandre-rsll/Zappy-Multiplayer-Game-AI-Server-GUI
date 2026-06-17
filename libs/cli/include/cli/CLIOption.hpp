@@ -6,10 +6,9 @@
 */
 
 #ifndef CLIOPTION_HPP
-    #define CLIOPTION_HPP
+#define CLIOPTION_HPP
 
-    #include <optional>
-    #include <string>
+#include <string>
 
 namespace cli {
 
@@ -23,7 +22,6 @@ namespace cli {
         bool hasMultipleValues = false;
         bool isOptional = false;
     };
-
 
     class CLIOptionBuilder {
     public:
@@ -69,6 +67,6 @@ namespace cli {
     private:
         CLIOption _config;
     };
-}
+} // namespace cli
 
 #endif /* !CLIOPTION_HPP */

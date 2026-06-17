@@ -6,22 +6,25 @@
 */
 
 #ifndef CLIMANAGER_HPP
-    #define CLIMANAGER_HPP
+#define CLIMANAGER_HPP
 
-    #include <unordered_map>
-    #include <vector>
-    #include <sstream>
+#include <unordered_map>
+#include <vector>
+#include <sstream>
 
-    #include "cli/CLIOption.hpp"
-    #include "cli/CLIOptionConfig.hpp"
-    #include "logger/Logger.hpp"
+#include "cli/CLIOption.hpp"
+#include "cli/CLIOptionConfig.hpp"
+#include "logger/Logger.hpp"
 
 namespace cli {
 
     class CLIManagerException : public std::exception {
     public:
-        explicit CLIManagerException(const std::string &msg) : _message(msg){}
-        explicit CLIManagerException(const std::string &msg, const std::exception &reason) : _message(msg)
+        explicit CLIManagerException(const std::string &msg) : _message(msg)
+        {}
+        explicit CLIManagerException(const std::string &msg,
+                                     const std::exception &reason)
+            : _message(msg)
         {
             std::stringstream buf;
 
@@ -40,7 +43,7 @@ namespace cli {
 
     class CLIManager {
     public:
-        explicit CLIManager();
+        CLIManager() = default;
         ~CLIManager() = default;
 
         void registerConfigOption(const CLIOption &configOption);
@@ -56,6 +59,6 @@ namespace cli {
         logger::Logger _logger;
     };
 
-}
+} // namespace cli
 
-#endif //CLIMANAGER_HPP
+#endif // CLIMANAGER_HPP
