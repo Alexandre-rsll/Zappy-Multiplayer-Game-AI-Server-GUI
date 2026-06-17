@@ -183,9 +183,11 @@ namespace server {
                 break;
             case ClientState::GUI:
                 // TODO handle gui command
+                _handleGUICommand(client);
                 break;
             case ClientState::AI:
-                // TODO handl ai command
+                // TODO handle ai command
+                _handleAICommand(client);
                 break;
             }
         }
@@ -222,5 +224,15 @@ namespace server {
         // client.pushResponse(msg);
 
         _pollChanges = true;
+    }
+
+    void Server::_handleGUICommand(UNUSED Client &client)
+    {
+
+    }
+
+    void Server::_handleAICommand(UNUSED Client &client)
+    {
+
     }
 } // namespace server

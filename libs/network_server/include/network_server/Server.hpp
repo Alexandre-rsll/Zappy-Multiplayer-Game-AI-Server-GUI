@@ -58,6 +58,9 @@ namespace server {
         void _assignClientToTeam(Client &client, const std::string &teamName);
         void _assignClientToTeamGUI(Client &client);
 
+        void _handleGUICommand(Client &client);
+        void _handleAICommand(Client &client);
+
         ServerConfig _cfg;
         int _serverFd = -1;
 
