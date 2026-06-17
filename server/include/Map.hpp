@@ -44,6 +44,7 @@ public:
     std::vector<Tile> &getTiles() const;
     std::size_t getTileSize(int x, int y) const;
 
+    void broadcast(std::shared_ptr<Trantorian> emitter);
 private:
     int _width;
     int _height;

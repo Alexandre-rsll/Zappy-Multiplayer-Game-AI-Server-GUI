@@ -86,3 +86,12 @@ std::vector<Tile> &Map::getTiles() const {
 std::size_t Map::getTileSize(int x, int y) const {
     return _map[y * _width + x].resources.size() + _map[y * _width + x].trantorian.size();
 }
+
+void Map::broadcast(std::shared_ptr<Trantorian> emitter) {
+    for (const auto &tile: _map) {
+        for (const auto &trantorian : tile.trantorian) {
+            int direction = trantorian->calculAfectedTile(emitter->getX(), emitter->getY(), _width, _height);
+            std::cout << direction << std::endl;
+        }
+    }
+}

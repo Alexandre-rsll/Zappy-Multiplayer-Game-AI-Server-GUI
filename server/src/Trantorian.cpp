@@ -144,3 +144,61 @@ Vec2d Trantorian::getSide() const {
     }
     return side;
 }
+
+int Trantorian::calculAfectedTile(int emitterX, int emitterY, int mapWidth, int mapHeight) {
+    int dx = emitterX - _x;
+    int dy = emitterY - _y;
+    Vec2d forward = getForward();
+    Vec2d side = getSide();
+
+    if (dx > mapWidth / 2) {
+        dx -= mapWidth;
+    }
+    if (dx < -mapWidth / 2) {
+        dx += mapWidth;
+    }
+    if (dy > mapHeight / 2) {
+        dy -= mapHeight;
+    }
+    if (dy < -mapHeight / 2) {
+        dy += mapHeight;
+    }
+
+    int projForward = dx * forward.x + dy * forward.y;
+    int projSide    = dx * side.x    + dy * side.y;
+
+    return getAffectedTile(projForward, projSide);
+}
+
+int Trantorian::getAffectedTile(int projForward, int projSide) const {
+    int affectedTile = 0;
+
+    if (projForward == 0 && projSide == 0) {
+        affectedTile = 0;
+    }
+    if (projForward > 0 && projSide == 0) {
+        affectedTile = 1;
+    }
+    if (projForward > 0 && projSide < 0 ) {
+        affectedTile = 2;
+    }
+    if (projForward == 0 && projSide < 0 ) {
+        affectedTile = 3;
+    }
+    if (projForward < 0 && projSide < 0 ) {
+        affectedTile = 4;
+    }
+    if (projForward < 0 && projSide == 0 ) {
+        affectedTile = 5;
+    }
+    if (projForward < 0 && projSide > 0 ) {
+        affectedTile = 6;
+    }
+    if (projForward == 0 && projSide > 0 ) {
+        affectedTile = 7;
+    }
+    if (projForward > 0 && projSide > 0 ) {
+        affectedTile = 8;
+    }
+    return affectedTile;
+}

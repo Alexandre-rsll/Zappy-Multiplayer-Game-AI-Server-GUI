@@ -12,6 +12,7 @@
 #include <cstddef>
 #include <iostream>
 #include <map>
+#include <memory>
 #include <random>
 
 #include "Resources.hpp"
@@ -50,6 +51,8 @@ public:
     Vec2d getForward() const;
     Vec2d getSide() const;
 
+    int calculAfectedTile(int emitterX, int emitterY, int mapWidth, int mapHeight);
+    int getAffectedTile(int projForward, int projSide) const;
 
 private:
     std::string _team;
