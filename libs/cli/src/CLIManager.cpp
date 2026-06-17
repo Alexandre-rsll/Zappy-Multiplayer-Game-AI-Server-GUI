@@ -18,30 +18,33 @@ namespace cli {
         return _results.contains(key);
     }
 
-    void CLIManager::parseMultipleValues(const std::vector<std::string> &params, std::size_t &index,
-        const CLIOption &option, const std::unordered_map<std::string, const CLIOption *> &optionByKey)
+    void CLIManager::parseMultipleValues(
+        const std::vector<std::string> &params, std::size_t &index,
+        const CLIOption &option,
+        const std::unordered_map<std::string, const CLIOption *> &optionByKey)
     {
         std::vector<std::string> values;
         std::size_t nextIndex = index + 1;
 
-        while (nextIndex < params.size()
-            && !optionByKey.contains(params[nextIndex])) {
+        while (nextIndex < params.size() &&
+               !optionByKey.contains(params[nextIndex])) {
             values.push_back(params[nextIndex]);
             ++nextIndex;
         }
 
         if (values.empty()) {
-            throw CLIManagerException(
-                "Missing value for option: -" + option.key
-            );
+            throw CLIManagerException("Missing value for option: -" +
+                                      option.key);
         }
 
         _results[option.key] = CLIOptionConfig(option.key, true, values);
         index = nextIndex - 1;
     }
 
-    void CLIManager::parseSingleValue(const std::vector<std::string> &params, std::size_t &index,
-        const CLIOption &option, const std::unordered_map<std::string, const CLIOption *> &optionByKey)
+    void CLIManager::parseSingleValue(
+        const std::vector<std::string> &params, std::size_t &index,
+        const CLIOption &option,
+        const std::unordered_map<std::string, const CLIOption *> &optionByKey)
     {
         std::optional<std::string> value;
 
@@ -49,17 +52,15 @@ namespace cli {
             const std::size_t valueIndex = index + 1;
 
             if (valueIndex >= params.size()) {
-                throw CLIManagerException(
-                    "Missing value for option: -" + option.key
-                );
+                throw CLIManagerException("Missing value for option: -" +
+                                          option.key);
             }
 
             const std::string &next = params[valueIndex];
 
             if (optionByKey.contains(next)) {
-                throw CLIManagerException(
-                    "Missing value for option: -" + option.key
-                );
+                throw CLIManagerException("Missing value for option: -" +
+                                          option.key);
             }
 
             value = next;
