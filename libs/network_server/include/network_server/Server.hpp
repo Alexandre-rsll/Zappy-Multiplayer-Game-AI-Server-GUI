@@ -19,13 +19,15 @@
 
 #define UNUSED __attribute__((unused))
 
-static constexpr std::size_t maxClients = 100;
-static constexpr std::size_t defaultPort = 8080;
-static constexpr std::size_t defaultWidth = 1920;
-static constexpr std::size_t defaultHeight = 1080;
-static constexpr std::size_t defaultFreq = 100;
-
 namespace server {
+    static constexpr std::size_t endpointFailure = 84;
+
+    static constexpr std::size_t maxClients = 100;
+    static constexpr std::size_t defaultPort = 8080;
+    static constexpr std::size_t defaultWidth = 1920;
+    static constexpr std::size_t defaultHeight = 1080;
+    static constexpr std::size_t defaultFreq = 100;
+
     struct ServerConfig {
         int port = defaultPort;
         int width = defaultWidth;

@@ -12,9 +12,9 @@
 #include <queue>
 #include <string>
 
-static constexpr std::size_t maxClientInput = 4096;
-
 namespace server {
+    static constexpr std::size_t maxClientInput = 4096;
+
     enum class ClientState { PENDING, AI, GUI };
 
     struct PendingCommand {
