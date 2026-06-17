@@ -29,12 +29,12 @@ namespace server {
     static constexpr std::size_t defaultFreq = 100;
 
     struct ServerConfig {
-        int port = defaultPort;
-        int width = defaultWidth;
-        int height = defaultHeight;
+        std::size_t port = defaultPort;
+        std::size_t width = defaultWidth;
+        std::size_t height = defaultHeight;
         std::vector<std::string> teamNames;
-        int clientsNb = 0;
-        int freq = defaultFreq;
+        std::size_t clientsNb = 0;
+        std::size_t freq = defaultFreq;
     };
 
     class Server {
