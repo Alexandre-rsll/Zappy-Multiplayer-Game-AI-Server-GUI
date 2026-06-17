@@ -10,11 +10,11 @@
 
 #include "network_server/Client.hpp"
 
-namespace server
-{
+namespace server {
     int Client::_nextId = 1;
 
-    Client::Client(const int fd) : _fd(fd), _id(_nextId++) {}
+    Client::Client(const int fd) : _fd(fd), _id(_nextId++)
+    {}
 
     Client::~Client()
     {
@@ -93,7 +93,8 @@ namespace server
             return true;
         }
 
-        const ssize_t bytesSent = send(_fd, _writeBuffer.c_str(), _writeBuffer.size(), MSG_NOSIGNAL);
+        const ssize_t bytesSent =
+            send(_fd, _writeBuffer.c_str(), _writeBuffer.size(), MSG_NOSIGNAL);
         if (bytesSent < 0) {
             return false;
         }
@@ -106,4 +107,4 @@ namespace server
     {
         return !_writeBuffer.empty();
     }
-} // server
+} // namespace server

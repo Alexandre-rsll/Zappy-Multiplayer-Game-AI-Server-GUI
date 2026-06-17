@@ -15,8 +15,7 @@
 
 #include "network_server/Server.hpp"
 
-namespace server
-{
+namespace server {
     static bool running = false;
 
     void stop(UNUSED int sig)
@@ -49,14 +48,16 @@ namespace server
         }
 
         int opt = 1;
-        setsockopt(_serverFd, SOL_SOCKET, SO_REUSEADDR | SO_REUSEPORT, &opt, sizeof(int));
+        setsockopt(_serverFd, SOL_SOCKET, SO_REUSEADDR | SO_REUSEPORT, &opt,
+                   sizeof(int));
 
         sockaddr_in addr{};
         addr.sin_family = AF_INET;
         addr.sin_port = htons(_cfg.port);
         addr.sin_addr.s_addr = htonl(INADDR_ANY);
 
-        if (bind(_serverFd, reinterpret_cast<sockaddr *>(&addr), sizeof(addr)) == -1) {
+        if (bind(_serverFd, reinterpret_cast<sockaddr *>(&addr),
+                 sizeof(addr)) == -1) {
             std::cerr << _cfg.port << std::endl;
             throw std::runtime_error("Unable to bind fd");
         }
@@ -70,14 +71,14 @@ namespace server
     void Server::_setupPoll()
     {
         _pollFds.clear();
-        _pollFds.push_back({.fd=_serverFd, .events=POLLIN, .revents=0});
+        _pollFds.push_back({.fd = _serverFd, .events = POLLIN, .revents = 0});
 
         for (auto &[fd, client] : _clients) {
             short events = POLLIN;
             if (client->hasDataToWrite()) {
                 events |= POLLOUT;
             }
-            _pollFds.push_back({.fd=fd, .events=events, .revents=0});
+            _pollFds.push_back({.fd = fd, .events = events, .revents = 0});
         }
         _pollChanges = false;
     }
@@ -142,7 +143,8 @@ namespace server
     {
         sockaddr_in addr{};
         socklen_t len = sizeof(addr);
-        int newFd = accept(_serverFd, reinterpret_cast<sockaddr *>(&addr), &len);
+        int newFd =
+            accept(_serverFd, reinterpret_cast<sockaddr *>(&addr), &len);
         if (newFd < 0) {
             return;
         }
@@ -176,15 +178,15 @@ namespace server
         std::string line;
         while (client.readLine(line)) {
             switch (client.state()) {
-                case ClientState::PENDING:
-                    _assignClientToTeam(client, line);
-                    break;
-                case ClientState::GUI:
-                    // TODO handle gui command
-                    break;
-                case ClientState::AI:
-                    // TODO handl ai command
-                    break;
+            case ClientState::PENDING:
+                _assignClientToTeam(client, line);
+                break;
+            case ClientState::GUI:
+                // TODO handle gui command
+                break;
+            case ClientState::AI:
+                // TODO handl ai command
+                break;
             }
         }
     }
@@ -200,7 +202,8 @@ namespace server
         }
     }
 
-    void Server::_assignClientToTeam(Client &client, const std::string &teamName)
+    void Server::_assignClientToTeam(Client &client,
+                                     const std::string &teamName)
     {
         if (teamName == "GRAPHIC") {
             _assignClientToTeamGUI(client);
@@ -212,10 +215,12 @@ namespace server
     void Server::_assignClientToTeamGUI(Client &client)
     {
         client.setState(ClientState::GUI);
-        _logger.info() << "fd=" << client.fd() << " is a GUI client" << std::endl;
+        _logger.info() << "fd=" << client.fd() << " is a GUI client"
+                       << std::endl;
 
-        // TODO send all the data to the GUI client with client.pushResponse(msg);
+        // TODO send all the data to the GUI client with
+        // client.pushResponse(msg);
 
         _pollChanges = true;
     }
-} // server
+} // namespace server

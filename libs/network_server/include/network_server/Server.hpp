@@ -6,21 +6,20 @@
 */
 
 #ifndef ZAPPY_SERVER_HPP
-    #define ZAPPY_SERVER_HPP
+#define ZAPPY_SERVER_HPP
 
-    #include <memory>
-    #include <string>
-    #include <unordered_map>
-    #include <vector>
-    #include <poll.h>
+#include <memory>
+#include <string>
+#include <unordered_map>
+#include <vector>
+#include <poll.h>
 
-    #include "Client.hpp"
-    #include "logger/Logger.hpp"
+#include "Client.hpp"
+#include "logger/Logger.hpp"
 
-    #define UNUSED __attribute__((unused))
+#define UNUSED __attribute__((unused))
 
-namespace server
-{
+namespace server {
     struct ServerConfig {
         int port = 8080;
         int width = 1920;
@@ -62,6 +61,6 @@ namespace server
 
         logger::Logger _logger;
     };
-} // server
+} // namespace server
 
-#endif //ZAPPY_SERVER_HPP
+#endif // ZAPPY_SERVER_HPP
