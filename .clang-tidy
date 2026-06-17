@@ -5,6 +5,8 @@ Checks: >
   readability-*,
   cppcoreguidelines-*,
   clang-analyzer-*,
+  -readability-identifier-length,
+  -cppcoreguidelines-pro-type-reinterpret-cast,
   -modernize-use-if-init,
   -modernize-use-trailing-return-type,
   -performance-avoid-endl,
