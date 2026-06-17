@@ -7,19 +7,21 @@
 
 #include <unistd.h>
 #include <sys/socket.h>
+#include <array>
 
-#include "Client.hpp"
+#include "network_server/Client.hpp"
 
-namespace server
-{
+namespace server {
     int Client::_nextId = 1;
 
-    Client::Client(const int fd) : _fd(fd), _id(_nextId++) {}
+    Client::Client(const int fd) : _fd(fd), _id(_nextId++)
+    {}
 
     Client::~Client()
     {
-        if (_fd <= 0)
+        if (_fd <= 0) {
             close(_fd);
+        }
     }
 
     int Client::fd() const
@@ -59,20 +61,21 @@ namespace server
 
     bool Client::readSocket()
     {
-
-        char buffer[4096] = {0};
-        const ssize_t bytesRead = read(_fd, buffer, sizeof(buffer));
-        if (bytesRead <= 0)
+        std::array<char, maxClientInput> buffer{};
+        const ssize_t bytesRead = read(_fd, buffer.data(), buffer.size());
+        if (bytesRead <= 0) {
             return false;
-        _readBuffer.append(buffer, bytesRead);
+        }
+        _readBuffer.append(buffer.data(), bytesRead);
         return true;
     }
 
     bool Client::readLine(std::string &out)
     {
         const auto pos = _readBuffer.find('\n');
-        if (pos == std::string::npos)
+        if (pos == std::string::npos) {
             return false;
+        }
 
         out = _readBuffer.substr(0, pos);
         out.pop_back();
@@ -87,12 +90,15 @@ namespace server
 
     bool Client::sendWriteBuffer()
     {
-        if (_writeBuffer.empty())
+        if (_writeBuffer.empty()) {
             return true;
+        }
 
-        const ssize_t bytesSent = send(_fd, _writeBuffer.c_str(), _writeBuffer.size(), MSG_NOSIGNAL);
-        if (bytesSent < 0)
+        const ssize_t bytesSent =
+            send(_fd, _writeBuffer.c_str(), _writeBuffer.size(), MSG_NOSIGNAL);
+        if (bytesSent < 0) {
             return false;
+        }
 
         _writeBuffer.erase(0, bytesSent);
         return true;
@@ -102,4 +108,4 @@ namespace server
     {
         return !_writeBuffer.empty();
     }
-} // server
+} // namespace server

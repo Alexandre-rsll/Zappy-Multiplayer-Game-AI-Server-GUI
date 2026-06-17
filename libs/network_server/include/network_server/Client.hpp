@@ -6,19 +6,16 @@
 */
 
 #ifndef ZAPPY_CLIENT_HPP
-    #define ZAPPY_CLIENT_HPP
+#define ZAPPY_CLIENT_HPP
 
-    #include <chrono>
-    #include <queue>
-    #include <string>
+#include <chrono>
+#include <queue>
+#include <string>
 
-namespace server
-{
-    enum class ClientState {
-        PENDING,
-        AI,
-        GUI
-    };
+namespace server {
+    static constexpr std::size_t maxClientInput = 4096;
+
+    enum class ClientState { PENDING, AI, GUI };
 
     struct PendingCommand {
         std::string raw;
@@ -54,8 +51,9 @@ namespace server
 
         std::string _readBuffer;
         std::string _writeBuffer;
-        std::queue<PendingCommand> _commandQueue; // TODO use the queue to send command to client
+        std::queue<PendingCommand>
+            _commandQueue; // TODO use the queue to send command to client
     };
-} // server
+} // namespace server
 
-#endif //ZAPPY_CLIENT_HPP
+#endif // ZAPPY_CLIENT_HPP

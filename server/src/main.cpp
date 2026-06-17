@@ -8,7 +8,7 @@
 #include <iostream>
 #include <ostream>
 
-#include "Server.hpp"
+#include "network_server/Server.hpp"
 
 static void registerCLIOptions(cli::CLIManager &manager)
 {
@@ -70,12 +70,12 @@ static void registerCLIOptions(cli::CLIManager &manager)
 int main()
 {
     try {
-        server::ServerConfig cfg{}; // TODO CLIManager return ServerConfig
+        const server::ServerConfig cfg{}; // TODO CLIManager return ServerConfig
         server::Server server(cfg);
         server.run();
     } catch (const std::exception &e) {
         std::cerr << e.what() << std::endl;
-        return 84;
+        return server::endpointFailure;
     }
     return 0;
 }
