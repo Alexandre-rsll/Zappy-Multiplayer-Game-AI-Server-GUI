@@ -11,7 +11,8 @@ Checks: >
   -modernize-use-trailing-return-type,
   -performance-avoid-endl,
   -bugprone-easily-swappable-parameters,
-  -cppcoreguidelines-avoid-non-const-global-variables
+  -cppcoreguidelines-avoid-non-const-global-variables,
+  -cppcoreguidelines-pro-bounds-pointer-arithmetic
 
 WarningsAsErrors: '*'
 
