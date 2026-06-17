@@ -13,7 +13,7 @@
 #include <stdexcept>
 #include <csignal>
 
-#include "Server.hpp"
+#include "network_server/Server.hpp"
 
 namespace server
 {
@@ -26,6 +26,7 @@ namespace server
 
     Server::Server(ServerConfig config) : _cfg(std::move(config))
     {
+        _logger.info() << "Creating server" << std::endl;
         _setupServer();
         _setupPoll();
         running = true;
@@ -33,15 +34,19 @@ namespace server
 
     Server::~Server()
     {
-        if (_serverFd >= 0)
+        if (_serverFd >= 0) {
             close(_serverFd);
+            std::cout << std::endl;
+            _logger.info() << "Closing server" << std::endl;
+        }
     }
 
     void Server::_setupServer()
     {
         _serverFd = socket(AF_INET, SOCK_STREAM, 0);
-        if (_serverFd <= 0)
+        if (_serverFd <= 0) {
             throw std::runtime_error("Unable to create socket");
+        }
 
         int opt = 1;
         setsockopt(_serverFd, SOL_SOCKET, SO_REUSEADDR | SO_REUSEPORT, &opt, sizeof(int));
@@ -55,22 +60,24 @@ namespace server
             std::cerr << _cfg.port << std::endl;
             throw std::runtime_error("Unable to bind fd");
         }
-        if (listen(_serverFd, 100) < 0)
+        if (listen(_serverFd, 100) < 0) {
             throw std::runtime_error("Unable to listen on fd");
+        }
 
-        std::cout << "[server]: Listening on port " << _cfg.port << std::endl;
+        _logger.info() << "Listening on port " << _cfg.port << std::endl;
     }
 
     void Server::_setupPoll()
     {
         _pollFds.clear();
-        _pollFds.push_back({_serverFd, POLLIN, 0});
+        _pollFds.push_back({.fd=_serverFd, .events=POLLIN, .revents=0});
 
         for (auto &[fd, client] : _clients) {
             short events = POLLIN;
-            if (client->hasDataToWrite())
+            if (client->hasDataToWrite()) {
                 events |= POLLOUT;
-            _pollFds.push_back({fd, events, 0});
+            }
+            _pollFds.push_back({.fd=fd, .events=events, .revents=0});
         }
         _pollChanges = false;
     }
@@ -79,11 +86,13 @@ namespace server
     {
         signal(SIGINT, stop);
         while (running) {
-            if (_pollChanges)
+            if (_pollChanges) {
                 _setupPoll();
+            }
             // TODO block poll until world timeout in ms
-            if (poll(_pollFds.data(), _pollFds.size(), -1) < 0)
+            if (poll(_pollFds.data(), _pollFds.size(), -1) < 0) {
                 continue;
+            }
             _processClients();
         }
     }
@@ -93,21 +102,23 @@ namespace server
         const std::size_t nbPfds = _pollFds.size();
         for (std::size_t i = 0; i < nbPfds; ++i) {
             auto &pfd = _pollFds.at(i);
-            if (pfd.revents == 0)
+            if (pfd.revents == 0) {
                 continue;
+            }
             if (pfd.fd == _serverFd) {
                 _acceptNewClient();
                 continue;
             }
 
-            if (pfd.revents & (POLLERR | POLLHUP)) {
+            if ((pfd.revents & (POLLERR | POLLHUP)) != 0) {
                 _disconnectClient(pfd.fd);
                 continue;
             }
 
             auto it = _clients.find(pfd.fd);
-            if (it == _clients.end())
+            if (it == _clients.end()) {
                 continue;
+            }
             Client &client = *it->second;
             _processClient(pfd, client);
         }
@@ -115,13 +126,14 @@ namespace server
 
     void Server::_processClient(const pollfd &pfd, Client &client)
     {
-        if (pfd.revents & POLLIN) {
+        if ((pfd.revents & POLLIN) != 0) {
             _readClient(client);
-            if (_clients.find(pfd.fd) == _clients.end())
+            if (!_clients.contains(pfd.fd)) {
                 return;
+            }
         }
 
-        if (pfd.revents & POLLOUT) {
+        if ((pfd.revents & POLLOUT) != 0) {
             _writeToClient(client);
         }
     }
@@ -131,12 +143,13 @@ namespace server
         sockaddr_in addr{};
         socklen_t len = sizeof(addr);
         int newFd = accept(_serverFd, reinterpret_cast<sockaddr *>(&addr), &len);
-        if (newFd < 0)
+        if (newFd < 0) {
             return;
+        }
 
         auto client = std::make_unique<Client>(newFd);
         client->pushResponse("WELCOME\n");
-        std::cout << "[server]: New connection fd=" << newFd << std::endl;
+        _logger.info() << "New connection fd=" << newFd << std::endl;
         _clients.emplace(newFd, std::move(client));
         _pollChanges = true;
     }
@@ -144,10 +157,11 @@ namespace server
     void Server::_disconnectClient(const int fd)
     {
         const auto it = _clients.find(fd);
-        if (it == _clients.end())
+        if (it == _clients.end()) {
             return;
+        }
 
-        std::cout << "[server]: Disconnected fd=" << fd << std::endl;
+        _logger.info() << "Disconnected fd=" << fd << std::endl;
         _clients.erase(it);
         _pollChanges = true;
     }
@@ -181,8 +195,9 @@ namespace server
             _disconnectClient(client.fd());
             return;
         }
-        if (!client.hasDataToWrite())
+        if (!client.hasDataToWrite()) {
             _pollChanges = true;
+        }
     }
 
     void Server::_assignClientToTeam(Client &client, const std::string &teamName)
@@ -197,7 +212,7 @@ namespace server
     void Server::_assignClientToTeamGUI(Client &client)
     {
         client.setState(ClientState::GUI);
-        std::cout << "[server]: fd=" << client.fd() << " is a GUI client" << std::endl;
+        _logger.info() << "fd=" << client.fd() << " is a GUI client" << std::endl;
 
         // TODO send all the data to the GUI client with client.pushResponse(msg);
 

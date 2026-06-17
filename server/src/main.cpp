@@ -8,7 +8,7 @@
 #include <iostream>
 #include <ostream>
 
-#include "Server.hpp"
+#include "network_server/Server.hpp"
 
 int main()
 {

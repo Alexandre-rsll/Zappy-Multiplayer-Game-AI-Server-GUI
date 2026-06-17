@@ -15,6 +15,7 @@
     #include <poll.h>
 
     #include "Client.hpp"
+    #include "logger/Logger.hpp"
 
     #define UNUSED __attribute__((unused))
 
@@ -58,6 +59,8 @@ namespace server
         std::vector<struct pollfd> _pollFds;
         std::unordered_map<int, std::unique_ptr<Client>> _clients;
         bool _pollChanges = false;
+
+        logger::Logger _logger;
     };
 } // server
 
