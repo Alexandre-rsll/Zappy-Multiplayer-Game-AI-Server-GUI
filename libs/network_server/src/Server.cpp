@@ -227,12 +227,8 @@ namespace server {
     }
 
     void Server::_handleGUICommand(UNUSED Client &client)
-    {
-
-    }
+    {}
 
     void Server::_handleAICommand(UNUSED Client &client)
-    {
-
-    }
+    {}
 } // namespace server
