@@ -19,14 +19,20 @@
 
 #define UNUSED __attribute__((unused))
 
+static constexpr std::size_t maxClients = 100;
+static constexpr std::size_t defaultPort = 8080;
+static constexpr std::size_t defaultWidth = 1920;
+static constexpr std::size_t defaultHeight = 1080;
+static constexpr std::size_t defaultFreq = 100;
+
 namespace server {
     struct ServerConfig {
-        int port = 8080;
-        int width = 1920;
-        int height = 1080;
+        int port = defaultPort;
+        int width = defaultWidth;
+        int height = defaultHeight;
         std::vector<std::string> teamNames;
         int clientsNb = 0;
-        int freq = 100;
+        int freq = defaultFreq;
     };
 
     class Server {

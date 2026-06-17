@@ -61,7 +61,7 @@ namespace server {
             std::cerr << _cfg.port << std::endl;
             throw std::runtime_error("Unable to bind fd");
         }
-        if (listen(_serverFd, 100) < 0) {
+        if (listen(_serverFd, maxClients) < 0) {
             throw std::runtime_error("Unable to listen on fd");
         }
 
