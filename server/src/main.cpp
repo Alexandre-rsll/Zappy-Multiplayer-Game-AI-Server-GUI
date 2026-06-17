@@ -76,6 +76,23 @@ static void registerCLIOptions(cli::CLIManager &manager)
             .build());
 }
 
+static std::string getRequiredValue(const cli::CLIManager &manager,
+                                    const std::string &key)
+{
+    const auto &config = manager.getConfig(key);
+
+    if (!config.value.has_value()) {
+        throw std::runtime_error("Missing value for option: -" + key);
+    }
+    return *config.value;
+}
+
+static std::size_t getRequiredSizeT(const cli::CLIManager &manager,
+                                    const std::string &key)
+{
+    return std::stoul(getRequiredValue(manager, key));
+}
+
 int main(int ac, char **av)
 {
     try {
@@ -85,18 +102,14 @@ int main(int ac, char **av)
         if (!manager.parse(params)) {
             return server::endpointFailure;
         }
-        const server::ServerConfig cfg{
-            .port = strtoul(manager.getConfig("p").value.value().c_str(),
-                            nullptr, 10),
-            .width = strtoul(manager.getConfig("x").value.value().c_str(),
-                             nullptr, 10),
-            .height = strtoul(manager.getConfig("y").value.value().c_str(),
-                              nullptr, 10),
+        const server::ServerConfig cfg
+        {
+            .port = getRequiredSizeT(manager, "p");
+            .width = getRequiredSizeT(manager, "x");
+            .height = getRequiredSizeT(manager, "y");
             .teamNames = manager.getConfig("n").values,
-            .clientsNb = strtoul(manager.getConfig("c").value.value().c_str(),
-                                 nullptr, 10),
-            .freq = strtoul(manager.getConfig("f").value.value().c_str(),
-                            nullptr, 10),
+            .clientsNb = getRequiredSizeT(manager, "c");
+            .freq = getRequiredSizeT(manager, "f");
         };
         server::Server server(cfg);
         server.run();
