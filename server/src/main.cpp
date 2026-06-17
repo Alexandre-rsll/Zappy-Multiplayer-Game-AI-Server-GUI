@@ -102,15 +102,13 @@ int main(int ac, char **av)
         if (!manager.parse(params)) {
             return server::endpointFailure;
         }
-        const server::ServerConfig cfg
-        {
-            .port = getRequiredSizeT(manager, "p");
-            .width = getRequiredSizeT(manager, "x");
-            .height = getRequiredSizeT(manager, "y");
+        const server::ServerConfig cfg{
+            .port = getRequiredSizeT(manager, "p"),
+            .width = getRequiredSizeT(manager, "x"),
+            .height = getRequiredSizeT(manager, "y"),
             .teamNames = manager.getConfig("n").values,
-            .clientsNb = getRequiredSizeT(manager, "c");
-            .freq = getRequiredSizeT(manager, "f");
-        };
+            .clientsNb = getRequiredSizeT(manager, "c"),
+            .freq = getRequiredSizeT(manager, "f")};
         server::Server server(cfg);
         server.run();
     } catch (const std::exception &e) {
