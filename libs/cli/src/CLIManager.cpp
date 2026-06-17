@@ -45,7 +45,8 @@ namespace cli {
                 std::vector<std::string> values;
                 std::size_t j = i + 1;
 
-                while (j < params.size() && !optionByKey.contains(params.at(j))) {
+                while (j < params.size() &&
+                       !optionByKey.contains(params.at(j))) {
                     values.push_back(params.at(j));
                     ++j;
                 }
