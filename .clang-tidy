@@ -10,7 +10,8 @@ Checks: >
   -modernize-use-if-init,
   -modernize-use-trailing-return-type,
   -performance-avoid-endl,
-  -bugprone-easily-swappable-parameters
+  -bugprone-easily-swappable-parameters,
+  -cppcoreguidelines-avoid-non-const-global-variables
 
 WarningsAsErrors: '*'
 
