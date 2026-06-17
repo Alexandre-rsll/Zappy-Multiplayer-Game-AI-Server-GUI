@@ -12,6 +12,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <csignal>
+#include <ranges>
 
 #include "network_server/Server.hpp"
 
@@ -231,4 +232,14 @@ namespace server {
 
     void Server::_handleAICommand(UNUSED Client &client)
     {}
+
+    void Server::_broadcastGUI(const std::string &msg)
+    {
+        for (const auto &client : _clients | std::views::values) {
+            if (client->state() == ClientState::GUI) {
+                client->pushResponse(msg);
+                _pollChanges = true;
+            }
+        }
+    }
 } // namespace server

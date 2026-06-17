@@ -65,6 +65,8 @@ namespace server {
         void _handleGUICommand(Client &client);
         void _handleAICommand(Client &client);
 
+        void _broadcastGUI(const std::string &msg);
+
         ServerConfig _cfg;
         int _serverFd = -1;
 
