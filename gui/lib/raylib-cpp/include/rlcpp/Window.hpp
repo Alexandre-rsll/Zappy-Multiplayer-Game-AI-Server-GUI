@@ -14,20 +14,20 @@
     #include "rlcpp/RenderTexture2D.hpp"
     #include "rlcpp/Color.hpp"
     #include "rlcpp/Context.hpp"
+    #include "rlcpp/Renderer.hpp"
     #include "rlcpp/Key.hpp"
     #include "rlcpp/RLCPPException.hpp"
     #include "rlcpp/MouseButton.hpp"
     #include "rlcpp/MouseCursor.hpp"
     #include "rlcpp/Vec2X.hpp"
-    #include "rlcpp/shapes/Shapes.hpp"
 
 namespace rlcpp {
+    class IShape;
 
     class WindowRLCPPException : public RLCPPException {
     public:
         explicit WindowRLCPPException(const std::string &msg) : RLCPPException(msg) {}
         explicit WindowRLCPPException(const std::string &msg, const std::exception &reason) : RLCPPException(msg, reason) {}
-
     };
 
     class Window {
@@ -201,9 +201,7 @@ namespace rlcpp {
         //void UpdateCamera(Camera *camera, int mode);
         //void UpdateCameraPro(Camera *camera, Vector3 movement, Vector3 rotation, float zoom);
 
-        void drawPixel(const Pixel &pixel);
-        void drawLine(const Line &line);
-        void drawLineStrip(const LineStrip &lineStrip);
+        void draw(const IShape &shape);
 
         Window(const Window &) = delete;
         Window &operator=(const Window &) = delete;
@@ -211,7 +209,8 @@ namespace rlcpp {
         Window &operator=(Window &&other) = delete;
 
     private:
-        static bool initialized;
+        static bool _initialized;
+        std::unique_ptr<Renderer> _renderer;
     };
 
     struct WindowOps {

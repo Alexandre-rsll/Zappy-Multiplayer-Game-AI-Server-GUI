@@ -13,24 +13,25 @@
 #include "raylib.h"
 #include "internal/RaylibMappingUtil.hpp"
 #include "internal/ShaderImpl.hpp"
+#include "rlcpp/shapes/IShape.hpp"
 
 namespace rlcpp {
 
-    bool Window::initialized = false;
+    bool Window::_initialized = false;
 
-    Window::Window(const Vec2I size, const std::string &name)
+    Window::Window(const Vec2I size, const std::string &name) : _renderer(std::make_unique<Renderer>())
     {
-        if (initialized) {
+        if (_initialized) {
             throw WindowRLCPPException("Window is already initialized");
         }
-        initialized = true;
+        _initialized = true;
         InitWindow(size.x, size.y, name.c_str());
     }
 
     Window::~Window()
     {
         CloseWindow();
-        initialized = false;
+        _initialized = false;
     }
 
     [[nodiscard]]
@@ -393,36 +394,6 @@ namespace rlcpp {
         SetMouseScale(scale.x, scale.y);
     }
 
-    void Window::drawPixel(const Pixel &pixel)
-    {
-        DrawPixel(
-            pixel.getPosition().x,
-            pixel.getPosition().y,
-            RaylibMappingUtil::mapToRaylib(pixel.getColor())
-        );
-    }
-
-    void Window::drawLine(const Line &line)
-    {
-        DrawLineEx(
-            RaylibMappingUtil::mapToRaylib(line.getP1()),
-            RaylibMappingUtil::mapToRaylib(line.getP2()),
-            line.getThickness(),
-            RaylibMappingUtil::mapToRaylib(line.getColor())
-        );
-    }
-
-    void Window::drawLineStrip(const LineStrip &lineStrip)
-    {
-        DrawLineStrip(
-            (lineStrip.getPoints()
-                | std::ranges::views::transform( [] (auto x) { return RaylibMappingUtil::mapToRaylib(x);})
-                | std::ranges::to<std::vector>()).data(),
-            static_cast<int>(lineStrip.getPoints().size()),
-            RaylibMappingUtil::mapToRaylib(lineStrip.getColor())
-        );
-    }
-
     void Window::endTextureMode()
     {
         //TODO
@@ -433,4 +404,8 @@ namespace rlcpp {
         //TODO
     }
 
+    void Window::draw(const IShape &shape)
+    {
+        shape.drawWith(*_renderer);
+    }
 }
