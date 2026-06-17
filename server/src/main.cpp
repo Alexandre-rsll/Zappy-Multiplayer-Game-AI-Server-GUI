@@ -12,55 +12,63 @@
 #include "network_server/Server.hpp"
 #include "cli/CLIManager.hpp"
 
+
 static void registerCLIOptions(cli::CLIManager &manager)
 {
     manager.registerConfigOption(cli::CLIOptionBuilder()
-                                     .setKey("p")
-                                     .setDescription("port")
-                                     .setIsOptional(false)
-                                     .setHasValue(true)
-                                     .setHasMultipleValues(false)
-                                     .build());
+                                    .setKey("p")
+                                    .setDescription("port")
+                                    .setIsOptional(true)
+                                    .setHasValue(true)
+                                    .setHasMultipleValues(false)
+                                    .setDefaultValue(std::to_string(server::defaultPort))
+                                    .build());
 
     manager.registerConfigOption(cli::CLIOptionBuilder()
-                                     .setKey("x")
-                                     .setDescription("width")
-                                     .setIsOptional(false)
-                                     .setHasValue(true)
-                                     .setHasMultipleValues(false)
-                                     .build());
+                                    .setKey("x")
+                                    .setDescription("width")
+                                    .setIsOptional(true)
+                                    .setHasValue(true)
+                                    .setHasMultipleValues(false)
+                                    .setDefaultValue(std::to_string(server::defaultWidth))
+                                    .build());
 
     manager.registerConfigOption(cli::CLIOptionBuilder()
-                                     .setKey("y")
-                                     .setDescription("height")
-                                     .setIsOptional(false)
-                                     .setHasValue(true)
-                                     .setHasMultipleValues(false)
-                                     .build());
+                                    .setKey("y")
+                                    .setDescription("height")
+                                    .setIsOptional(true)
+                                    .setHasValue(true)
+                                    .setHasMultipleValues(false)
+                                    .setDefaultValue(std::to_string(server::defaultHeight))
+                                    .build());
 
     manager.registerConfigOption(cli::CLIOptionBuilder()
-                                     .setKey("n")
-                                     .setDescription("name1 name2 ...")
-                                     .setIsOptional(false)
-                                     .setHasValue(true)
-                                     .setHasMultipleValues(true)
-                                     .build());
+                                    .setKey("n")
+                                    .setDescription("name1 name2 ...")
+                                    .setIsOptional(true)
+                                    .setHasValue(true)
+                                    .setHasMultipleValues(true)
+                                    .setDefaultValue(server::defaultTeamNames.at(0))
+                                    .setDefaultValue(server::defaultTeamNames.at(1))
+                                    .build());
 
     manager.registerConfigOption(cli::CLIOptionBuilder()
-                                     .setKey("c")
-                                     .setDescription("clientsNb")
-                                     .setIsOptional(false)
-                                     .setHasValue(true)
-                                     .setHasMultipleValues(false)
-                                     .build());
+                                    .setKey("c")
+                                    .setDescription("clientsNb")
+                                    .setIsOptional(true)
+                                    .setHasValue(true)
+                                    .setHasMultipleValues(false)
+                                    .setDefaultValue(std::to_string(server::defaultMaxTeamClient))
+                                    .build());
 
     manager.registerConfigOption(cli::CLIOptionBuilder()
-                                     .setKey("f")
-                                     .setDescription("freq")
-                                     .setIsOptional(false)
-                                     .setHasValue(true)
-                                     .setHasMultipleValues(false)
-                                     .build());
+                                    .setKey("f")
+                                    .setDescription("freq")
+                                    .setIsOptional(true)
+                                    .setHasValue(true)
+                                    .setHasMultipleValues(false)
+                                    .setDefaultValue(std::to_string(server::defaultFreq))
+                                    .build());
 }
 
 int main(int ac, char **av)

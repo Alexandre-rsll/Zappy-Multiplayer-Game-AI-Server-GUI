@@ -26,13 +26,15 @@ namespace server {
     static constexpr std::size_t defaultPort = 8080;
     static constexpr std::size_t defaultWidth = 1920;
     static constexpr std::size_t defaultHeight = 1080;
+    static constexpr std::size_t defaultMaxTeamClient = 5;
+    static const std::vector<std::string> defaultTeamNames = {"PULSE", "POC"};
     static constexpr std::size_t defaultFreq = 100;
 
     struct ServerConfig {
         std::size_t port = defaultPort;
         std::size_t width = defaultWidth;
         std::size_t height = defaultHeight;
-        std::vector<std::string> teamNames;
+        std::vector<std::string> teamNames = defaultTeamNames;
         std::size_t clientsNb = 0;
         std::size_t freq = defaultFreq;
     };

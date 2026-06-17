@@ -90,8 +90,8 @@ namespace cli {
                                           option.key);
             }
 
-            // _results[option.key] =
-                // CLIOptionConfig(option.key, false, option.defaultValue);
+            _results[option.key] =
+                CLIOptionConfig(option.key, false, option.defaultValue);
         }
         return true;
     }

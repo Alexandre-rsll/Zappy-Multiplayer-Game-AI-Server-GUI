@@ -9,6 +9,7 @@
 #define CLIOPTION_HPP
 
 #include <string>
+#include <optional>
 
 namespace cli {
 
@@ -20,6 +21,7 @@ namespace cli {
         std::string description = "No description";
         bool hasValue = false;
         bool hasMultipleValues = false;
+        std::string defaultValue;
         bool isOptional = false;
     };
 
@@ -49,6 +51,12 @@ namespace cli {
         CLIOptionBuilder &setIsOptional(const bool isOptional)
         {
             _config.isOptional = isOptional;
+            return *this;
+        }
+
+        CLIOptionBuilder &setDefaultValue(const std::string &defaultValue)
+        {
+            _config.defaultValue = defaultValue;
             return *this;
         }
 
