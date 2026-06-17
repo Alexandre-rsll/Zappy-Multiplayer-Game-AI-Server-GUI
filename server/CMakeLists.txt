@@ -11,7 +11,7 @@ target_compile_options(${PROJECT_NAME} PRIVATE -Wall -Wextra -Werror)
 
 add_subdirectory(src)
 
-target_link_libraries(${PROJECT_NAME} PRIVATE network_server)
+target_link_libraries(${PROJECT_NAME} PRIVATE network_server cli)
 
 set_target_properties(${PROJECT_NAME} PROPERTIES
         OUTPUT_NAME "${PROJECT_NAME}"
