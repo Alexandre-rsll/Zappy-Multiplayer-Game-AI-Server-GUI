@@ -18,6 +18,57 @@ namespace cli {
         return _results.contains(key);
     }
 
+    void CLIManager::parseMultipleValues(const std::vector<std::string> &params, std::size_t &index,
+        const CLIOption &option, const std::unordered_map<std::string, const CLIOption *> &optionByKey)
+    {
+        std::vector<std::string> values;
+        std::size_t nextIndex = index + 1;
+
+        while (nextIndex < params.size()
+            && !optionByKey.contains(params[nextIndex])) {
+            values.push_back(params[nextIndex]);
+            ++nextIndex;
+        }
+
+        if (values.empty()) {
+            throw CLIManagerException(
+                "Missing value for option: -" + option.key
+            );
+        }
+
+        _results[option.key] = CLIOptionConfig(option.key, true, values);
+        index = nextIndex - 1;
+    }
+
+    void CLIManager::parseSingleValue(const std::vector<std::string> &params, std::size_t &index,
+        const CLIOption &option, const std::unordered_map<std::string, const CLIOption *> &optionByKey)
+    {
+        std::optional<std::string> value;
+
+        if (option.hasValue) {
+            const std::size_t valueIndex = index + 1;
+
+            if (valueIndex >= params.size()) {
+                throw CLIManagerException(
+                    "Missing value for option: -" + option.key
+                );
+            }
+
+            const std::string &next = params[valueIndex];
+
+            if (optionByKey.contains(next)) {
+                throw CLIManagerException(
+                    "Missing value for option: -" + option.key
+                );
+            }
+
+            value = next;
+            index = valueIndex;
+        }
+
+        _results[option.key] = CLIOptionConfig(option.key, true, value);
+    }
+
     bool CLIManager::parse(const std::vector<std::string> &params)
     {
         std::unordered_map<std::string, const CLIOption *> optionByKey;
@@ -31,7 +82,7 @@ namespace cli {
         for (std::size_t i = 0; i < params.size(); ++i) {
             const std::string &param = params.at(i);
 
-            if (param == "--help" || param == "-h") {
+            if (param == "--help") {
                 printHelp(std::cout);
                 return false;
             }
@@ -42,43 +93,10 @@ namespace cli {
             const CLIOption *option = optionByKey.at(param);
             std::optional<std::string> value = std::nullopt;
             if (option->hasMultipleValues) {
-                std::vector<std::string> values;
-                std::size_t j = i + 1;
-
-                while (j < params.size() &&
-                       !optionByKey.contains(params.at(j))) {
-                    values.push_back(params.at(j));
-                    ++j;
-                }
-
-                if (values.empty()) {
-                    throw CLIManagerException("Missing value for option: " +
-                                              param);
-                }
-
-                _results[option->key] =
-                    CLIOptionConfig(option->key, true, values);
-                i = j - 1;
+                parseMultipleValues(params, i, *option, optionByKey);
                 continue;
             }
-            if (option->hasValue) {
-                if (i + 1 >= params.size()) {
-                    throw CLIManagerException("Missing value for option: " +
-                                              param);
-                }
-
-                const std::string &next = params.at(i + 1);
-
-                if (optionByKey.contains(next)) {
-                    throw CLIManagerException("Missing value for option: " +
-                                              param);
-                }
-
-                value = next;
-                ++i;
-            }
-
-            _results[option->key] = CLIOptionConfig(option->key, true, value);
+            parseSingleValue(params, i, *option, optionByKey);
         }
 
         for (const auto &option : _options) {

@@ -54,6 +54,9 @@ namespace cli {
         void printHelp(std::ostream &stream) const noexcept;
 
     private:
+    private:
+        void parseMultipleValues(const std::vector<std::string> &params, std::size_t &index, const CLIOption &option, const std::unordered_map<std::string, const CLIOption *> &optionByKey);
+        void parseSingleValue(const std::vector<std::string> &params, std::size_t &index, const CLIOption &option, const std::unordered_map<std::string, const CLIOption *> &optionByKey);
         std::vector<CLIOption> _options;
         std::unordered_map<std::string, CLIOptionConfig> _results;
         logger::Logger _logger;
