@@ -164,7 +164,7 @@ bool Map::isEnoughResources(std::shared_ptr<Trantorian> trantorianEmitter) {
 
     for (std::size_t i = 0; i < RESOURCE_COUNT; i++) {
         int required = ELEVATION_TABLE[trantorianEmitter->getLvl() - 1].resources[i];
-        int nbOnTile = tile.resources.at(static_cast<ResourceType>(i));
+        int nbOnTile = tile.resources[static_cast<ResourceType>(i)];
 
         if (nbOnTile < required) {
             return false;

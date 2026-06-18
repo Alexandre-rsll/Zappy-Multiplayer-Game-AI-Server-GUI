@@ -58,6 +58,9 @@ public:
     void setIsFrozen(bool isFrozen);
     void setLvl(int lvl);
 
+    bool take(Map &map, ResourceType object);
+    bool set(Map &map, ResourceType object);
+
 private:
     std::string _team;
     int _x;
@@ -66,8 +69,8 @@ private:
     std::size_t _life;
     std::chrono::system_clock::time_point _lastLifeUpdate;
     DIRECTION _direction;
-    std::map<ResourceType, std::size_t> _inventory;
     bool _isFrozen;
+    std::map<ResourceType, std::size_t> _resources;
 
 };
 

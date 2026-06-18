@@ -214,3 +214,25 @@ void Trantorian::setIsFrozen(bool isFrozen) {
 void Trantorian::setLvl(int lvl) {
     _lvl = lvl;
 }
+
+bool Trantorian::take(Map &map, ResourceType object) {
+    Tile &tile = map.getTile(_x, _y);
+
+    if (tile.resources[object] > 0) {
+        _resources[object]++;
+        tile.resources.at(object)--;
+        return true;
+    }
+    return false;
+}
+
+bool Trantorian::set(Map &map, ResourceType object) {
+    Tile &tile = map.getTile(_x, _y);
+
+    if (_resources[object] > 0) {
+        _resources[object]--;
+        tile.resources.at(object)++;
+        return true;
+    }
+    return false;
+}
