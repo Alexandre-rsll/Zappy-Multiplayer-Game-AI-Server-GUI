@@ -45,6 +45,7 @@ public:
 
     int getX() const;
     int getY() const;
+    int getLvl() const;
 
     std::string contentToString(const Map &map, int x, int y);
 
@@ -53,6 +54,9 @@ public:
 
     int calculAfectedTile(int emitterX, int emitterY, int mapWidth, int mapHeight);
     int getAffectedTile(int projForward, int projSide) const;
+
+    void setIsFrozen(bool isFrozen);
+    void setLvl(int lvl);
 
 private:
     std::string _team;
@@ -63,6 +67,7 @@ private:
     std::chrono::system_clock::time_point _lastLifeUpdate;
     DIRECTION _direction;
     std::map<ResourceType, std::size_t> _inventory;
+    bool _isFrozen;
 
 };
 

@@ -23,6 +23,13 @@ struct Tile {
     std::vector<std::shared_ptr<Trantorian>> trantorian;
 };
 
+struct Ritual {
+    std::chrono::system_clock::time_point start;
+    std::vector<std::shared_ptr<Trantorian>> trantorians;
+    int x;
+    int y;
+};
+
 class Map {
 public:
     Map(int width, int height);
@@ -45,11 +52,20 @@ public:
     std::size_t getTileSize(int x, int y) const;
 
     void broadcast(std::shared_ptr<Trantorian> emitter);
+
+    void ritual(std::shared_ptr<Trantorian> trantorian);
+    void checkRituals(int f);
+    void finishRituals(const Ritual &ritual);
+
+    bool isEnoughTrantorian(std::shared_ptr<Trantorian> trantorianEmitter);
+    bool isEnoughResources(std::shared_ptr<Trantorian> trantorianEmitter);
+
 private:
     int _width;
     int _height;
     std::vector<Tile> _map;
     std::chrono::system_clock::time_point _lastSpawn;
+    std::vector<Ritual> _rituals;
 
 };
 

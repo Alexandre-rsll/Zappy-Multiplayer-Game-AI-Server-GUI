@@ -8,7 +8,7 @@
 #include "../include/Trantorian.hpp"
 #include "../include/Map.hpp"
 
-Trantorian::Trantorian(std::string team, int width, int height) : _team(team), _lvl(1), _life(10) {
+Trantorian::Trantorian(std::string team, int width, int height) : _team(team), _lvl(1), _life(10), _isFrozen(false) {
     _lastLifeUpdate = std::chrono::system_clock::now();
     std::random_device pos;
     std::mt19937 rng(pos());
@@ -68,6 +68,10 @@ int Trantorian::getX() const {
 
 int Trantorian::getY() const {
     return _y;
+}
+
+int Trantorian::getLvl() const {
+    return _lvl;
 }
 
 std::string Trantorian::look(const Map &map) {
@@ -201,4 +205,12 @@ int Trantorian::getAffectedTile(int projForward, int projSide) const {
         affectedTile = 8;
     }
     return affectedTile;
+}
+
+void Trantorian::setIsFrozen(bool isFrozen) {
+    _isFrozen = isFrozen;
+}
+
+void Trantorian::setLvl(int lvl) {
+    _lvl = lvl;
 }
