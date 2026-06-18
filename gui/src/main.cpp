@@ -14,7 +14,7 @@
 
 int main()
 {
-    rlcpp::Window window(rlcpp::Vec2I{1080, 720}, "fallus");
+    rlcpp::Window window(rlcpp::Vec2I{1080, 720}, "Zappy GUI");
 
     window.setTargetFPS(60);
     window.setExitKey(rlcpp::Key::Escape);
@@ -28,8 +28,6 @@ int main()
     strip.setColor({255, 120, 0, 255});
 
     while (!window.shouldClose()) {
-        rlcpp::WindowDrawingContext ctx(window);
-
         window.clearBackground(rlcpp::Color{255, 255, 200, 255});
         window.draw(strip);
     }
