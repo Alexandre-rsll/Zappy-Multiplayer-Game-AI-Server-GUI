@@ -14,12 +14,14 @@
 
 namespace server {
     static constexpr std::size_t maxClientInput = 4096;
+    static constexpr std::size_t maxPendingCommands = 10;
 
     enum class ClientState { PENDING, AI, GUI };
 
     struct PendingCommand {
         std::string raw;
         std::chrono::steady_clock::time_point readyAt;
+        bool executing;
     };
 
     class Client {
@@ -42,6 +44,12 @@ namespace server {
         bool sendWriteBuffer();
         [[nodiscard]] bool hasDataToWrite() const;
 
+        [[nodiscard]] bool pushCommand(const std::string &raw);
+        [[nodiscard]] bool hasCommand() const;
+        [[nodiscard]] PendingCommand &frontCommand();
+        void popCommand();
+        void startCommand(double duration);
+
     private:
         int _fd;
         int _id;
@@ -51,8 +59,7 @@ namespace server {
 
         std::string _readBuffer;
         std::string _writeBuffer;
-        std::queue<PendingCommand>
-            _commandQueue; // TODO use the queue to send command to client
+        std::queue<PendingCommand> _commandQueue;
     };
 } // namespace server
 

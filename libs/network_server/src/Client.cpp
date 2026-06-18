@@ -108,4 +108,43 @@ namespace server {
     {
         return !_writeBuffer.empty();
     }
+
+    bool Client::pushCommand(const std::string &raw)
+    {
+        if (_commandQueue.size() >= maxPendingCommands) {
+            return false;
+        }
+        _commandQueue.push({.raw = raw, .readyAt = {}, .executing = false});
+        return true;
+    }
+
+    bool Client::hasCommand() const
+    {
+        return !_commandQueue.empty();
+    }
+
+    PendingCommand &Client::frontCommand()
+    {
+        return _commandQueue.front();
+    }
+
+    void Client::popCommand()
+    {
+        if (!_commandQueue.empty()) {
+            _commandQueue.pop();
+        }
+    }
+
+    void Client::startCommand(const double duration)
+    {
+        if (_commandQueue.empty()) {
+            return;
+        }
+        auto &cmd = _commandQueue.front();
+        cmd.executing = true;
+        cmd.readyAt =
+            std::chrono::steady_clock::now() +
+            std::chrono::duration_cast<std::chrono::steady_clock::duration>(
+                std::chrono::duration<double>(duration));
+    }
 } // namespace server

@@ -96,6 +96,7 @@ namespace server {
                 continue;
             }
             _processClients();
+            _executeReadyCommands();
         }
     }
 
@@ -183,12 +184,10 @@ namespace server {
                 _assignClientToTeam(client, line);
                 break;
             case ClientState::GUI:
-                // TODO handle gui command
                 _handleGUICommand(client);
                 break;
             case ClientState::AI:
-                // TODO handle ai command
-                _handleAICommand(client);
+                _pushAICommand(client, line);
                 break;
             }
         }
@@ -230,8 +229,41 @@ namespace server {
     void Server::_handleGUICommand(UNUSED Client &client)
     {}
 
-    void Server::_handleAICommand(UNUSED Client &client)
-    {}
+    void Server::_pushAICommand(Client &client, const std::string &line)
+    {
+        if (line.empty()) {
+            return;
+        }
+        if (!client.pushCommand(line)) {
+            _logger.info() << "queue full for fd=" << client.fd()
+                           << ", dropping: " << line << std::endl;
+        }
+    }
+
+    void Server::_executeReadyCommands()
+    {
+        const auto now = std::chrono::steady_clock::now();
+        for (const auto &client : _clients | std::views::values) {
+            if (client->state() != ClientState::AI) {
+                continue;
+            }
+            if (!client->hasCommand()) {
+                continue;
+            }
+            auto &cmd = client->frontCommand();
+            if (!cmd.executing) {
+                // TODO compute the cmd duration in double with the _cfg.freq
+                // TODO client->startCommand(duration);
+                continue;
+            }
+            if (now >= cmd.readyAt) {
+                // TODO execute the cmd and get the response to it
+                // client->pushResponse();
+                client->popCommand();
+                _pollChanges = true;
+            }
+        }
+    }
 
     void Server::_broadcastGUI(const std::string &msg)
     {

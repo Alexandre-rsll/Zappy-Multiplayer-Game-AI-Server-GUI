@@ -63,7 +63,9 @@ namespace server {
         void _assignClientToTeamGUI(Client &client);
 
         void _handleGUICommand(Client &client);
-        void _handleAICommand(Client &client);
+
+        void _pushAICommand(Client &client, const std::string &line);
+        void _executeReadyCommands();
 
         void _broadcastGUI(const std::string &msg);
 
