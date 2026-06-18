@@ -78,7 +78,9 @@ namespace server {
         }
 
         out = _readBuffer.substr(0, pos);
-        out.pop_back();
+        if (!out.empty() && out.back() == '\r') {
+            out.pop_back();
+        }
         _readBuffer.erase(0, pos + 1);
         return true;
     }
