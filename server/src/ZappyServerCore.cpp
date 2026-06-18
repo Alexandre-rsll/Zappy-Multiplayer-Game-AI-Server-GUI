@@ -14,20 +14,19 @@ namespace zappyServer {
         const std::vector<std::string> params(av + 1, av + ac);
         _registerCLIOptions();
         if (!_manager.parse(params)) {
-            throw cli::CLIManagerException("Invalid Zappy server configuration");
+            throw cli::CLIManagerException(
+                "Invalid Zappy server configuration");
         }
     }
 
     server::ServerConfig ZappyServerCore::getServerConfig() const
     {
-        return server::ServerConfig{
-            .port = _getRequiredSizeT("p"),
-            .width = _getRequiredSizeT("x"),
-            .height = _getRequiredSizeT("y"),
-            .teamNames = _manager.getConfig("n").values,
-            .clientsNb = _getRequiredSizeT("c"),
-            .freq = _getRequiredSizeT("f")
-        };
+        return server::ServerConfig{.port = _getRequiredSizeT("p"),
+                                    .width = _getRequiredSizeT("x"),
+                                    .height = _getRequiredSizeT("y"),
+                                    .teamNames = _manager.getConfig("n").values,
+                                    .clientsNb = _getRequiredSizeT("c"),
+                                    .freq = _getRequiredSizeT("f")};
     }
 
     std::size_t ZappyServerCore::_getRequiredSizeT(const std::string &key) const
@@ -35,7 +34,8 @@ namespace zappyServer {
         return std::stoul(_getRequiredValue(key));
     }
 
-    const std::string &ZappyServerCore::_getRequiredValue(const std::string &key) const
+    const std::string &
+    ZappyServerCore::_getRequiredValue(const std::string &key) const
     {
         const auto &config = _manager.getConfig(key);
 
