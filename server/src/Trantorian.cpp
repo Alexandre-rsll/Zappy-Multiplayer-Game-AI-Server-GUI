@@ -32,10 +32,21 @@ std::string Trantorian::getTeam() const {
 void Trantorian::checkLife(int f) {
     auto now = std::chrono::high_resolution_clock::now();
 
-    if (std::chrono::duration_cast<std::chrono::duration<double>>(now - _lastLifeUpdate).count() >= 1/f ) {
-        --_life;
-        _lastLifeUpdate = std::chrono::high_resolution_clock::now();
+    if (std::chrono::duration_cast<std::chrono::duration<double>>(now - _lastLifeUpdate).count() >= 126.0/f ) {
+        if (_life > 0) {
+            --_life;
+            _lastLifeUpdate = std::chrono::high_resolution_clock::now();
+        }
     }
+}
+
+bool Trantorian::eatFood() {
+    if (_resources[ResourceType::FOOD] > 0) {
+        _resources[ResourceType::FOOD]--;
+        ++_life;
+        return true;
+    }
+    return false;
 }
 
 void Trantorian::move(const int width, const int height, DIRECTION direction) {

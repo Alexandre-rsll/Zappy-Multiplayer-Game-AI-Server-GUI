@@ -40,6 +40,7 @@ public:
     std::string getTeam() const;
 
     void checkLife(int f);
+    bool eatFood();
     void move(int width, int height, DIRECTION direction);
     std::string look(const Map &map);
 

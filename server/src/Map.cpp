@@ -172,3 +172,15 @@ bool Map::isEnoughResources(std::shared_ptr<Trantorian> trantorianEmitter) {
     }
     return true;
 }
+
+void Map::checkLives(int f) {
+    for (auto &tile: _map) {
+        for (auto &trantorian: tile.trantorian) {
+            trantorian->checkLife(f);
+            tile.trantorian.erase(std::remove_if(tile.trantorian.begin(), tile.trantorian.end(),
+                [](const std::shared_ptr<Trantorian> &t) {
+                    return t->getLife() == 0;
+            }), tile.trantorian.end());
+        }
+    }
+}

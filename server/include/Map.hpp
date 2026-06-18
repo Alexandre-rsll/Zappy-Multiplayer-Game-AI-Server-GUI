@@ -60,6 +60,8 @@ public:
     bool isEnoughTrantorian(std::shared_ptr<Trantorian> trantorianEmitter);
     bool isEnoughResources(std::shared_ptr<Trantorian> trantorianEmitter);
 
+    void checkLives(int f);
+
 private:
     int _width;
     int _height;
