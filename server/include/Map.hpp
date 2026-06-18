@@ -37,7 +37,7 @@ public:
 
     void generateResources();
     void clearResource();
-    Tile &getTile(std::size_t x, std::size_t y);
+    Tile &getTile(int x, int y);
 
     void addTrantorianToTile(std::shared_ptr<Trantorian> trantorian, int x, int y);
     std::shared_ptr<Trantorian> spawnTrantorian(const std::string &team);

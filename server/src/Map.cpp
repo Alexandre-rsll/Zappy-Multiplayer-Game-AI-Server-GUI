@@ -7,14 +7,20 @@
 
 #include "../include/Map.hpp"
 
+#include "../include/GameError.hpp"
+
 
 Map::Map(int width, int height) : _width(width),
                                   _height(height),
-                                  _map(width * height) {
+                                  _map(width * height)
+{
+    if (width <= 0 || height <= 0)
+        throw GameError("width and height must be positive");
     _lastSpawn = std::chrono::system_clock::now();
 }
 
-void Map::generateResources() {
+void Map::generateResources()
+{
     clearResource();
     std::random_device pos;
     std::mt19937 rng(pos());
@@ -27,28 +33,38 @@ void Map::generateResources() {
     }
 }
 
-Tile &Map::getTile(std::size_t x, std::size_t y) {
+Tile &Map::getTile(int x, int y)
+{
+    if (x >= _width || y >= _height)
+        throw GameError("coordinates out of bounds");
     return _map[y * _width + x];
 }
 
-void Map::addTrantorianToTile(std::shared_ptr<Trantorian> trantorian, int x, int y) {
+void Map::addTrantorianToTile(std::shared_ptr<Trantorian> trantorian, int x, int y)
+{
     _map[y * _width + x].trantorian.push_back(trantorian);
 }
 
-void Map::clearResource() {
+void Map::clearResource()
+{
     for (auto &tile: _map) {
         tile.resources.clear();
     }
 }
 
-std::shared_ptr<Trantorian> Map::spawnTrantorian(const std::string &team) {
+std::shared_ptr<Trantorian> Map::spawnTrantorian(const std::string &team)
+{
+    if (team.empty())
+        throw GameError("team name cannot be empty");
+
     std::shared_ptr<Trantorian> trantorian = std::make_shared<Trantorian>(team, _width, _height);
 
     _map[trantorian->getY() * _width + trantorian->getX()].trantorian.push_back(trantorian);
     return trantorian;
 }
 
-void Map::moveTrantorian(std::shared_ptr<Trantorian> trantorian, DIRECTION direction) {
+void Map::moveTrantorian(std::shared_ptr<Trantorian> trantorian, DIRECTION direction)
+{
     int prevX = trantorian->getX();
     int prevY = trantorian->getY();
     trantorian->move(_width, _height, direction);
@@ -60,7 +76,8 @@ void Map::moveTrantorian(std::shared_ptr<Trantorian> trantorian, DIRECTION direc
     _map[trantorian->getY() * _width + trantorian->getX()].trantorian.push_back(trantorian);
 }
 
-void Map::checkTime(int f) {
+void Map::checkTime(int f)
+{
     auto now = std::chrono::high_resolution_clock::now();
 
     if (std::chrono::duration_cast<std::chrono::duration<double> >(now - _lastSpawn).count() >= 20 / static_cast<double>
@@ -70,23 +87,28 @@ void Map::checkTime(int f) {
     }
 }
 
-int Map::getWidth() const {
+int Map::getWidth() const
+{
     return _width;
 }
 
-int Map::getHeight() const {
+int Map::getHeight() const
+{
     return _height;
 }
 
-std::vector<Tile> &Map::getTiles() const {
+std::vector<Tile> &Map::getTiles() const
+{
     return const_cast<std::vector<Tile> &>(_map);
 }
 
-std::size_t Map::getTileSize(int x, int y) const {
+std::size_t Map::getTileSize(int x, int y) const
+{
     return _map[y * _width + x].resources.size() + _map[y * _width + x].trantorian.size();
 }
 
-void Map::broadcast(std::shared_ptr<Trantorian> emitter) {
+void Map::broadcast(std::shared_ptr<Trantorian> emitter)
+{
     for (const auto &tile: _map) {
         for (const auto &trantorian: tile.trantorian) {
             int direction = trantorian->calculAfectedTile(emitter->getX(), emitter->getY(), _width, _height);
@@ -95,7 +117,11 @@ void Map::broadcast(std::shared_ptr<Trantorian> emitter) {
     }
 }
 
-void Map::ritual(std::shared_ptr<Trantorian> trantorianEmitter) {
+void Map::ritual(std::shared_ptr<Trantorian> trantorianEmitter)
+{
+    if (!trantorianEmitter)
+        throw GameError("trantorian emitter is null");
+
     Tile &tile = _map[trantorianEmitter->getY() * _width + trantorianEmitter->getX()];
 
     if (isEnoughTrantorian(trantorianEmitter) && isEnoughResources(trantorianEmitter)) {
@@ -114,20 +140,24 @@ void Map::ritual(std::shared_ptr<Trantorian> trantorianEmitter) {
     }
 }
 
-void Map::checkRituals(int f) {
+void Map::checkRituals(int f)
+{
     const auto &now = std::chrono::high_resolution_clock::now();
 
     for (const auto &ritual : _rituals) {
-        if (std::chrono::duration_cast<std::chrono::duration<double> >(now - ritual.start).count() >= 300.0 / static_cast<double> (f)) {
+        if (std::chrono::duration_cast<std::chrono::duration<double>>(now - ritual.start).count() >=
+            300.0 / static_cast<double> (f)) {
             finishRituals(ritual);
         }
     }
     _rituals.erase(std::remove_if(_rituals.begin(), _rituals.end(), [&](Ritual &r) {
-                return std::chrono::duration_cast<std::chrono::duration<double> >(now - r.start).count() >= 300.0 / static_cast<double> (f);
+                return std::chrono::duration_cast<std::chrono::duration<double> >(now - r.start).count() >=
+                    300.0 / static_cast<double> (f);
             }), _rituals.end());
 }
 
-void Map::finishRituals(const Ritual &ritual) {
+void Map::finishRituals(const Ritual &ritual)
+{
     if (isEnoughTrantorian(ritual.trantorians[0]) && isEnoughResources(ritual.trantorians[0])) {
         for (const auto &trantorian : ritual.trantorians) {
             trantorian->setLvl(trantorian->getLvl() + 1);
@@ -144,7 +174,8 @@ void Map::finishRituals(const Ritual &ritual) {
     }
 }
 
-bool Map::isEnoughTrantorian(std::shared_ptr<Trantorian> trantorianEmitter) {
+bool Map::isEnoughTrantorian(std::shared_ptr<Trantorian> trantorianEmitter)
+{
     int nbPlayers = 0;
     Tile &tile = _map[trantorianEmitter->getY() * _width + trantorianEmitter->getX()];
 
@@ -159,7 +190,8 @@ bool Map::isEnoughTrantorian(std::shared_ptr<Trantorian> trantorianEmitter) {
     return false;
 }
 
-bool Map::isEnoughResources(std::shared_ptr<Trantorian> trantorianEmitter) {
+bool Map::isEnoughResources(std::shared_ptr<Trantorian> trantorianEmitter)
+{
     Tile &tile = _map[trantorianEmitter->getY() * _width + trantorianEmitter->getX()];
 
     for (std::size_t i = 0; i < RESOURCE_COUNT; i++) {
@@ -173,7 +205,8 @@ bool Map::isEnoughResources(std::shared_ptr<Trantorian> trantorianEmitter) {
     return true;
 }
 
-void Map::checkLives(int f) {
+void Map::checkLives(int f)
+{
     for (auto &tile: _map) {
         for (auto &trantorian: tile.trantorian) {
             trantorian->checkLife(f);

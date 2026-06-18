@@ -6,9 +6,12 @@
 */
 
 #include "../include/Trantorian.hpp"
+
+#include "../include/GameError.hpp"
 #include "../include/Map.hpp"
 
-Trantorian::Trantorian(std::string team, int width, int height) : _team(team), _lvl(1), _life(10), _isFrozen(false) {
+Trantorian::Trantorian(std::string team, int width, int height) : _team(team), _lvl(1), _life(10), _isFrozen(false)
+{
     _lastLifeUpdate = std::chrono::system_clock::now();
     std::random_device pos;
     std::mt19937 rng(pos());
@@ -21,15 +24,18 @@ Trantorian::Trantorian(std::string team, int width, int height) : _team(team), _
     _y = distY(rng);
 }
 
-std::size_t Trantorian::getLife() const {
+std::size_t Trantorian::getLife() const
+{
     return _life;
 }
 
-std::string Trantorian::getTeam() const {
+std::string Trantorian::getTeam() const
+{
     return _team;
 }
 
-void Trantorian::checkLife(int f) {
+void Trantorian::checkLife(int f)
+{
     auto now = std::chrono::high_resolution_clock::now();
 
     if (std::chrono::duration_cast<std::chrono::duration<double>>(now - _lastLifeUpdate).count() >= 126.0/f ) {
@@ -40,7 +46,8 @@ void Trantorian::checkLife(int f) {
     }
 }
 
-bool Trantorian::eatFood() {
+bool Trantorian::eatFood()
+{
     if (_resources[ResourceType::FOOD] > 0) {
         _resources[ResourceType::FOOD]--;
         ++_life;
@@ -49,7 +56,10 @@ bool Trantorian::eatFood() {
     return false;
 }
 
-void Trantorian::move(const int width, const int height, DIRECTION direction) {
+void Trantorian::move(const int width, const int height, DIRECTION direction)
+{
+    if (width <= 0 || height <= 0)
+        throw GameError("width and height must be positive");
     _direction = direction;
     if (_direction == UP) {
         _y += 1;
@@ -73,19 +83,23 @@ void Trantorian::move(const int width, const int height, DIRECTION direction) {
     }
 }
 
-int Trantorian::getX() const {
+int Trantorian::getX() const
+{
     return _x;
 }
 
-int Trantorian::getY() const {
+int Trantorian::getY() const
+{
     return _y;
 }
 
-int Trantorian::getLvl() const {
+int Trantorian::getLvl() const
+{
     return _lvl;
 }
 
-std::string Trantorian::look(const Map &map) {
+std::string Trantorian::look(const Map &map)
+{
     Vec2d forward = getForward();
     Vec2d side = getSide();
     std::string result = "[";
@@ -107,7 +121,8 @@ std::string Trantorian::look(const Map &map) {
     return result;
 }
 
-std::string Trantorian::contentToString(const Map &map, int tileX, int tileY) {
+std::string Trantorian::contentToString(const Map &map, int tileX, int tileY)
+{
     std::string content = "";
 
     if (map.getTileSize(tileX, tileY) > 0) {
@@ -124,7 +139,8 @@ std::string Trantorian::contentToString(const Map &map, int tileX, int tileY) {
     return content;
 }
 
-Vec2d Trantorian::getForward() const {
+Vec2d Trantorian::getForward() const
+{
     Vec2d forward{};
 
     if (_direction == UP) {
@@ -142,7 +158,8 @@ Vec2d Trantorian::getForward() const {
     return forward;
 }
 
-Vec2d Trantorian::getSide() const {
+Vec2d Trantorian::getSide() const
+{
     Vec2d side{};
 
     if (_direction == UP) {
@@ -160,7 +177,8 @@ Vec2d Trantorian::getSide() const {
     return side;
 }
 
-int Trantorian::calculAfectedTile(int emitterX, int emitterY, int mapWidth, int mapHeight) {
+int Trantorian::calculAfectedTile(int emitterX, int emitterY, int mapWidth, int mapHeight)
+{
     int dx = emitterX - _x;
     int dy = emitterY - _y;
     Vec2d forward = getForward();
@@ -185,7 +203,8 @@ int Trantorian::calculAfectedTile(int emitterX, int emitterY, int mapWidth, int 
     return getAffectedTile(projForward, projSide);
 }
 
-int Trantorian::getAffectedTile(int projForward, int projSide) const {
+int Trantorian::getAffectedTile(int projForward, int projSide) const
+{
     int affectedTile = 0;
 
     if (projForward == 0 && projSide == 0) {
@@ -218,15 +237,20 @@ int Trantorian::getAffectedTile(int projForward, int projSide) const {
     return affectedTile;
 }
 
-void Trantorian::setIsFrozen(bool isFrozen) {
+void Trantorian::setIsFrozen(bool isFrozen)
+{
     _isFrozen = isFrozen;
 }
 
-void Trantorian::setLvl(int lvl) {
+void Trantorian::setLvl(int lvl)
+{
+    if (lvl < _lvl || _lvl > 8)
+        throw GameError("lvl must be between 1 and 8 and superior to the actual lvl");
     _lvl = lvl;
 }
 
-bool Trantorian::take(Map &map, ResourceType object) {
+bool Trantorian::take(Map &map, ResourceType object)
+{
     Tile &tile = map.getTile(_x, _y);
 
     if (tile.resources[object] > 0) {
@@ -237,7 +261,8 @@ bool Trantorian::take(Map &map, ResourceType object) {
     return false;
 }
 
-bool Trantorian::set(Map &map, ResourceType object) {
+bool Trantorian::set(Map &map, ResourceType object)
+{
     Tile &tile = map.getTile(_x, _y);
 
     if (_resources[object] > 0) {
