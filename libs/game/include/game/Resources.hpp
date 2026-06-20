@@ -28,7 +28,7 @@ enum ResourceType {
 inline std::array<float, RESOURCE_COUNT> DENSITIES = {0.5, 0.3,  0.15, 0.1,
                                                       0.1, 0.08, 0.05};
 
-const std::string RESOURCE_NAME[RESOURCE_COUNT] = {
+const std::array<std::string, RESOURCE_COUNT> RESOURCE_NAME = {
     "food", "linemate", "deraumere", "sibur", "mendiane", "phiras", "thystame",
 };
 

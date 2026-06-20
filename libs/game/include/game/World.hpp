@@ -24,8 +24,8 @@
 
 struct Egg {
     std::string team;
-    int x;
-    int y;
+    std::size_t x;
+    std::size_t y;
 };
 
 struct Tile {
@@ -37,8 +37,8 @@ struct Tile {
 struct Ritual {
     std::chrono::system_clock::time_point start;
     std::vector<std::shared_ptr<Trantorian>> trantorians;
-    int x;
-    int y;
+    std::size_t x;
+    std::size_t y;
 };
 
 class World {
@@ -51,8 +51,8 @@ public:
     void clearResource();
     Tile &getTile(std::size_t x, std::size_t y);
 
-    void addTrantorianToTile(std::shared_ptr<Trantorian> &trantorian, int x,
-                             int y);
+    void addTrantorianToTile(std::shared_ptr<Trantorian> &trantorian,
+                             std::size_t x, std::size_t y);
     void spawnEggs(const std::string &team);
     void moveTrantorian(std::shared_ptr<Trantorian> trantorian,
                         std::optional<DIRECTION> direction);

@@ -160,11 +160,13 @@ std::string Trantorian::look(const World &world) const
     for (std::size_t i = 0; i <= _lvl; ++i) {
         for (int j = static_cast<int>(-i); j <= static_cast<int>(i); ++j) {
             std::size_t tileX =
-                (_x + forward.x * i + side.x * j + world.getWidth()) %
-                world.getWidth();
+                (_x + forward.x * static_cast<int>(i) + side.x * j +
+                 static_cast<int>(world.getWidth())) %
+                static_cast<int>(world.getWidth());
             std::size_t tileY =
-                (_y + forward.y * i + side.y * j + world.getHeight()) %
-                world.getHeight();
+                (_y + forward.y * static_cast<int>(i) + side.y * j +
+                 static_cast<int>(world.getHeight())) %
+                static_cast<int>(world.getHeight());
             tiles.push_back(contentToString(world, tileX, tileY));
         }
     }
@@ -193,7 +195,7 @@ std::string Trantorian::contentToString(const World &world, std::size_t tileX,
         }
         for (const auto &resource :
              world.getTiles()[tileY * world.getWidth() + tileX].resources) {
-            content += RESOURCE_NAME->at(resource.first);
+            content += RESOURCE_NAME.at(resource.first);
             content += " ";
         }
     }
@@ -240,20 +242,22 @@ int Trantorian::calculAfectedTile(std::size_t emitterX, std::size_t emitterY,
 {
     int dx = static_cast<int>(emitterX) - static_cast<int>(_x);
     int dy = static_cast<int>(emitterY) - static_cast<int>(_y);
+    const int width = static_cast<int>(mapWidth);
+    const int height = static_cast<int>(mapHeight);
     Vec2d forward = getForward();
     Vec2d side = getSide();
 
-    if (dx > static_cast<int>(mapWidth) / 2) {
-        dx -= mapWidth;
+    if (dx > width / 2) {
+        dx -= width;
     }
-    if (dx < static_cast<int>(-mapWidth) / 2) {
-        dx += mapWidth;
+    if (dx < width / 2) {
+        dx += width;
     }
-    if (dy > static_cast<int>(mapHeight) / 2) {
-        dy -= mapHeight;
+    if (dy > height / 2) {
+        dy -= height;
     }
-    if (dy < static_cast<int>(-mapHeight) / 2) {
-        dy += mapHeight;
+    if (dy < height / 2) {
+        dy += height;
     }
 
     int projForward = dx * forward.x + dy * forward.y;

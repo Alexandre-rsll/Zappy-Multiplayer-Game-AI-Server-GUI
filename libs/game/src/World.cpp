@@ -31,7 +31,11 @@ void World::generateResources()
         0, (_width * _height) - 1);
 
     for (std::size_t i = 0; i < RESOURCE_COUNT; ++i) {
-        for (std::size_t j = 0; j < (_width * _height * DENSITIES.at(i)); j++) {
+        for (std::size_t j = 0;
+             j < static_cast<std::size_t>(static_cast<float>(_width) *
+                                          static_cast<float>(_height) *
+                                          DENSITIES.at(i));
+             j++) {
             _map[dist(rng)].resources[static_cast<ResourceType>(i)]++;
         }
     }
@@ -45,8 +49,8 @@ Tile &World::getTile(std::size_t x, std::size_t y)
     return _map[y * _width + x];
 }
 
-void World::addTrantorianToTile(std::shared_ptr<Trantorian> &trantorian, int x,
-                                int y)
+void World::addTrantorianToTile(std::shared_ptr<Trantorian> &trantorian,
+                                std::size_t x, std::size_t y)
 {
     _map[y * _width + x].trantorian.push_back(trantorian);
 }
@@ -74,8 +78,8 @@ void World::spawnEggs(const std::string &team)
                                                                    _height - 1);
 
     for (std::size_t i = 0; i < _teams.at(team); i++) {
-        std::shared_ptr<Egg> egg = std::make_shared<Egg>(Egg{
-            team, static_cast<int>(distX(rng)), static_cast<int>(distY(rng))});
+        std::shared_ptr<Egg> egg =
+            std::make_shared<Egg>(Egg{team, (distX(rng)), (distY(rng))});
 
         _map[egg->y * _width + egg->x].eggs.push_back(egg);
     }
@@ -84,8 +88,8 @@ void World::spawnEggs(const std::string &team)
 void World::moveTrantorian(std::shared_ptr<Trantorian> trantorian,
                            std::optional<DIRECTION> direction)
 {
-    int prevX = trantorian->getX();
-    int prevY = trantorian->getY();
+    std::size_t prevX = trantorian->getX();
+    std::size_t prevY = trantorian->getY();
     trantorian->move(_width, _height, direction);
     auto &oldTile = _map[prevY * _width + prevX].trantorian;
     oldTile.erase(
@@ -258,7 +262,7 @@ void World::finishRituals(const Ritual &ritual)
         for (std::size_t i = 0; i < RESOURCE_COUNT; i++) {
             tile.resources[static_cast<ResourceType>(i)] -=
                 ELEVATION_TABLE.at(ritual.trantorians[0]->getLvl() - 2)
-                    .resources[i];
+                    .resources.at(i);
         }
     } else {
         for (const auto &trantorian : ritual.trantorians) {
@@ -291,7 +295,7 @@ bool World::isEnoughResources(
 
     for (std::size_t i = 0; i < RESOURCE_COUNT; i++) {
         std::size_t required =
-            ELEVATION_TABLE.at(trantorianEmitter->getLvl() - 1).resources[i];
+            ELEVATION_TABLE.at(trantorianEmitter->getLvl() - 1).resources.at(i);
         std::size_t nbOnTile = tile.resources[static_cast<ResourceType>(i)];
 
         if (nbOnTile < required) {
