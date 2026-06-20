@@ -40,14 +40,14 @@ namespace gui {
     static std::size_t getRequiredSizeT(const cli::CLIManager &manager,
                                         const std::string &key)
     {
-        return std::stoi(getRequiredValue(manager, key));
+        return getRequiredValue(manager, key);
     }
 
     static GUIConfig buildConfig(const cli::CLIManager &manager)
     {
         GUIConfig config{};
 
-        config.port = getRequiredSizeT(manager, "p");
+        config.port = std::stoi(getRequiredSizeT(manager, "p"));
         config.machine = getRequiredValue(manager, "h");
         if (config.port <= 0) {
             throw std::runtime_error("Port must be positive");
@@ -70,7 +70,7 @@ namespace gui {
             client.run();
         } catch (const std::exception &exception) {
             std::cerr << exception.what() << std::endl;
-            return 84;
+            return gui::endpointFailure;
         }
         return 0;
     }

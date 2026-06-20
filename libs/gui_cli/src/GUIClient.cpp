@@ -12,7 +12,7 @@
 
 namespace gui {
 
-    static constexpr std::size_t readBufferSize = 84;
+    static constexpr std::size_t readBufferSize = 4096;
 
     GUIClient::GUIClient(const GUIConfig &config)
     {
@@ -98,7 +98,7 @@ namespace gui {
         }
     }
 
-    void GUIClient::sendLine(const std::string &line)
+    void GUIClient::sendLine(const std::string &line) const
     {
         const std::string message = line + "\n";
 
@@ -113,10 +113,10 @@ namespace gui {
             if (poll(_pollFds.data(), _pollFds.size(), -1) < 0) {
                 break;
             }
-            if (_pollFds[0].revents & POLLIN) {
+            if ((_pollFds[0].revents & POLLIN) != 0) {
                 handleServerData();
             }
-            if (_pollFds[0].revents & (POLLHUP | POLLERR)) {
+            if ((_pollFds[0].revents & (POLLHUP | POLLERR)) != 0) {
                 _running = false;
             }
         }
