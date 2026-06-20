@@ -257,7 +257,7 @@ namespace server {
         // TODO: send world.connectNbr(teamName) instead of _cfg.clientsNb
         client.pushResponse(std::to_string(_cfg.clientsNb) + "\n");
         client.pushResponse(std::to_string(_cfg.width) + " " +
-            std::to_string(_cfg.height) + "\n");
+                            std::to_string(_cfg.height) + "\n");
         _pollChanges = true;
     }
 
