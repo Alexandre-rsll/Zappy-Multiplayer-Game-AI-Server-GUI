@@ -9,7 +9,8 @@
 #include "World.hpp"
 #include "GameException.hpp"
 
-Trantorian::Trantorian(std::string team, int width, int height, int x, int y) : _team(team), _lvl(1), _life(10), _isFrozen(false)
+Trantorian::Trantorian(std::string team, int width, int height, int x, int y)
+    : _team(team), _lvl(1), _life(10), _isFrozen(false)
 {
     if (x >= width || y >= height || x < 0 || y < 0)
         throw GameException("invalid parameter x and y");
@@ -37,7 +38,9 @@ void Trantorian::checkLife(int f)
 {
     auto now = std::chrono::high_resolution_clock::now();
 
-    if (std::chrono::duration_cast<std::chrono::duration<double>>(now - _lastLifeUpdate).count() >= 126.0/f ) {
+    if (std::chrono::duration_cast<std::chrono::duration<double>>(
+            now - _lastLifeUpdate)
+            .count() >= 126.0 / f) {
         if (_life > 0) {
             --_life;
             _lastLifeUpdate = std::chrono::high_resolution_clock::now();
@@ -55,7 +58,8 @@ bool Trantorian::eatFood()
     return false;
 }
 
-void Trantorian::move(const int width, const int height, std::optional<DIRECTION> direction)
+void Trantorian::move(const int width, const int height,
+                      std::optional<DIRECTION> direction)
 {
     if (width <= 0 || height <= 0)
         throw GameException("width and height must be positive");
@@ -148,8 +152,10 @@ std::string &Trantorian::look(const World &world)
 
     for (std::size_t i = 0; i <= _lvl; ++i) {
         for (int j = -i; j <= static_cast<int>(i); ++j) {
-            int tileX = (_x + forward.x * i + side.x * j + world.getWidth()) % world.getWidth();
-            int tileY = (_y + forward.y * i + side.y * j + world.getHeight()) % world.getHeight();
+            int tileX = (_x + forward.x * i + side.x * j + world.getWidth()) %
+                        world.getWidth();
+            int tileY = (_y + forward.y * i + side.y * j + world.getHeight()) %
+                        world.getHeight();
             tiles.push_back(contentToString(world, tileX, tileY));
         }
     }
@@ -162,16 +168,21 @@ std::string &Trantorian::look(const World &world)
     return result;
 }
 
-std::string &Trantorian::contentToString(const World &world, int tileX, int tileY)
+std::string &Trantorian::contentToString(const World &world, int tileX,
+                                         int tileY)
 {
     std::string content = "";
 
     if (world.getTileSize(tileX, tileY) > 0) {
-        for (std::size_t x = 0; x < world.getTiles()[tileY * world.getWidth() + tileX].trantorian.size(); ++x) {
+        for (std::size_t x = 0;
+             x < world.getTiles()[tileY * world.getWidth() + tileX]
+                     .trantorian.size();
+             ++x) {
             content += "player";
             content += " ";
         }
-        for (const auto &resource : world.getTiles()[tileY * world.getWidth() + tileX].resources) {
+        for (const auto &resource :
+             world.getTiles()[tileY * world.getWidth() + tileX].resources) {
             content += RESOURCE_NAME[resource.first];
             content += " ";
         }
@@ -211,10 +222,11 @@ Vec2d Trantorian::getSide() const
     if (_direction == RIGHT) {
         return {0, 1};
     }
-    return{};
+    return {};
 }
 
-int Trantorian::calculAfectedTile(int emitterX, int emitterY, int mapWidth, int mapHeight)
+int Trantorian::calculAfectedTile(int emitterX, int emitterY, int mapWidth,
+                                  int mapHeight)
 {
     int dx = emitterX - _x;
     int dy = emitterY - _y;
@@ -235,7 +247,7 @@ int Trantorian::calculAfectedTile(int emitterX, int emitterY, int mapWidth, int 
     }
 
     int projForward = dx * forward.x + dy * forward.y;
-    int projSide    = dx * side.x    + dy * side.y;
+    int projSide = dx * side.x + dy * side.y;
 
     return getAffectedTile(projForward, projSide);
 }
@@ -282,7 +294,8 @@ void Trantorian::setIsFrozen(bool isFrozen)
 void Trantorian::setLvl(int lvl)
 {
     if (lvl < static_cast<int>(_lvl) || _lvl > 8)
-        throw GameException("lvl must be between 1 and 8 and superior to the actual lvl");
+        throw GameException(
+            "lvl must be between 1 and 8 and superior to the actual lvl");
     _lvl = lvl;
 }
 

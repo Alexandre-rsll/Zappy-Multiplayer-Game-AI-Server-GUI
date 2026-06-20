@@ -47,9 +47,11 @@ public:
     void clearResource();
     Tile &getTile(int x, int y);
 
-    void addTrantorianToTile(std::shared_ptr<Trantorian> trantorian, int x, int y);
+    void addTrantorianToTile(std::shared_ptr<Trantorian> trantorian, int x,
+                             int y);
     void spawnEggs(const std::string &team);
-    void moveTrantorian(std::shared_ptr<Trantorian> trantorian, std::optional<DIRECTION> direction);
+    void moveTrantorian(std::shared_ptr<Trantorian> trantorian,
+                        std::optional<DIRECTION> direction);
     std::shared_ptr<Egg> chooseEgg(const std::string &team);
     std::shared_ptr<Trantorian> hatchEgg(const std::string &team);
 
@@ -84,7 +86,6 @@ private:
     std::chrono::system_clock::time_point _lastSpawn;
     std::vector<Ritual> _rituals;
     std::map<std::string, std::size_t> _teams;
-
 };
 
-#endif //ZAPPY_MAP_HPP
+#endif // ZAPPY_MAP_HPP

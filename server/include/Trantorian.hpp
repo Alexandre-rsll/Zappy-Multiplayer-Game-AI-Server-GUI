@@ -59,7 +59,8 @@ public:
     Vec2d getForward() const;
     Vec2d getSide() const;
 
-    int calculAfectedTile(int emitterX, int emitterY, int mapWidth, int mapHeight);
+    int calculAfectedTile(int emitterX, int emitterY, int mapWidth,
+                          int mapHeight);
     int getAffectedTile(int projForward, int projSide) const;
 
     void setIsFrozen(bool isFrozen);
@@ -80,7 +81,6 @@ private:
     DIRECTION _direction;
     bool _isFrozen;
     std::map<ResourceType, std::size_t> _resources;
-
 };
 
-#endif //ZAPPY_TRANTORIAN_HPP
+#endif // ZAPPY_TRANTORIAN_HPP

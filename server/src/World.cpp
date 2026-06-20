@@ -8,14 +8,14 @@
 #include "include/World.hpp"
 #include "GameException.hpp"
 
-World::World(int width, int height, std::vector<std::string> teams, int initSlot) : _width(width),
-                                  _height(height),
-                                  _map(width * height)
+World::World(int width, int height, std::vector<std::string> teams,
+             int initSlot)
+    : _width(width), _height(height), _map(width * height)
 {
     if (width <= 0 || height <= 0)
         throw GameException("width and height must be positive");
 
-    for (const auto &team: teams) {
+    for (const auto &team : teams) {
         _teams.insert({team, initSlot});
         spawnEggs(team);
     }
@@ -27,7 +27,8 @@ void World::generateResources()
     clearResource();
     std::random_device pos;
     std::mt19937 rng(pos());
-    std::uniform_int_distribution<std::mt19937::result_type> dist(0, (_width * _height) - 1);
+    std::uniform_int_distribution<std::mt19937::result_type> dist(
+        0, (_width * _height) - 1);
 
     for (size_t i = 0; i < RESOURCE_COUNT; ++i) {
         for (size_t j = 0; j < (_width * _height * DENSITIES[i]); j++) {
@@ -43,14 +44,15 @@ Tile &World::getTile(int x, int y)
     return _map[y * _width + x];
 }
 
-void World::addTrantorianToTile(std::shared_ptr<Trantorian> trantorian, int x, int y)
+void World::addTrantorianToTile(std::shared_ptr<Trantorian> trantorian, int x,
+                                int y)
 {
     _map[y * _width + x].trantorian.push_back(trantorian);
 }
 
 void World::clearResource()
 {
-    for (auto &tile: _map) {
+    for (auto &tile : _map) {
         tile.resources.clear();
     }
 }
@@ -63,30 +65,38 @@ void World::spawnEggs(const std::string &team)
         throw GameException("team name not found");
     std::random_device pos;
     std::mt19937 rng(pos());
-    std::uniform_int_distribution<std::mt19937::result_type> distX(0, _width - 1);
-    std::uniform_int_distribution<std::mt19937::result_type> distY(0, _height - 1);
+    std::uniform_int_distribution<std::mt19937::result_type> distX(0,
+                                                                   _width - 1);
+    std::uniform_int_distribution<std::mt19937::result_type> distY(0,
+                                                                   _height - 1);
 
     for (std::size_t i = 0; i < _teams.at(team); i++) {
-        std::shared_ptr<Egg> egg = std::make_shared<Egg>(Egg{team, static_cast<int>(distX(rng)), static_cast<int>(distY(rng))});
+        std::shared_ptr<Egg> egg = std::make_shared<Egg>(Egg{
+            team, static_cast<int>(distX(rng)), static_cast<int>(distY(rng))});
 
         _map[egg->y * _width + egg->x].eggs.push_back(egg);
     }
 }
 
-void World::moveTrantorian(std::shared_ptr<Trantorian> trantorian, std::optional<DIRECTION> direction)
+void World::moveTrantorian(std::shared_ptr<Trantorian> trantorian,
+                           std::optional<DIRECTION> direction)
 {
     int prevX = trantorian->getX();
     int prevY = trantorian->getY();
     trantorian->move(_width, _height, direction);
     auto &oldTile = _map[prevY * _width + prevX].trantorian;
-    oldTile.erase(std::remove_if(oldTile.begin(), oldTile.end(),
-                                 [&trantorian](const std::shared_ptr<Trantorian> &t) {
-                                     return t == trantorian;
-                                 }), oldTile.end());
-    _map[trantorian->getY() * _width + trantorian->getX()].trantorian.push_back(trantorian);
+    oldTile.erase(
+        std::remove_if(oldTile.begin(), oldTile.end(),
+                       [&trantorian](const std::shared_ptr<Trantorian> &t) {
+                           return t == trantorian;
+                       }),
+        oldTile.end());
+    _map[trantorian->getY() * _width + trantorian->getX()].trantorian.push_back(
+        trantorian);
 }
 
-std::shared_ptr<Egg> World::chooseEgg(const std::string &team) {
+std::shared_ptr<Egg> World::chooseEgg(const std::string &team)
+{
     if (team.empty())
         throw GameException("team name cannot be empty");
     if (_teams.find(team) == _teams.end())
@@ -96,7 +106,7 @@ std::shared_ptr<Egg> World::chooseEgg(const std::string &team) {
 
     std::vector<std::shared_ptr<Egg>> teamEggs;
 
-    for (auto &tile: _map) {
+    for (auto &tile : _map) {
         for (auto &egg : tile.eggs) {
             if (egg->team == team) {
                 teamEggs.push_back(egg);
@@ -107,7 +117,8 @@ std::shared_ptr<Egg> World::chooseEgg(const std::string &team) {
         throw GameException("team has no eggs");
     std::random_device pos;
     std::mt19937 rng(pos());
-    std::uniform_int_distribution<std::mt19937::result_type> dist(0, teamEggs.size() - 1);
+    std::uniform_int_distribution<std::mt19937::result_type> dist(
+        0, teamEggs.size() - 1);
 
     int ranEgg = dist(rng);
 
@@ -115,20 +126,23 @@ std::shared_ptr<Egg> World::chooseEgg(const std::string &team) {
     return eggToHatch;
 }
 
-std::shared_ptr<Trantorian> World::hatchEgg(const std::string &team) {
+std::shared_ptr<Trantorian> World::hatchEgg(const std::string &team)
+{
     std::shared_ptr<Egg> eggToHatch = chooseEgg(team);
 
     int x = eggToHatch->x;
     int y = eggToHatch->y;
     Tile &tile = _map[y * _width + x];
 
-    std::shared_ptr<Trantorian> trantorian = std::make_shared<Trantorian>(team, _width, _height, x, y);
+    std::shared_ptr<Trantorian> trantorian =
+        std::make_shared<Trantorian>(team, _width, _height, x, y);
     tile.trantorian.push_back(trantorian);
 
     tile.eggs.erase(std::remove_if(tile.eggs.begin(), tile.eggs.end(),
-        [&](const std::shared_ptr<Egg> &e) {
-                    return e == eggToHatch;
-            }), tile.eggs.end());
+                                   [&](const std::shared_ptr<Egg> &e) {
+                                       return e == eggToHatch;
+                                   }),
+                    tile.eggs.end());
     _teams.at(team)--;
     return trantorian;
 }
@@ -137,8 +151,9 @@ void World::checkTime(int f)
 {
     auto now = std::chrono::high_resolution_clock::now();
 
-    if (std::chrono::duration_cast<std::chrono::duration<double> >(now - _lastSpawn).count() >= 20 / static_cast<double>
-        (f)) {
+    if (std::chrono::duration_cast<std::chrono::duration<double>>(now -
+                                                                  _lastSpawn)
+            .count() >= 20 / static_cast<double>(f)) {
         generateResources();
         _lastSpawn = std::chrono::high_resolution_clock::now();
     }
@@ -161,14 +176,16 @@ std::vector<Tile> &World::getTiles() const
 
 std::size_t World::getTileSize(int x, int y) const
 {
-    return _map[y * _width + x].resources.size() + _map[y * _width + x].trantorian.size();
+    return _map[y * _width + x].resources.size() +
+           _map[y * _width + x].trantorian.size();
 }
 
 void World::broadcast(std::shared_ptr<Trantorian> emitter)
 {
-    for (const auto &tile: _map) {
-        for (const auto &trantorian: tile.trantorian) {
-            int direction = trantorian->calculAfectedTile(emitter->getX(), emitter->getY(), _width, _height);
+    for (const auto &tile : _map) {
+        for (const auto &trantorian : tile.trantorian) {
+            int direction = trantorian->calculAfectedTile(
+                emitter->getX(), emitter->getY(), _width, _height);
             std::cout << direction << std::endl;
         }
     }
@@ -179,15 +196,17 @@ void World::ritual(std::shared_ptr<Trantorian> trantorianEmitter)
     if (!trantorianEmitter)
         throw GameException("trantorian emitter is null");
 
-    Tile &tile = _map[trantorianEmitter->getY() * _width + trantorianEmitter->getX()];
+    Tile &tile =
+        _map[trantorianEmitter->getY() * _width + trantorianEmitter->getX()];
 
-    if (isEnoughTrantorian(trantorianEmitter) && isEnoughResources(trantorianEmitter)) {
+    if (isEnoughTrantorian(trantorianEmitter) &&
+        isEnoughResources(trantorianEmitter)) {
         Ritual ritual{};
 
         ritual.start = std::chrono::high_resolution_clock::now();
         ritual.x = trantorianEmitter->getX();
         ritual.y = trantorianEmitter->getY();
-        for (const auto &trantorian: tile.trantorian) {
+        for (const auto &trantorian : tile.trantorian) {
             if (trantorian->getLvl() == trantorianEmitter->getLvl()) {
                 ritual.trantorians.push_back(trantorian);
                 trantorian->setIsFrozen(true);
@@ -202,27 +221,36 @@ void World::checkRituals(int f)
     const auto &now = std::chrono::high_resolution_clock::now();
 
     for (const auto &ritual : _rituals) {
-        if (std::chrono::duration_cast<std::chrono::duration<double>>(now - ritual.start).count() >=
-            300.0 / static_cast<double> (f)) {
+        if (std::chrono::duration_cast<std::chrono::duration<double>>(
+                now - ritual.start)
+                .count() >= 300.0 / static_cast<double>(f)) {
             finishRituals(ritual);
         }
     }
-    _rituals.erase(std::remove_if(_rituals.begin(), _rituals.end(), [&](Ritual &r) {
-                return std::chrono::duration_cast<std::chrono::duration<double> >(now - r.start).count() >=
-                    300.0 / static_cast<double> (f);
-            }), _rituals.end());
+    _rituals.erase(std::remove_if(_rituals.begin(), _rituals.end(),
+                                  [&](Ritual &r) {
+                                      return std::chrono::duration_cast<
+                                                 std::chrono::duration<double>>(
+                                                 now - r.start)
+                                                 .count() >=
+                                             300.0 / static_cast<double>(f);
+                                  }),
+                   _rituals.end());
 }
 
 void World::finishRituals(const Ritual &ritual)
 {
-    if (isEnoughTrantorian(ritual.trantorians[0]) && isEnoughResources(ritual.trantorians[0])) {
+    if (isEnoughTrantorian(ritual.trantorians[0]) &&
+        isEnoughResources(ritual.trantorians[0])) {
         for (const auto &trantorian : ritual.trantorians) {
             trantorian->setLvl(trantorian->getLvl() + 1);
             trantorian->setIsFrozen(false);
         }
         Tile &tile = _map[ritual.y * _width + ritual.x];
         for (std::size_t i = 0; i < RESOURCE_COUNT; i++) {
-            tile.resources[static_cast<ResourceType>(i)] -= ELEVATION_TABLE[ritual.trantorians[0]->getLvl() - 2].resources[i];
+            tile.resources[static_cast<ResourceType>(i)] -=
+                ELEVATION_TABLE[ritual.trantorians[0]->getLvl() - 2]
+                    .resources[i];
         }
     } else {
         for (const auto &trantorian : ritual.trantorians) {
@@ -234,9 +262,10 @@ void World::finishRituals(const Ritual &ritual)
 bool World::isEnoughTrantorian(std::shared_ptr<Trantorian> trantorianEmitter)
 {
     int nbPlayers = 0;
-    Tile &tile = _map[trantorianEmitter->getY() * _width + trantorianEmitter->getX()];
+    Tile &tile =
+        _map[trantorianEmitter->getY() * _width + trantorianEmitter->getX()];
 
-    for (const auto &trantorian: tile.trantorian) {
+    for (const auto &trantorian : tile.trantorian) {
         if (trantorian->getLvl() == trantorianEmitter->getLvl()) {
             nbPlayers++;
         }
@@ -249,10 +278,12 @@ bool World::isEnoughTrantorian(std::shared_ptr<Trantorian> trantorianEmitter)
 
 bool World::isEnoughResources(std::shared_ptr<Trantorian> trantorianEmitter)
 {
-    Tile &tile = _map[trantorianEmitter->getY() * _width + trantorianEmitter->getX()];
+    Tile &tile =
+        _map[trantorianEmitter->getY() * _width + trantorianEmitter->getX()];
 
     for (std::size_t i = 0; i < RESOURCE_COUNT; i++) {
-        int required = ELEVATION_TABLE[trantorianEmitter->getLvl() - 1].resources[i];
+        int required =
+            ELEVATION_TABLE[trantorianEmitter->getLvl() - 1].resources[i];
         int nbOnTile = tile.resources[static_cast<ResourceType>(i)];
 
         if (nbOnTile < required) {
@@ -264,16 +295,18 @@ bool World::isEnoughResources(std::shared_ptr<Trantorian> trantorianEmitter)
 
 void World::checkLives(int f)
 {
-    for (auto &tile: _map) {
-        for (const auto &trantorian: tile.trantorian) {
+    for (auto &tile : _map) {
+        for (const auto &trantorian : tile.trantorian) {
             trantorian->checkLife(f);
         }
     }
-    for (auto &tile: _map) {
-        tile.trantorian.erase(std::remove_if(tile.trantorian.begin(), tile.trantorian.end(),
-                [](const std::shared_ptr<Trantorian> &t) {
-                    return t->getLife() == 0;
-            }), tile.trantorian.end());
+    for (auto &tile : _map) {
+        tile.trantorian.erase(
+            std::remove_if(tile.trantorian.begin(), tile.trantorian.end(),
+                           [](const std::shared_ptr<Trantorian> &t) {
+                               return t->getLife() == 0;
+                           }),
+            tile.trantorian.end());
     }
 }
 
@@ -282,7 +315,11 @@ void World::fork(const std::shared_ptr<Trantorian> &trantorian)
     Tile &tile = _map[trantorian->getY() * _width + trantorian->getX()];
 
     _teams.at(trantorian->getTeam())++;
-    std::shared_ptr<Egg> egg = std::make_shared<Egg>(Egg{trantorian->getTeam(), trantorian->getX(), trantorian->getY(),});
+    std::shared_ptr<Egg> egg = std::make_shared<Egg>(Egg{
+        trantorian->getTeam(),
+        trantorian->getX(),
+        trantorian->getY(),
+    });
     tile.eggs.push_back(egg);
 }
 
@@ -300,8 +337,8 @@ bool World::victoryCondition(const std::string &team)
 {
     int nbTrantorianMaxLvl = 0;
 
-    for (const auto &tile: _map) {
-        for (const auto &trantorian: tile.trantorian) {
+    for (const auto &tile : _map) {
+        for (const auto &trantorian : tile.trantorian) {
             if (trantorian->getTeam() == team && trantorian->getLvl() == 8)
                 nbTrantorianMaxLvl++;
         }

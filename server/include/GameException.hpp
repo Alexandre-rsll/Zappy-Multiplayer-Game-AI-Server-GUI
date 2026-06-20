@@ -12,13 +12,11 @@
 #include <iostream>
 #include <sstream>
 
-
 class GameException : public std::exception {
 public:
     explicit GameException(const std::string &msg) : _message(msg)
     {}
-    explicit GameException(const std::string &msg,
-                                 const std::exception &reason)
+    explicit GameException(const std::string &msg, const std::exception &reason)
         : _message(msg)
     {
         std::stringstream buf;
@@ -36,4 +34,4 @@ private:
     std::string _message;
 };
 
-#endif //ZAPPY_GAMEEXCEPTION_HPP
+#endif // ZAPPY_GAMEEXCEPTION_HPP
