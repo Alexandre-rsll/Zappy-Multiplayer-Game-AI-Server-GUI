@@ -1,0 +1,58 @@
+
+#include <iostream>
+#include <string>
+#include <vector>
+
+#include "cli/CLIManager.hpp"
+#include "gui/GUIClient.hpp"
+#include "gui/GUIConfig.hpp"
+#include "gui/MainRunner.hpp"
+
+namespace gui {
+    static void registerOptions(cli::CLIManager &manager)
+    {
+        manager.registerConfigOption(cli::CLIOptionBuilder()
+                                         .setKey("p")
+                                         .setDescription("port")
+                                         .setIsOptional(false)
+                                         .setHasValue(true)
+                                         .build());
+
+        manager.registerConfigOption(cli::CLIOptionBuilder()
+                                         .setKey("h")
+                                         .setDescription("machine")
+                                         .setIsOptional(false)
+                                         .setHasValue(true)
+                                         .build());
+    }
+
+    static GUIConfig buildConfig(const cli::CLIManager &manager)
+    {
+        GUIConfig config{};
+
+        config.port = std::stoi(manager.getConfig("p").value.value());
+        config.machine = manager.getConfig("h").value.value();
+        if (config.port <= 0)
+            throw std::runtime_error("Port must be positive");
+        return config;
+    }
+
+    int MainRunner::run(int ac, char **av)
+    {
+        try {
+            cli::CLIManager manager;
+            std::vector<std::string> params(av + 1, av + ac);
+
+            registerOptions(manager);
+            if (!manager.parse(params))
+                return 0;
+            GUIConfig config = buildConfig(manager);
+            GUIClient client(config);
+            client.run();
+        } catch (const std::exception &exception) {
+            std::cerr << exception.what() << std::endl;
+            return 84;
+        }
+        return 0;
+    }
+}
