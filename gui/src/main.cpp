@@ -10,6 +10,7 @@
 #include "rlcpp/Color.hpp"
 #include "rlcpp/Vec2X.hpp"
 #include "rlcpp/Window.hpp"
+#include "../lib/raylib-cpp/include/rlcpp/shapes/Text.hpp"
 #include "rlcpp/shapes/LineStrip.hpp"
 
 int main()
@@ -27,11 +28,15 @@ int main()
 
     strip.setColor({255, 120, 0, 255});
 
+    rlcpp::Text text("here some text");
+    text.setTint({0, 0, 0, 255});
     while (!window.shouldClose()) {
+        rlcpp::WindowDrawingContext ctx(window);
+
         window.clearBackground(rlcpp::Color{255, 255, 200, 255});
         window.draw(strip);
+        window.draw(text);
     }
 
-    std::cout << "Hello World" << std::endl;
     return 0;
 }

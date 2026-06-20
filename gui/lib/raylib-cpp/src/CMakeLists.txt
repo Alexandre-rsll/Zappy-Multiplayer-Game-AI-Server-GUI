@@ -1,4 +1,5 @@
 add_subdirectory(internal)
+add_subdirectory(shapes)
 
 target_sources(${PROJECT_NAME} PRIVATE
         Window.cpp
@@ -8,4 +9,5 @@ target_sources(${PROJECT_NAME} PRIVATE
         Renderer.cpp
         Image.cpp
         Matrix.cpp
+        Font.cpp
 )

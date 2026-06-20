@@ -396,7 +396,6 @@ namespace rlcpp {
 
     void Window::draw(const IShape &shape)
     {
-        WindowDrawingContext ctx(*this);
         shape.drawWith(*_renderer);
     }
 }

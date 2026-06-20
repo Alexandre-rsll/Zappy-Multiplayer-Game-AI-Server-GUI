@@ -11,7 +11,9 @@
 #include "rlcpp/Renderer.hpp"
 
 #include "raylib.h"
+#include "internal/FontImpl.hpp"
 #include "internal/RaylibMappingUtil.hpp"
+#include "rlcpp/shapes/Text.hpp"
 
 namespace rlcpp {
     void Renderer::drawPixel(const Pixel &pixel)
@@ -42,5 +44,28 @@ namespace rlcpp {
             static_cast<int>(lineStrip.getPoints().size()),
             RaylibMappingUtil::mapToRaylib(lineStrip.getColor())
         );
+    }
+
+    void Renderer::drawText(const Text &text)
+    {
+        if (!text.hasFont()) {
+            DrawText(
+                text.getText().c_str(),
+                static_cast<int>(text.getPosition().x),
+                static_cast<int>(text.getPosition().y),
+                static_cast<int>(text.getFontSize()),
+                RaylibMappingUtil::mapToRaylib(text.getTint()));
+        } else {
+            DrawTextPro(
+                text.getFont().getImpl()._font,
+                text.getText().c_str(),
+                RaylibMappingUtil::mapToRaylib(text.getPosition()),
+                RaylibMappingUtil::mapToRaylib(text.getOrigin()),
+                text.getRotation(),
+                text.getFontSize(),
+                text.getSpacing(),
+                RaylibMappingUtil::mapToRaylib(text.getTint())
+                );
+        }
     }
 }
