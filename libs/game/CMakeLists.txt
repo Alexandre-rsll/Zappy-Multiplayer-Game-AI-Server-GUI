@@ -8,13 +8,8 @@ project(game)
 add_library(${PROJECT_NAME} STATIC)
 add_subdirectory(src)
 
-option(DBG "Debug mode" OFF)
-
-if (DBG)
-    message("DEBUG MODE ON")
-    target_compile_options(${PROJECT_NAME} PRIVATE -DDEBUG)
-endif ()
+target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 target_compile_options(${PROJECT_NAME} PRIVATE -fPIC)
 
-target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(${PROJECT_NAME} PUBLIC logger)
