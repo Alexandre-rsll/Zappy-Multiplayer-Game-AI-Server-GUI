@@ -6,4 +6,5 @@ target_sources(${PROJECT_NAME} PRIVATE
         Key.cpp
         Camera3D.cpp
         Renderer.cpp
+        Image.cpp
 )

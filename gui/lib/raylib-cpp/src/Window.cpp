@@ -394,16 +394,6 @@ namespace rlcpp {
         SetMouseScale(scale.x, scale.y);
     }
 
-    void Window::endTextureMode()
-    {
-        //TODO
-    }
-
-    void Window::beginTextureMode(const RenderTexture2D &texture)
-    {
-        //TODO
-    }
-
     void Window::draw(const IShape &shape)
     {
         WindowDrawingContext ctx(*this);

@@ -118,8 +118,8 @@ namespace rlcpp {
         void endMode2D();
         void beginMode3D(const Camera3D &camera);
         void endMode3D();
-        void beginTextureMode(const RenderTexture2D &texture); //TODO Move in texture
-        void endTextureMode(); // TODO Move in texture
+        //void beginTextureMode(const RenderTexture2D &texture); //TODO Move in texture
+        //void endTextureMode(); // TODO Move in texture
         void beginShaderMode(const Shader &shader);
         void endShaderMode();
 

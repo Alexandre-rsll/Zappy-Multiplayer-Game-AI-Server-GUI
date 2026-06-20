@@ -85,7 +85,9 @@ namespace rlcpp {
 
     public:
         [[nodiscard]]
-        const Impl &getImpl() const { return *_impl; };
+        const Impl &getImpl() const { return *_impl; }
+        [[nodiscard]]
+        Impl &getImpl() { return *_impl; }
     };
 }
 
