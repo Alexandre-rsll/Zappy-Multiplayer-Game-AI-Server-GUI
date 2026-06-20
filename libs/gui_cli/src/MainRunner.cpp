@@ -26,12 +26,30 @@ namespace gui {
                                          .build());
     }
 
+    static std::string getRequiredValue(const cli::CLIManager &manager,
+                                        const std::string &key)
+    {
+        const auto &config = manager.getConfig(key);
+
+        if (!config.value.has_value()) {
+            throw std::runtime_error("Missing value for option: -" + key);
+        }
+        return *config.value;
+    }
+
+    static std::size_t getRequiredSizeT(const cli::CLIManager &manager,
+                                        const std::string &key)
+    {
+        return std::stoi(getRequiredValue(manager, key));
+    }
+
+
     static GUIConfig buildConfig(const cli::CLIManager &manager)
     {
         GUIConfig config{};
 
-        config.port = std::stoi(manager.getConfig("p").value.value());
-        config.machine = manager.getConfig("h").value.value();
+        config.port = getRequiredSizeT(manager, "p");
+        config.machine = getRequiredValue(manager, "h");
         if (config.port <= 0) {
             throw std::runtime_error("Port must be positive");
         }
@@ -45,8 +63,9 @@ namespace gui {
             std::vector<std::string> params(av + 1, av + ac);
 
             registerOptions(manager);
-            if (!manager.parse(params))
+            if (!manager.parse(params)) {
                 return 0;
+            }
             GUIConfig config = buildConfig(manager);
             GUIClient client(config);
             client.run();

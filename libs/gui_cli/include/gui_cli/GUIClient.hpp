@@ -27,7 +27,7 @@ namespace gui {
         void sendLine(const std::string &line);
 
         void handleServerData();
-        void handleLine(const std::string &line);
+        static void handleLine(const std::string &line);
     };
 
 } // namespace gui
