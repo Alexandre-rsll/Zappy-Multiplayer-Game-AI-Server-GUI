@@ -5,7 +5,7 @@
 ** Map
 */
 
-#include "../include/game/World.hpp"
+#include "game/World.hpp"
 #include "game/GameException.hpp"
 
 World::World(int width, int height, std::vector<std::string> teams,
@@ -176,7 +176,7 @@ int World::getHeight() const
     return _height;
 }
 
-std::vector<Tile> &World::getTiles()
+const std::vector<Tile> &World::getTiles() const
 {
     return _map;
 }
