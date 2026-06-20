@@ -15,6 +15,6 @@ namespace gui {
         static int run(int ac, char **av);
     };
 
-}
+} // namespace gui
 
 #endif /* MAINRUNNER_HPP */

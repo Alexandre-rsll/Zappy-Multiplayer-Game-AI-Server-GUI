@@ -7,8 +7,9 @@
 
 #include <iostream>
 
-int main()
+#include "gui/MainRunner.hpp"
+
+int main(int ac, char **av)
 {
-    std::cout << "Hello World" << std::endl;
-    return 0;
+    return gui::MainRunner::run(ac, av);
 }

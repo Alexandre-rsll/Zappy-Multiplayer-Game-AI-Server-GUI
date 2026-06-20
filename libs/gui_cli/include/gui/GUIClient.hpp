@@ -30,4 +30,4 @@ namespace gui {
         void handleLine(const std::string &line);
     };
 
-}
+} // namespace gui

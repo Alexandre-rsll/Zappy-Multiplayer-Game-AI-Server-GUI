@@ -55,4 +55,4 @@ namespace gui {
         }
         return 0;
     }
-}
+} // namespace gui

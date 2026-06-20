@@ -136,4 +136,4 @@ namespace gui {
     {
         std::cout << "Server: " << line << std::endl;
     }
-}
+} // namespace gui
