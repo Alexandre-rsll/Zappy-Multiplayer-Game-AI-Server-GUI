@@ -39,7 +39,7 @@ public:
     ~Trantorian() = default;
 
     std::size_t getLife() const;
-    std::string getTeam() const;
+    std::string &getTeam() const;
 
     void checkLife(int f);
     bool eatFood();
@@ -48,13 +48,13 @@ public:
     void turnLeft();
     void turnRight();
 
-    std::string look(const World &map);
+    std::string &look(const World &map);
 
     int getX() const;
     int getY() const;
     int getLvl() const;
 
-    std::string contentToString(const World &map, int x, int y);
+    std::string &contentToString(const World &map, int x, int y);
 
     Vec2d getForward() const;
     Vec2d getSide() const;
@@ -71,7 +71,7 @@ public:
     bool eject(World &map);
 
 private:
-    std::string _team;
+    std::string &_team;
     int _x;
     int _y;
     std::size_t _lvl;

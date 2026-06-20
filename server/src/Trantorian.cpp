@@ -5,7 +5,7 @@
 ** Trantorian
 */
 
-#include "Trantorian.hpp"
+#include "../include/Trantorian.hpp"
 #include "World.hpp"
 #include "GameException.hpp"
 
@@ -28,7 +28,7 @@ std::size_t Trantorian::getLife() const
     return _life;
 }
 
-std::string Trantorian::getTeam() const
+std::string &Trantorian::getTeam() const
 {
     return _team;
 }
@@ -139,7 +139,7 @@ int Trantorian::getLvl() const
     return _lvl;
 }
 
-std::string Trantorian::look(const World &world)
+std::string &Trantorian::look(const World &world)
 {
     Vec2d forward = getForward();
     Vec2d side = getSide();
@@ -162,7 +162,7 @@ std::string Trantorian::look(const World &world)
     return result;
 }
 
-std::string Trantorian::contentToString(const World &world, int tileX, int tileY)
+std::string &Trantorian::contentToString(const World &world, int tileX, int tileY)
 {
     std::string content = "";
 
