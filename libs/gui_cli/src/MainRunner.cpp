@@ -43,7 +43,6 @@ namespace gui {
         return std::stoi(getRequiredValue(manager, key));
     }
 
-
     static GUIConfig buildConfig(const cli::CLIManager &manager)
     {
         GUIConfig config{};
