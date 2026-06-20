@@ -8,6 +8,17 @@
 #ifndef ZAPPY_TRANTORIAN_HPP
 #define ZAPPY_TRANTORIAN_HPP
 
+#define INIT_LIFES_STACK 10
+#define SAME_TILE 0
+#define FRONT_TILE 1
+#define FRONT_RIGHT_TILE 2
+#define RIGHT_TILE 3
+#define BACK_RIGHT_TILE 4
+#define BACK_TILE 5
+#define BACK_LEFT_TILE 6
+#define LEFT_TILE 7
+#define FRONT_LEFT_TILE 8
+
 #include <chrono>
 #include <cstddef>
 #include <iostream>
@@ -35,7 +46,7 @@ class World;
 
 class Trantorian {
 public:
-    Trantorian(std::string team, int width, int height, int x, int y);
+    Trantorian(const std::string &team, int width, int height, int x, int y);
     ~Trantorian() = default;
 
     std::size_t getLife() const;
@@ -48,28 +59,28 @@ public:
     void turnLeft();
     void turnRight();
 
-    std::string &look(const World &map);
+    std::string &look(const World &world);
 
     int getX() const;
     int getY() const;
-    int getLvl() const;
+    std::size_t getLvl() const;
 
-    std::string &contentToString(const World &map, int x, int y);
+    static std::string &contentToString(const World &world, int x, int y);
 
     Vec2d getForward() const;
     Vec2d getSide() const;
 
     int calculAfectedTile(int emitterX, int emitterY, int mapWidth,
-                          int mapHeight);
-    int getAffectedTile(int projForward, int projSide) const;
+                          int mapHeight) const;
+    static int getAffectedTile(int projForward, int projSide);
 
     void setIsFrozen(bool isFrozen);
     void setLvl(int lvl);
 
-    bool take(World &map, ResourceType object);
-    bool set(World &map, ResourceType object);
+    bool take(World &world, ResourceType object);
+    bool set(World &world, ResourceType object);
 
-    bool eject(World &map);
+    static bool eject(World &world);
 
 private:
     std::string &_team;

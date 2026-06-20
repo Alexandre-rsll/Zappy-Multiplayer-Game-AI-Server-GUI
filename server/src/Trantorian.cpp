@@ -5,16 +5,16 @@
 ** Trantorian
 */
 
-#include "../include/Trantorian.hpp"
+#include "Trantorian.hpp"
 #include "World.hpp"
 #include "GameException.hpp"
 
-Trantorian::Trantorian(std::string team, int width, int height, int x, int y)
-    : _team(team), _lvl(1), _life(10), _isFrozen(false)
+Trantorian::Trantorian(const std::string &team, int width, int height, int x, int y)
+    : _team(team), _lvl(1), _life(INIT_LIFES_STACK), _isFrozen(false)
 {
-    if (x >= width || y >= height || x < 0 || y < 0)
+    if (x >= width || y >= height || x < 0 || y < 0) {
         throw GameException("invalid parameter x and y");
-
+    }
     _x = x;
     _y = y;
     _lastLifeUpdate = std::chrono::system_clock::now();
@@ -61,32 +61,38 @@ bool Trantorian::eatFood()
 void Trantorian::move(const int width, const int height,
                       std::optional<DIRECTION> direction)
 {
-    if (width <= 0 || height <= 0)
+    if (width <= 0 || height <= 0) {
         throw GameException("width and height must be positive");
-    if (direction.has_value())
+    }
+    if (direction.has_value()) {
         _direction = direction.value();
+    }
     if (_direction == UP) {
         _y += 1;
-        if (_y >= height)
+        if (_y >= height) {
             _y = 0;
+        }
         return;
     }
     if (_direction == DOWN) {
         _y -= 1;
-        if (_y < 0)
+        if (_y < 0) {
             _y = height - 1;
+        }
         return;
     }
     if (_direction == LEFT) {
         _x -= 1;
-        if (_x < 0)
+        if (_x < 0) {
             _x = width - 1;
+        }
         return;
     }
     if (_direction == RIGHT) {
         _x += 1;
-        if (_x >= width)
+        if (_x >= width) {
             _x = 0;
+        }
     }
 }
 
@@ -138,7 +144,7 @@ int Trantorian::getY() const
     return _y;
 }
 
-int Trantorian::getLvl() const
+std::size_t Trantorian::getLvl() const
 {
     return _lvl;
 }
@@ -151,18 +157,19 @@ std::string &Trantorian::look(const World &world)
     std::vector<std::string> tiles;
 
     for (std::size_t i = 0; i <= _lvl; ++i) {
-        for (int j = -i; j <= static_cast<int>(i); ++j) {
-            int tileX = (_x + forward.x * i + side.x * j + world.getWidth()) %
+        for (int j = static_cast<int>(-i); j <= static_cast<int>(i); ++j) {
+            int tileX = (_x + forward.x * i + static_cast<std::size_t>(side.x) * j + world.getWidth()) %
                         world.getWidth();
-            int tileY = (_y + forward.y * i + side.y * j + world.getHeight()) %
+            int tileY = (_y + forward.y * i + static_cast<std::size_t>(side.y) * j + world.getHeight()) %
                         world.getHeight();
             tiles.push_back(contentToString(world, tileX, tileY));
         }
     }
     for (std::size_t i = 0; i < tiles.size(); ++i) {
         result += tiles[i];
-        if (i < tiles.size() - 1)
+        if (i < tiles.size() - 1) {
             result += ", ";
+        }
     }
     result += "]";
     return result;
@@ -187,7 +194,6 @@ std::string &Trantorian::contentToString(const World &world, int tileX,
             content += " ";
         }
     }
-
     return content;
 }
 
@@ -226,7 +232,7 @@ Vec2d Trantorian::getSide() const
 }
 
 int Trantorian::calculAfectedTile(int emitterX, int emitterY, int mapWidth,
-                                  int mapHeight)
+                                  int mapHeight) const
 {
     int dx = emitterX - _x;
     int dy = emitterY - _y;
@@ -252,36 +258,36 @@ int Trantorian::calculAfectedTile(int emitterX, int emitterY, int mapWidth,
     return getAffectedTile(projForward, projSide);
 }
 
-int Trantorian::getAffectedTile(int projForward, int projSide) const
+int Trantorian::getAffectedTile(int projForward, int projSide)
 {
     int affectedTile = 0;
 
     if (projForward == 0 && projSide == 0) {
-        affectedTile = 0;
+        affectedTile = SAME_TILE;
     }
     if (projForward > 0 && projSide == 0) {
-        affectedTile = 1;
+        affectedTile = FRONT_TILE;
     }
     if (projForward > 0 && projSide > 0) {
-        affectedTile = 2;
+        affectedTile = FRONT_RIGHT_TILE;
     }
     if (projForward == 0 && projSide > 0) {
-        affectedTile = 3;
+        affectedTile = RIGHT_TILE;
     }
     if (projForward < 0 && projSide > 0) {
-        affectedTile = 4;
+        affectedTile = BACK_RIGHT_TILE;
     }
     if (projForward < 0 && projSide == 0) {
-        affectedTile = 5;
+        affectedTile = BACK_TILE;
     }
     if (projForward < 0 && projSide < 0) {
-        affectedTile = 6;
+        affectedTile = BACK_LEFT_TILE;
     }
     if (projForward == 0 && projSide < 0) {
-        affectedTile = 7;
+        affectedTile = LEFT_TILE;
     }
     if (projForward > 0 && projSide < 0) {
-        affectedTile = 8;
+        affectedTile = FRONT_LEFT_TILE;
     }
     return affectedTile;
 }
@@ -293,9 +299,10 @@ void Trantorian::setIsFrozen(bool isFrozen)
 
 void Trantorian::setLvl(int lvl)
 {
-    if (lvl < static_cast<int>(_lvl) || _lvl > 8)
+    if (lvl < static_cast<int>(_lvl) || _lvl > 8) {
         throw GameException(
             "lvl must be between 1 and 8 and superior to the actual lvl");
+    }
     _lvl = lvl;
 }
 
