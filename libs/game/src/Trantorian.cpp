@@ -30,7 +30,7 @@ std::size_t Trantorian::getLife() const
     return _life;
 }
 
-std::string &Trantorian::getTeam() const
+std::string &Trantorian::getTeam()
 {
     return _team;
 }
@@ -154,7 +154,7 @@ std::string &Trantorian::look(const World &world)
 {
     Vec2d forward = getForward();
     Vec2d side = getSide();
-    std::string result = "[";
+    std::string &result = "[";
     std::vector<std::string> tiles;
 
     for (std::size_t i = 0; i <= _lvl; ++i) {
@@ -183,7 +183,7 @@ std::string &Trantorian::look(const World &world)
 std::string &Trantorian::contentToString(const World &world, int tileX,
                                          int tileY)
 {
-    std::string content = "";
+    std::string &content = "";
 
     if (world.getTileSize(tileX, tileY) > 0) {
         for (std::size_t x = 0;

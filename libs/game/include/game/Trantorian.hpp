@@ -50,7 +50,7 @@ public:
     ~Trantorian() = default;
 
     std::size_t getLife() const;
-    std::string &getTeam() const;
+    std::string &getTeam();
 
     void checkLife(int f);
     bool eatFood();
@@ -80,10 +80,10 @@ public:
     bool take(World &world, ResourceType object);
     bool set(World &world, ResourceType object);
 
-    static bool eject(World &world);
+    bool eject(World &world);
 
 private:
-    const std::string &_team;
+    std::string &_team;
     int _x;
     int _y;
     std::size_t _lvl;
