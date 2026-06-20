@@ -141,8 +141,8 @@ std::shared_ptr<Trantorian> World::hatchEgg(const std::string &team)
 {
     std::shared_ptr<Egg> eggToHatch = chooseEgg(team);
 
-    int x = eggToHatch->x;
-    int y = eggToHatch->y;
+    std::size_t x = eggToHatch->x;
+    std::size_t y = eggToHatch->y;
     Tile &tile = _map[y * _width + x];
 
     std::shared_ptr<Trantorian> trantorian =

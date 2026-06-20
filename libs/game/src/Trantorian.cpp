@@ -160,12 +160,12 @@ std::string Trantorian::look(const World &world) const
     for (std::size_t i = 0; i <= _lvl; ++i) {
         for (int j = static_cast<int>(-i); j <= static_cast<int>(i); ++j) {
             std::size_t tileX =
-                (_x + forward.x * static_cast<int>(i) + side.x * j +
-                 static_cast<int>(world.getWidth())) %
+                (static_cast<int>(_x) + forward.x * static_cast<int>(i) +
+                 side.x * j + static_cast<int>(world.getWidth())) %
                 static_cast<int>(world.getWidth());
             std::size_t tileY =
-                (_y + forward.y * static_cast<int>(i) + side.y * j +
-                 static_cast<int>(world.getHeight())) %
+                (static_cast<int>(_y) + forward.y * static_cast<int>(i) +
+                 side.y * j + static_cast<int>(world.getHeight())) %
                 static_cast<int>(world.getHeight());
             tiles.push_back(contentToString(world, tileX, tileY));
         }
