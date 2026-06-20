@@ -18,9 +18,16 @@
 #include "Resources.hpp"
 #include "Trantorian.hpp"
 
+struct Egg {
+    std::string team;
+    int x;
+    int y;
+};
+
 struct Tile {
     std::map<ResourceType, std::size_t> resources;
     std::vector<std::shared_ptr<Trantorian>> trantorian;
+    std::vector<std::shared_ptr<Egg>> eggs;
 };
 
 struct Ritual {
@@ -30,18 +37,19 @@ struct Ritual {
     int y;
 };
 
-class Map {
+class World {
 public:
-    Map(int width, int height);
-    ~Map() = default;
+    World(int width, int height, std::vector<std::string> teams, int initSlot);
+    ~World() = default;
 
     void generateResources();
     void clearResource();
     Tile &getTile(int x, int y);
 
     void addTrantorianToTile(std::shared_ptr<Trantorian> trantorian, int x, int y);
-    std::shared_ptr<Trantorian> spawnTrantorian(const std::string &team);
-    void moveTrantorian(std::shared_ptr<Trantorian> trantorian, DIRECTION direction);
+    void spawnEggs(const std::string &team);
+    void moveTrantorian(std::shared_ptr<Trantorian> trantorian, std::optional<DIRECTION> direction);
+    std::shared_ptr<Trantorian> hatchEgg(const std::string &team);
 
     void checkTime(int f);
 
@@ -62,12 +70,18 @@ public:
 
     void checkLives(int f);
 
+    void fork(const std::shared_ptr<Trantorian> &trantorian);
+    int connectNbr(const std::string &team);
+
+    bool victoryCondition(const std::string &team);
+
 private:
     int _width;
     int _height;
     std::vector<Tile> _map;
     std::chrono::system_clock::time_point _lastSpawn;
     std::vector<Ritual> _rituals;
+    std::map<std::string, std::size_t> _teams;
 
 };
 

@@ -13,6 +13,7 @@
 #include <iostream>
 #include <map>
 #include <memory>
+#include <optional>
 #include <random>
 
 #include "Resources.hpp"
@@ -29,11 +30,11 @@ struct Vec2d {
     int y;
 };
 
-class Map;
+class World;
 
 class Trantorian {
 public:
-    Trantorian(std::string team, int width, int height);
+    Trantorian(std::string team, int width, int height, int x, int y);
     ~Trantorian() = default;
 
     std::size_t getLife() const;
@@ -41,14 +42,18 @@ public:
 
     void checkLife(int f);
     bool eatFood();
-    void move(int width, int height, DIRECTION direction);
-    std::string look(const Map &map);
+
+    void move(int width, int height, std::optional<DIRECTION> direction);
+    void turnLeft();
+    void turnRight();
+
+    std::string look(const World &map);
 
     int getX() const;
     int getY() const;
     int getLvl() const;
 
-    std::string contentToString(const Map &map, int x, int y);
+    std::string contentToString(const World &map, int x, int y);
 
     Vec2d getForward() const;
     Vec2d getSide() const;
@@ -59,8 +64,10 @@ public:
     void setIsFrozen(bool isFrozen);
     void setLvl(int lvl);
 
-    bool take(Map &map, ResourceType object);
-    bool set(Map &map, ResourceType object);
+    bool take(World &map, ResourceType object);
+    bool set(World &map, ResourceType object);
+
+    bool eject(World &map);
 
 private:
     std::string _team;

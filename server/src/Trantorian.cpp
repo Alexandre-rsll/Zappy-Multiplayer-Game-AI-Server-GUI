@@ -7,21 +7,23 @@
 
 #include "../include/Trantorian.hpp"
 
-#include "../include/GameError.hpp"
-#include "../include/Map.hpp"
+#include <optional>
 
-Trantorian::Trantorian(std::string team, int width, int height) : _team(team), _lvl(1), _life(10), _isFrozen(false)
+#include "../include/GameError.hpp"
+#include "../include/World.hpp"
+
+Trantorian::Trantorian(std::string team, int width, int height, int x, int y) : _team(team), _lvl(1), _life(10), _isFrozen(false)
 {
+    if (x >= width || y >= height || x < 0 || y < 0)
+        throw GameError("invalid parameter x and y");
+
+    _x = x;
+    _y = y;
     _lastLifeUpdate = std::chrono::system_clock::now();
     std::random_device pos;
     std::mt19937 rng(pos());
     std::uniform_int_distribution<std::mt19937::result_type> dist(0, 3);
     _direction = static_cast<DIRECTION>(dist(rng));
-
-    std::uniform_int_distribution<std::mt19937::result_type> distX(0, width - 1);
-    std::uniform_int_distribution<std::mt19937::result_type> distY(0, height - 1);
-    _x = distX(rng);
-    _y = distY(rng);
 }
 
 std::size_t Trantorian::getLife() const
@@ -56,30 +58,72 @@ bool Trantorian::eatFood()
     return false;
 }
 
-void Trantorian::move(const int width, const int height, DIRECTION direction)
+void Trantorian::move(const int width, const int height, std::optional<DIRECTION> direction)
 {
     if (width <= 0 || height <= 0)
         throw GameError("width and height must be positive");
-    _direction = direction;
+    if (direction.has_value())
+        _direction = direction.value();
     if (_direction == UP) {
         _y += 1;
         if (_y >= height)
             _y = 0;
+        return;
     }
     if (_direction == DOWN) {
         _y -= 1;
         if (_y < 0)
             _y = height - 1;
+        return;
     }
     if (_direction == LEFT) {
         _x -= 1;
         if (_x < 0)
             _x = width - 1;
+        return;
     }
     if (_direction == RIGHT) {
         _x += 1;
         if (_x >= width)
-            _x = width;
+            _x = 0;
+    }
+}
+
+void Trantorian::turnLeft()
+{
+    if (_direction == UP) {
+        _direction = LEFT;
+        return;
+    }
+    if (_direction == DOWN) {
+        _direction = RIGHT;
+        return;
+    }
+    if (_direction == LEFT) {
+        _direction = DOWN;
+        return;
+    }
+    if (_direction == RIGHT) {
+        _direction = UP;
+    }
+}
+
+void Trantorian::turnRight()
+{
+    if (_direction == UP) {
+        _direction = RIGHT;
+        return;
+    }
+    if (_direction == DOWN) {
+        _direction = LEFT;
+        return;
+    }
+    if (_direction == LEFT) {
+        _direction = UP;
+        return;
+    }
+    if (_direction == RIGHT) {
+        _direction = DOWN;
     }
 }
 
@@ -98,7 +142,7 @@ int Trantorian::getLvl() const
     return _lvl;
 }
 
-std::string Trantorian::look(const Map &map)
+std::string Trantorian::look(const World &world)
 {
     Vec2d forward = getForward();
     Vec2d side = getSide();
@@ -107,9 +151,9 @@ std::string Trantorian::look(const Map &map)
 
     for (std::size_t i = 0; i <= _lvl; ++i) {
         for (int j = -i; j <= static_cast<int>(i); ++j) {
-            int tileX = (_x + forward.x * i + side.x * j + map.getWidth()) % map.getWidth();
-            int tileY = (_y + forward.y * i + side.y * j + map.getHeight()) % map.getHeight();
-            tiles.push_back(contentToString(map, tileX, tileY));
+            int tileX = (_x + forward.x * i + side.x * j + world.getWidth()) % world.getWidth();
+            int tileY = (_y + forward.y * i + side.y * j + world.getHeight()) % world.getHeight();
+            tiles.push_back(contentToString(world, tileX, tileY));
         }
     }
     for (std::size_t i = 0; i < tiles.size(); ++i) {
@@ -121,16 +165,16 @@ std::string Trantorian::look(const Map &map)
     return result;
 }
 
-std::string Trantorian::contentToString(const Map &map, int tileX, int tileY)
+std::string Trantorian::contentToString(const World &world, int tileX, int tileY)
 {
     std::string content = "";
 
-    if (map.getTileSize(tileX, tileY) > 0) {
-        for (std::size_t x = 0; x < map.getTiles()[tileY * map.getWidth() + tileX].trantorian.size(); ++x) {
+    if (world.getTileSize(tileX, tileY) > 0) {
+        for (std::size_t x = 0; x < world.getTiles()[tileY * world.getWidth() + tileX].trantorian.size(); ++x) {
             content += "player";
             content += " ";
         }
-        for (const auto &resource : map.getTiles()[tileY * map.getWidth() + tileX].resources) {
+        for (const auto &resource : world.getTiles()[tileY * world.getWidth() + tileX].resources) {
             content += RESOURCE_NAME[resource.first];
             content += " ";
         }
@@ -141,40 +185,36 @@ std::string Trantorian::contentToString(const Map &map, int tileX, int tileY)
 
 Vec2d Trantorian::getForward() const
 {
-    Vec2d forward{};
-
     if (_direction == UP) {
-        forward = {0, -1};
+        return {0, -1};
     }
     if (_direction == DOWN) {
-        forward = {0, 1};
+        return {0, 1};
     }
     if (_direction == LEFT) {
-        forward = {-1, 0};
+        return {-1, 0};
     }
     if (_direction == RIGHT) {
-        forward = {1, 0};
+        return {1, 0};
     }
-    return forward;
+    return {};
 }
 
 Vec2d Trantorian::getSide() const
 {
-    Vec2d side{};
-
     if (_direction == UP) {
-        side = {1, 0};
+        return {1, 0};
     }
     if (_direction == DOWN) {
-        side = {-1, 0};
+        return {-1, 0};
     }
     if (_direction == LEFT) {
-        side = {0, -1};
+        return {0, -1};
     }
     if (_direction == RIGHT) {
-        side = {0, 1};
+        return {0, 1};
     }
-    return side;
+    return{};
 }
 
 int Trantorian::calculAfectedTile(int emitterX, int emitterY, int mapWidth, int mapHeight)
@@ -213,25 +253,25 @@ int Trantorian::getAffectedTile(int projForward, int projSide) const
     if (projForward > 0 && projSide == 0) {
         affectedTile = 1;
     }
-    if (projForward > 0 && projSide < 0 ) {
+    if (projForward > 0 && projSide > 0) {
         affectedTile = 2;
     }
-    if (projForward == 0 && projSide < 0 ) {
+    if (projForward == 0 && projSide > 0) {
         affectedTile = 3;
     }
-    if (projForward < 0 && projSide < 0 ) {
+    if (projForward < 0 && projSide > 0) {
         affectedTile = 4;
     }
-    if (projForward < 0 && projSide == 0 ) {
+    if (projForward < 0 && projSide == 0) {
         affectedTile = 5;
     }
-    if (projForward < 0 && projSide > 0 ) {
+    if (projForward < 0 && projSide < 0) {
         affectedTile = 6;
     }
-    if (projForward == 0 && projSide > 0 ) {
+    if (projForward == 0 && projSide < 0) {
         affectedTile = 7;
     }
-    if (projForward > 0 && projSide > 0 ) {
+    if (projForward > 0 && projSide < 0) {
         affectedTile = 8;
     }
     return affectedTile;
@@ -244,14 +284,14 @@ void Trantorian::setIsFrozen(bool isFrozen)
 
 void Trantorian::setLvl(int lvl)
 {
-    if (lvl < _lvl || _lvl > 8)
+    if (lvl < static_cast<int>(_lvl) || _lvl > 8)
         throw GameError("lvl must be between 1 and 8 and superior to the actual lvl");
     _lvl = lvl;
 }
 
-bool Trantorian::take(Map &map, ResourceType object)
+bool Trantorian::take(World &world, ResourceType object)
 {
-    Tile &tile = map.getTile(_x, _y);
+    Tile &tile = world.getTile(_x, _y);
 
     if (tile.resources[object] > 0) {
         _resources[object]++;
@@ -261,9 +301,9 @@ bool Trantorian::take(Map &map, ResourceType object)
     return false;
 }
 
-bool Trantorian::set(Map &map, ResourceType object)
+bool Trantorian::set(World &world, ResourceType object)
 {
-    Tile &tile = map.getTile(_x, _y);
+    Tile &tile = world.getTile(_x, _y);
 
     if (_resources[object] > 0) {
         _resources[object]--;
@@ -271,4 +311,24 @@ bool Trantorian::set(Map &map, ResourceType object)
         return true;
     }
     return false;
+}
+
+bool Trantorian::eject(World &map)
+{
+    Tile &tile = map.getTile(_x, _y);
+    std::vector<std::shared_ptr<Trantorian>> trantoriansToEject;
+
+    if (tile.trantorian.empty() || tile.trantorian.size() < 2) {
+        return false;
+    }
+    for (const auto &trantorian : tile.trantorian) {
+        if (trantorian.get() != this) {
+            trantoriansToEject.push_back(trantorian);
+        }
+    }
+    tile.eggs.clear();
+    for (const auto &trantorian : trantoriansToEject) {
+        map.moveTrantorian(trantorian, _direction);
+    }
+    return true;
 }
