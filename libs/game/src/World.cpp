@@ -5,7 +5,7 @@
 ** Map
 */
 
-#include "game/World.hpp"
+#include "../include/game/World.hpp"
 #include "game/GameException.hpp"
 
 World::World(int width, int height, std::vector<std::string> teams,
@@ -266,7 +266,8 @@ void World::finishRituals(const Ritual &ritual)
     }
 }
 
-bool World::isEnoughTrantorian(std::shared_ptr<Trantorian> &trantorianEmitter)
+bool World::isEnoughTrantorian(
+    const std::shared_ptr<Trantorian> &trantorianEmitter)
 {
     int nbPlayers = 0;
     Tile &tile =
@@ -281,7 +282,8 @@ bool World::isEnoughTrantorian(std::shared_ptr<Trantorian> &trantorianEmitter)
            ELEVATION_TABLE[trantorianEmitter->getLvl() - 1].players;
 }
 
-bool World::isEnoughResources(std::shared_ptr<Trantorian> &trantorianEmitter)
+bool World::isEnoughResources(
+    const std::shared_ptr<Trantorian> &trantorianEmitter)
 {
     Tile &tile =
         _map[trantorianEmitter->getY() * _width + trantorianEmitter->getX()];
