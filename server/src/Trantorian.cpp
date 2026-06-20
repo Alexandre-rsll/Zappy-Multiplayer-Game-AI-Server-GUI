@@ -5,17 +5,13 @@
 ** Trantorian
 */
 
-#include "../include/Trantorian.hpp"
-
-#include <optional>
-
-#include "../include/GameError.hpp"
-#include "../include/World.hpp"
+#include "Trantorian.hpp"
+#include "World.hpp"
 
 Trantorian::Trantorian(std::string team, int width, int height, int x, int y) : _team(team), _lvl(1), _life(10), _isFrozen(false)
 {
     if (x >= width || y >= height || x < 0 || y < 0)
-        throw GameError("invalid parameter x and y");
+        throw GameException("invalid parameter x and y");
 
     _x = x;
     _y = y;
@@ -61,7 +57,7 @@ bool Trantorian::eatFood()
 void Trantorian::move(const int width, const int height, std::optional<DIRECTION> direction)
 {
     if (width <= 0 || height <= 0)
-        throw GameError("width and height must be positive");
+        throw GameException("width and height must be positive");
     if (direction.has_value())
         _direction = direction.value();
     if (_direction == UP) {
@@ -285,7 +281,7 @@ void Trantorian::setIsFrozen(bool isFrozen)
 void Trantorian::setLvl(int lvl)
 {
     if (lvl < static_cast<int>(_lvl) || _lvl > 8)
-        throw GameError("lvl must be between 1 and 8 and superior to the actual lvl");
+        throw GameException("lvl must be between 1 and 8 and superior to the actual lvl");
     _lvl = lvl;
 }
 
