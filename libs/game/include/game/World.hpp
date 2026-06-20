@@ -8,6 +8,9 @@
 #ifndef ZAPPY_MAP_HPP
 #define ZAPPY_MAP_HPP
 
+#define FINAL_LVL 8
+#define NB_PLAYER_MAX_LVL 6
+
 #include <chrono>
 #include <map>
 #include <memory>
@@ -60,17 +63,17 @@ public:
     int getWidth() const;
     int getHeight() const;
 
-    std::vector<Tile> &getTiles() const;
+    std::vector<Tile> &getTiles();
     std::size_t getTileSize(int x, int y) const;
 
-    void broadcast(std::shared_ptr<Trantorian> emitter);
+    void broadcast(std::shared_ptr<Trantorian> &emitter);
 
-    void ritual(std::shared_ptr<Trantorian> trantorian);
+    void ritual(std::shared_ptr<Trantorian> &trantorian);
     void checkRituals(int f);
     void finishRituals(const Ritual &ritual);
 
-    bool isEnoughTrantorian(std::shared_ptr<Trantorian> trantorianEmitter);
-    bool isEnoughResources(std::shared_ptr<Trantorian> trantorianEmitter);
+    bool isEnoughTrantorian(std::shared_ptr<Trantorian> &trantorianEmitter);
+    bool isEnoughResources(std::shared_ptr<Trantorian> &trantorianEmitter);
 
     void checkLives(int f);
 

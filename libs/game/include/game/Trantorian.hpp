@@ -59,13 +59,13 @@ public:
     void turnLeft();
     void turnRight();
 
-    std::string &look(const World &world);
+    std::string look(const World &world);
 
     int getX() const;
     int getY() const;
     std::size_t getLvl() const;
 
-    static std::string &contentToString(const World &world, int x, int y);
+    static std::string contentToString(const World &world, int x, int y);
 
     Vec2d getForward() const;
     Vec2d getSide() const;
