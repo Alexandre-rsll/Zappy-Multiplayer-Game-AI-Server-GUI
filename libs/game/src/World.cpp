@@ -9,7 +9,7 @@
 #include "game/GameException.hpp"
 
 World::World(std::size_t width, std::size_t height,
-             std::vector<std::string> teams, int initSlot)
+             std::vector<std::string> &teams, int initSlot)
     : _width(width), _height(height), _map(width * height)
 {
     if (width <= 0 || height <= 0) {
@@ -30,8 +30,8 @@ void World::generateResources()
     std::uniform_int_distribution<std::mt19937::result_type> dist(
         0, (_width * _height) - 1);
 
-    for (size_t i = 0; i < RESOURCE_COUNT; ++i) {
-        for (size_t j = 0; j < (_width * _height * DENSITIES[i]); j++) {
+    for (std::size_t i = 0; i < RESOURCE_COUNT; ++i) {
+        for (std::size_t j = 0; j < (_width * _height * DENSITIES.at(i)); j++) {
             _map[dist(rng)].resources[static_cast<ResourceType>(i)]++;
         }
     }
@@ -45,7 +45,7 @@ Tile &World::getTile(std::size_t x, std::size_t y)
     return _map[y * _width + x];
 }
 
-void World::addTrantorianToTile(std::shared_ptr<Trantorian> trantorian, int x,
+void World::addTrantorianToTile(std::shared_ptr<Trantorian> &trantorian, int x,
                                 int y)
 {
     _map[y * _width + x].trantorian.push_back(trantorian);
@@ -119,7 +119,7 @@ std::shared_ptr<Egg> World::chooseEgg(const std::string &team)
             }
         }
     }
-    if (teamEggs.size() == 0) {
+    if (teamEggs.empty()) {
         throw GameException("team has no eggs");
     }
     std::random_device pos;
@@ -160,7 +160,7 @@ void World::checkTime(int f)
 
     if (std::chrono::duration_cast<std::chrono::duration<double>>(now -
                                                                   _lastSpawn)
-            .count() >= 20 / static_cast<double>(f)) {
+            .count() >= RESOURCE_SPAWN_INTERVAL / static_cast<double>(f)) {
         generateResources();
         _lastSpawn = std::chrono::high_resolution_clock::now();
     }
@@ -181,7 +181,7 @@ const std::vector<Tile> &World::getTiles() const
     return _map;
 }
 
-std::size_t World::getTileSize(int x, int y) const
+std::size_t World::getTileSize(std::size_t x, std::size_t y) const
 {
     return _map[y * _width + x].resources.size() +
            _map[y * _width + x].trantorian.size();
@@ -230,7 +230,7 @@ void World::checkRituals(int f)
     for (const auto &ritual : _rituals) {
         if (std::chrono::duration_cast<std::chrono::duration<double>>(
                 now - ritual.start)
-                .count() >= 300.0 / static_cast<double>(f)) {
+                .count() >= INCANTATION_TIME / static_cast<double>(f)) {
             finishRituals(ritual);
         }
     }
@@ -240,7 +240,8 @@ void World::checkRituals(int f)
                                                  std::chrono::duration<double>>(
                                                  now - r.start)
                                                  .count() >=
-                                             300.0 / static_cast<double>(f);
+                                             INCANTATION_TIME /
+                                                 static_cast<double>(f);
                                   }),
                    _rituals.end());
 }
@@ -256,7 +257,7 @@ void World::finishRituals(const Ritual &ritual)
         Tile &tile = _map[ritual.y * _width + ritual.x];
         for (std::size_t i = 0; i < RESOURCE_COUNT; i++) {
             tile.resources[static_cast<ResourceType>(i)] -=
-                ELEVATION_TABLE[ritual.trantorians[0]->getLvl() - 2]
+                ELEVATION_TABLE.at(ritual.trantorians[0]->getLvl() - 2)
                     .resources[i];
         }
     } else {
@@ -279,7 +280,7 @@ bool World::isEnoughTrantorian(
         }
     }
     return nbPlayers >=
-           ELEVATION_TABLE[trantorianEmitter->getLvl() - 1].players;
+           ELEVATION_TABLE.at(trantorianEmitter->getLvl() - 1).players;
 }
 
 bool World::isEnoughResources(
@@ -289,9 +290,9 @@ bool World::isEnoughResources(
         _map[trantorianEmitter->getY() * _width + trantorianEmitter->getX()];
 
     for (std::size_t i = 0; i < RESOURCE_COUNT; i++) {
-        int required =
-            ELEVATION_TABLE[trantorianEmitter->getLvl() - 1].resources[i];
-        int nbOnTile = tile.resources[static_cast<ResourceType>(i)];
+        std::size_t required =
+            ELEVATION_TABLE.at(trantorianEmitter->getLvl() - 1).resources[i];
+        std::size_t nbOnTile = tile.resources[static_cast<ResourceType>(i)];
 
         if (nbOnTile < required) {
             return false;
@@ -330,7 +331,7 @@ void World::fork(const std::shared_ptr<Trantorian> &trantorian)
     tile.eggs.push_back(egg);
 }
 
-int World::connectNbr(const std::string &team)
+std::size_t World::connectNbr(const std::string &team)
 {
     if (team.empty()) {
         throw GameException("team name cannot be empty");
@@ -348,7 +349,7 @@ bool World::victoryCondition(const std::string &team)
     for (const auto &tile : _map) {
         for (const auto &trantorian : tile.trantorian) {
             if (trantorian->getTeam() == team &&
-                trantorian->getLvl() == FINAL_LVL) {
+                trantorian->getLvl() == MAX_LEVEL) {
                 nbTrantorianMaxLvl++;
             }
         }

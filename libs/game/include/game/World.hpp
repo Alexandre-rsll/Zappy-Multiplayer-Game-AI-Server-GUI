@@ -8,8 +8,8 @@
 #ifndef ZAPPY_MAP_HPP
 #define ZAPPY_MAP_HPP
 
-#define FINAL_LVL 8
-#define NB_PLAYER_MAX_LVL 6
+#define INCANTATION_TIME 300.0
+#define RESOURCE_SPAWN_INTERVAL 20.0
 
 #include <chrono>
 #include <map>
@@ -43,15 +43,15 @@ struct Ritual {
 
 class World {
 public:
-    World(std::size_t width, std::size_t height, std::vector<std::string> teams,
-          int initSlot);
+    World(std::size_t width, std::size_t height,
+          std::vector<std::string> &teams, int initSlot);
     ~World() = default;
 
     void generateResources();
     void clearResource();
     Tile &getTile(std::size_t x, std::size_t y);
 
-    void addTrantorianToTile(std::shared_ptr<Trantorian> trantorian, int x,
+    void addTrantorianToTile(std::shared_ptr<Trantorian> &trantorian, int x,
                              int y);
     void spawnEggs(const std::string &team);
     void moveTrantorian(std::shared_ptr<Trantorian> trantorian,
@@ -65,7 +65,7 @@ public:
     std::size_t getHeight() const;
 
     const std::vector<Tile> &getTiles() const;
-    std::size_t getTileSize(int x, int y) const;
+    std::size_t getTileSize(std::size_t x, std::size_t y) const;
 
     void broadcast(std::shared_ptr<Trantorian> &emitter);
 
@@ -81,7 +81,7 @@ public:
     void checkLives(int f);
 
     void fork(const std::shared_ptr<Trantorian> &trantorian);
-    int connectNbr(const std::string &team);
+    std::size_t connectNbr(const std::string &team);
 
     bool victoryCondition(const std::string &team);
 

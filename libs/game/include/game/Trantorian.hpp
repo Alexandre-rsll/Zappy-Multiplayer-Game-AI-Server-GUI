@@ -8,6 +8,8 @@
 #ifndef ZAPPY_TRANTORIAN_HPP
 #define ZAPPY_TRANTORIAN_HPP
 
+#define LIFE_TICK 126.0
+
 #define INIT_LIFES_STACK 10
 #define SAME_TILE 0
 #define FRONT_TILE 1
@@ -63,8 +65,8 @@ public:
 
     std::string look(const World &world) const;
 
-    int getX() const;
-    int getY() const;
+    std::size_t getX() const;
+    std::size_t getY() const;
     std::size_t getLvl() const;
 
     static std::string contentToString(const World &world, std::size_t x,

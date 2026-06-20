@@ -41,7 +41,7 @@ void Trantorian::checkLife(int f)
 
     if (std::chrono::duration_cast<std::chrono::duration<double>>(
             now - _lastLifeUpdate)
-            .count() >= 126.0 / f) {
+            .count() >= LIFE_TICK / f) {
         if (_life > 0) {
             --_life;
             _lastLifeUpdate = std::chrono::high_resolution_clock::now();
@@ -135,12 +135,12 @@ void Trantorian::turnRight()
     }
 }
 
-int Trantorian::getX() const
+std::size_t Trantorian::getX() const
 {
     return _x;
 }
 
-int Trantorian::getY() const
+std::size_t Trantorian::getY() const
 {
     return _y;
 }
@@ -159,13 +159,11 @@ std::string Trantorian::look(const World &world) const
 
     for (std::size_t i = 0; i <= _lvl; ++i) {
         for (int j = static_cast<int>(-i); j <= static_cast<int>(i); ++j) {
-            int tileX =
-                (_x + forward.x * i + static_cast<std::size_t>(side.x) * j +
-                 world.getWidth()) %
+            std::size_t tileX =
+                (_x + forward.x * i + side.x * j + world.getWidth()) %
                 world.getWidth();
-            int tileY =
-                (_y + forward.y * i + static_cast<std::size_t>(side.y) * j +
-                 world.getHeight()) %
+            std::size_t tileY =
+                (_y + forward.y * i + side.y * j + world.getHeight()) %
                 world.getHeight();
             tiles.push_back(contentToString(world, tileX, tileY));
         }
@@ -240,8 +238,8 @@ int Trantorian::calculAfectedTile(std::size_t emitterX, std::size_t emitterY,
                                   std::size_t mapWidth,
                                   std::size_t mapHeight) const
 {
-    int dx = emitterX - _x;
-    int dy = emitterY - _y;
+    int dx = static_cast<int>(emitterX) - static_cast<int>(_x);
+    int dy = static_cast<int>(emitterY) - static_cast<int>(_y);
     Vec2d forward = getForward();
     Vec2d side = getSide();
 
@@ -305,7 +303,7 @@ void Trantorian::setIsFrozen(bool isFrozen)
 
 void Trantorian::setLvl(std::size_t lvl)
 {
-    if (lvl < _lvl || _lvl > 8) {
+    if (lvl < _lvl || _lvl > MAX_LEVEL) {
         throw GameException(
             "lvl must be between 1 and 8 and superior to the actual lvl");
     }
