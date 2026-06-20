@@ -7,7 +7,7 @@
 
 #include <iostream>
 
-#include "gui/MainRunner.hpp"
+#include "gui_cli/MainRunner.hpp"
 
 int main(int ac, char **av)
 {

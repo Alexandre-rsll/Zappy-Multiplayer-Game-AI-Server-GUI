@@ -4,12 +4,16 @@
 #include <unistd.h>
 
 #include <cstring>
+#include <array>
 #include <iostream>
 #include <stdexcept>
 
 #include "gui_cli/GUIClient.hpp"
 
 namespace gui {
+    
+    static constexpr std::size_t readBufferSize = 84;
+    
     GUIClient::GUIClient(const GUIConfig &config)
     {
         connectToServer(config);
@@ -19,8 +23,9 @@ namespace gui {
 
     GUIClient::~GUIClient()
     {
-        if (_socketFd >= 0)
+        if (_socketFd >= 0) {
             close(_socketFd);
+        }
     }
 
     void GUIClient::connectToServer(const GUIConfig &config)
@@ -34,16 +39,19 @@ namespace gui {
         const std::string port = std::to_string(config.port);
 
         if (getaddrinfo(config.machine.c_str(), port.c_str(), &hints,
-                        &result) != 0)
+                        &result) != 0) {
             throw std::runtime_error("Failed to resolve host");
+        }
 
         for (addrinfo *rp = result; rp != nullptr; rp = rp->ai_next) {
             _socketFd = socket(rp->ai_family, rp->ai_socktype, rp->ai_protocol);
-            if (_socketFd == -1)
+            if (_socketFd == -1) {
                 continue;
+            }
 
-            if (connect(_socketFd, rp->ai_addr, rp->ai_addrlen) == 0)
+            if (connect(_socketFd, rp->ai_addr, rp->ai_addrlen) == 0) {
                 break;
+            }
 
             close(_socketFd);
             _socketFd = -1;
@@ -51,8 +59,9 @@ namespace gui {
 
         freeaddrinfo(result);
 
-        if (_socketFd == -1)
+        if (_socketFd == -1) {
             throw std::runtime_error("Connection failed");
+        }
     }
 
     void GUIClient::setupPollFds()
@@ -68,8 +77,9 @@ namespace gui {
     void GUIClient::authenticate()
     {
         while (_running) {
-            if (poll(_pollFds.data(), _pollFds.size(), -1) < 0)
+            if (poll(_pollFds.data(), _pollFds.size(), -1) < 0) {
                 throw std::runtime_error("Poll failed");
+            }
 
             if (_pollFds[0].revents & POLLIN) {
                 handleServerData();
@@ -82,8 +92,9 @@ namespace gui {
                 }
             }
 
-            if (_pollFds[0].revents & (POLLHUP | POLLERR))
+            if (_pollFds[0].revents & (POLLHUP | POLLERR)) {
                 throw std::runtime_error("Server disconnected");
+            }
         }
     }
 
@@ -91,44 +102,47 @@ namespace gui {
     {
         const std::string message = line + "\n";
 
-        if (send(_socketFd, message.c_str(), message.size(), 0) < 0)
+        if (send(_socketFd, message.c_str(), message.size(), 0) < 0) {
             throw std::runtime_error("Failed to send data");
+        }
     }
 
     void GUIClient::run()
     {
         while (_running) {
-            if (poll(_pollFds.data(), _pollFds.size(), -1) < 0)
+            if (poll(_pollFds.data(), _pollFds.size(), -1) < 0) {
                 break;
-
-            if (_pollFds[0].revents & POLLIN)
+            }
+            if (_pollFds[0].revents & POLLIN) {
                 handleServerData();
-
-            if (_pollFds[0].revents & (POLLHUP | POLLERR))
+            }
+            if (_pollFds[0].revents & (POLLHUP | POLLERR)) {
                 _running = false;
+            }
         }
     }
 
     void GUIClient::handleServerData()
     {
-        char buffer[4096];
-        const int received =
-            static_cast<int>(recv(_socketFd, buffer, sizeof(buffer), 0));
+        std::array<char, gui::readBufferSize> buffer{};
+        const int received = 
+            static_cast<int>(recv(_socketFd, buffer.data(), buffer.size(), 0));
 
         if (received <= 0) {
             _running = false;
             return;
         }
 
-        _buffer.append(buffer, received);
+        _buffer.append(buffer.data(), static_cast<std::size_t>(received));
 
         std::size_t pos = 0;
         while ((pos = _buffer.find('\n')) != std::string::npos) {
             std::string line = _buffer.substr(0, pos);
             _buffer.erase(0, pos + 1);
 
-            if (!line.empty())
+            if (!line.empty()) {
                 handleLine(line);
+            }
         }
     }
 

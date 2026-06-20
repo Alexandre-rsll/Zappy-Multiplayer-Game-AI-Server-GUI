@@ -3,7 +3,7 @@
 #include <string>
 #include <vector>
 
-#include "gui/GUIConfig.hpp"
+#include "gui_cli/GUIConfig.hpp"
 
 namespace gui {
 
