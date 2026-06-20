@@ -81,7 +81,7 @@ namespace gui {
                 throw std::runtime_error("Poll failed");
             }
 
-            if (_pollFds[0].revents & POLLIN) {
+            if ((_pollFds[0].revents & POLLIN) != 0) {
                 handleServerData();
 
                 const std::string expected = "WELCOME\n";
@@ -92,13 +92,13 @@ namespace gui {
                 }
             }
 
-            if (_pollFds[0].revents & (POLLHUP | POLLERR)) {
+            if ((_pollFds[0].revents & (POLLHUP | POLLERR)) != 0) {
                 throw std::runtime_error("Server disconnected");
             }
         }
     }
 
-    void GUIClient::sendLine(const std::string &line) const
+    void GUIClient::sendLine(const std::string &line)
     {
         const std::string message = line + "\n";
 

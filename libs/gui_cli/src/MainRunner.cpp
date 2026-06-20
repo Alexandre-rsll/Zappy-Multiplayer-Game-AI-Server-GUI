@@ -37,17 +37,17 @@ namespace gui {
         return *config.value;
     }
 
-    static std::size_t getRequiredSizeT(const cli::CLIManager &manager,
-                                        const std::string &key)
+    static int getRequiredInt(const cli::CLIManager &manager,
+                              const std::string &key)
     {
-        return getRequiredValue(manager, key);
+        return std::stoi(getRequiredValue(manager, key));
     }
 
     static GUIConfig buildConfig(const cli::CLIManager &manager)
     {
         GUIConfig config{};
 
-        config.port = std::stoi(getRequiredSizeT(manager, "p"));
+        config.port = getRequiredInt(manager, "p");
         config.machine = getRequiredValue(manager, "h");
         if (config.port <= 0) {
             throw std::runtime_error("Port must be positive");

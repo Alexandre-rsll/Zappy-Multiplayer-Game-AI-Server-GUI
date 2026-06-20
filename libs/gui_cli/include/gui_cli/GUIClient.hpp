@@ -24,7 +24,7 @@ namespace gui {
         void setupPollFds();
 
         void authenticate();
-        void sendLine(const std::string &line) const;
+        void sendLine(const std::string &line);
 
         void handleServerData();
         static void handleLine(const std::string &line);

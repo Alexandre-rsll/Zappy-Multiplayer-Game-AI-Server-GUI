@@ -10,7 +10,7 @@
 
 namespace gui {
 
-    static constexpr std::size_t endpointFailure = 84;
+    constexpr int endpointFailure = 84;
 
     class MainRunner {
     public:
