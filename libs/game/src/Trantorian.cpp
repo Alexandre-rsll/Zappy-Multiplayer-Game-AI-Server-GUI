@@ -5,7 +5,7 @@
 ** Trantorian
 */
 
-#include "game/Trantorian.hpp"
+#include "../include/game/Trantorian.hpp"
 #include "game/World.hpp"
 #include "game/GameException.hpp"
 

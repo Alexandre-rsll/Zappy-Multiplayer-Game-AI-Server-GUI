@@ -83,7 +83,7 @@ public:
     bool eject(World &world);
 
 private:
-    std::string &_team;
+    std::string _team;
     int _x;
     int _y;
     std::size_t _lvl;
