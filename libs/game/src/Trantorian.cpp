@@ -5,9 +5,9 @@
 ** Trantorian
 */
 
-#include "Trantorian.hpp"
-#include "World.hpp"
-#include "GameException.hpp"
+#include "game/Trantorian.hpp"
+#include "game/World.hpp"
+#include "game/GameException.hpp"
 
 Trantorian::Trantorian(const std::string &team, int width, int height, int x,
                        int y)

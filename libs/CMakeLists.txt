@@ -1,2 +1,2 @@
-add_subdirectory(logger
-                 game)
+add_subdirectory(logger)
+add_subdirectory(game)
