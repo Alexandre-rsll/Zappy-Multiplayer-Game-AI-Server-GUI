@@ -11,9 +11,9 @@
 #include "gui_cli/GUIClient.hpp"
 
 namespace gui {
-    
+
     static constexpr std::size_t readBufferSize = 84;
-    
+
     GUIClient::GUIClient(const GUIConfig &config)
     {
         connectToServer(config);
@@ -125,7 +125,7 @@ namespace gui {
     void GUIClient::handleServerData()
     {
         std::array<char, gui::readBufferSize> buffer{};
-        const int received = 
+        const int received =
             static_cast<int>(recv(_socketFd, buffer.data(), buffer.size(), 0));
 
         if (received <= 0) {
