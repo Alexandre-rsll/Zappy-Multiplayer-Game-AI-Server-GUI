@@ -63,7 +63,7 @@ void World::spawnEggs(const std::string &team)
     if (team.empty()) {
         throw GameException("team name cannot be empty");
     }
-    if (_teams.find(team) == _teams.end()){
+    if (_teams.find(team) == _teams.end()) {
         throw GameException("team name not found");
     }
     std::random_device pos;
@@ -106,7 +106,7 @@ std::shared_ptr<Egg> World::chooseEgg(const std::string &team)
     if (_teams.find(team) == _teams.end()) {
         throw GameException("team name not found");
     }
-    if (_teams.at(team) == 0){
+    if (_teams.at(team) == 0) {
         throw GameException("team has no more available slot");
     }
 
@@ -277,8 +277,8 @@ bool World::isEnoughTrantorian(std::shared_ptr<Trantorian> &trantorianEmitter)
             nbPlayers++;
         }
     }
-    return nbPlayers >= ELEVATION_TABLE[trantorianEmitter->getLvl() - 1].players;
-
+    return nbPlayers >=
+           ELEVATION_TABLE[trantorianEmitter->getLvl() - 1].players;
 }
 
 bool World::isEnoughResources(std::shared_ptr<Trantorian> &trantorianEmitter)
@@ -345,7 +345,8 @@ bool World::victoryCondition(const std::string &team)
 
     for (const auto &tile : _map) {
         for (const auto &trantorian : tile.trantorian) {
-            if (trantorian->getTeam() == team && trantorian->getLvl() == FINAL_LVL) {
+            if (trantorian->getTeam() == team &&
+                trantorian->getLvl() == FINAL_LVL) {
                 nbTrantorianMaxLvl++;
             }
         }
