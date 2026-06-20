@@ -49,6 +49,7 @@ namespace server {
     private:
         void _setupServer();
         void _setupPoll();
+        [[nodiscard]] int _computePollTimeout() const;
 
         void _processClients();
         void _processClient(const pollfd &pfd, Client &client);
@@ -62,9 +63,11 @@ namespace server {
         void _assignClientToTeam(Client &client, const std::string &teamName);
         void _assignClientToTeamGUI(Client &client);
 
-        void _handleGUICommand(Client &client);
+        void _handleGUICommand(Client &client, const std::string &line);
 
         void _pushAICommand(Client &client, const std::string &line);
+        static std::string _dispatchAICommand(Client &client,
+                                              const std::string &raw);
         void _executeReadyCommands();
 
         void _broadcastGUI(const std::string &msg);
