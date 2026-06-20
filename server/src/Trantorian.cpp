@@ -9,7 +9,8 @@
 #include "World.hpp"
 #include "GameException.hpp"
 
-Trantorian::Trantorian(const std::string &team, int width, int height, int x, int y)
+Trantorian::Trantorian(const std::string &team, int width, int height, int x,
+                       int y)
     : _team(team), _lvl(1), _life(INIT_LIFES_STACK), _isFrozen(false)
 {
     if (x >= width || y >= height || x < 0 || y < 0) {
@@ -158,10 +159,14 @@ std::string &Trantorian::look(const World &world)
 
     for (std::size_t i = 0; i <= _lvl; ++i) {
         for (int j = static_cast<int>(-i); j <= static_cast<int>(i); ++j) {
-            int tileX = (_x + forward.x * i + static_cast<std::size_t>(side.x) * j + world.getWidth()) %
-                        world.getWidth();
-            int tileY = (_y + forward.y * i + static_cast<std::size_t>(side.y) * j + world.getHeight()) %
-                        world.getHeight();
+            int tileX =
+                (_x + forward.x * i + static_cast<std::size_t>(side.x) * j +
+                 world.getWidth()) %
+                world.getWidth();
+            int tileY =
+                (_y + forward.y * i + static_cast<std::size_t>(side.y) * j +
+                 world.getHeight()) %
+                world.getHeight();
             tiles.push_back(contentToString(world, tileX, tileY));
         }
     }
