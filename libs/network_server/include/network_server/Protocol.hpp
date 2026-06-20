@@ -60,7 +60,7 @@ namespace server {
         static std::string sbp();
 
     private:
-        static std::string quantities(const Quantities &q);
+        static std::string _quantities(const Quantities &q);
     };
 } // namespace server
 

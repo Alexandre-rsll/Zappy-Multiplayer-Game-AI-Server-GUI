@@ -8,7 +8,7 @@
 #include "network_server/Protocol.hpp"
 
 namespace server {
-    std::string Protocol::quantities(const Quantities &q)
+    std::string Protocol::_quantities(const Quantities &q)
     {
         std::string out;
         for (const std::size_t value : q) {
@@ -64,7 +64,7 @@ namespace server {
     std::string Protocol::bct(const int x, const int y, const Quantities &q)
     {
         return "bct " + std::to_string(x) + " " + std::to_string(y) +
-               quantities(q) + "\n";
+               _quantities(q) + "\n";
     }
 
     std::string Protocol::tna(const std::string &name)
@@ -106,7 +106,7 @@ namespace server {
                               const Quantities &q)
     {
         return "pin #" + std::to_string(n) + " " + std::to_string(x) + " " +
-               std::to_string(y) + quantities(q) + "\n";
+               std::to_string(y) + _quantities(q) + "\n";
     }
 
     std::string Protocol::pex(const int n)
