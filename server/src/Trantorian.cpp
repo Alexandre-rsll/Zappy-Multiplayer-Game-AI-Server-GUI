@@ -7,6 +7,7 @@
 
 #include "Trantorian.hpp"
 #include "World.hpp"
+#include "GameException.hpp"
 
 Trantorian::Trantorian(std::string team, int width, int height, int x, int y) : _team(team), _lvl(1), _life(10), _isFrozen(false)
 {

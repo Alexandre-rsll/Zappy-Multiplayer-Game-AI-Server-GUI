@@ -5,7 +5,8 @@
 ** Map
 */
 
-#include "../include/World.hpp"
+#include "include/World.hpp"
+#include "GameException.hpp"
 
 World::World(int width, int height, std::vector<std::string> teams, int initSlot) : _width(width),
                                   _height(height),
