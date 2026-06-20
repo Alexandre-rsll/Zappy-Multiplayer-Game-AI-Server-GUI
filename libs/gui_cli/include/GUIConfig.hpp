@@ -17,6 +17,6 @@ namespace gui {
         std::string machine = "localhost";
     };
 
-}
+} // namespace gui
 
 #endif /* !GUICONFIG_HPP */
