@@ -98,7 +98,7 @@ namespace gui {
         }
     }
 
-    void GUIClient::sendLine(const std::string &line)
+    void GUIClient::sendLine(const std::string &line) const
     {
         const std::string message = line + "\n";
 
