@@ -6,12 +6,12 @@
 */
 
 #include "../include/game/Trantorian.hpp"
-#include "game/World.hpp"
-#include "game/GameException.hpp"
+#include "../include/game/World.hpp"
+#include "../include/game/GameException.hpp"
 
-Trantorian::Trantorian(const std::string &team, int width, int height, int x,
-                       int y)
-    : _team(team), _lvl(1), _life(INIT_LIFES_STACK), _isFrozen(false)
+Trantorian::Trantorian(std::string team, std::size_t width, std::size_t height,
+                       std::size_t x, std::size_t y)
+    : _team(std::move(team)), _lvl(1), _life(INIT_LIFES_STACK), _isFrozen(false)
 {
     if (x >= width || y >= height || x < 0 || y < 0) {
         throw GameException("invalid parameter x and y");
@@ -59,7 +59,7 @@ bool Trantorian::eatFood()
     return false;
 }
 
-void Trantorian::move(const int width, const int height,
+void Trantorian::move(std::size_t width, std::size_t height,
                       std::optional<DIRECTION> direction)
 {
     if (width <= 0 || height <= 0) {
@@ -150,7 +150,7 @@ std::size_t Trantorian::getLvl() const
     return _lvl;
 }
 
-std::string Trantorian::look(const World &world)
+std::string Trantorian::look(const World &world) const
 {
     Vec2d forward = getForward();
     Vec2d side = getSide();
@@ -180,10 +180,10 @@ std::string Trantorian::look(const World &world)
     return result;
 }
 
-std::string Trantorian::contentToString(const World &world, int tileX,
-                                        int tileY)
+std::string Trantorian::contentToString(const World &world, std::size_t tileX,
+                                        std::size_t tileY)
 {
-    std::string content = "";
+    std::string content;
 
     if (world.getTileSize(tileX, tileY) > 0) {
         for (std::size_t x = 0;
@@ -195,7 +195,7 @@ std::string Trantorian::contentToString(const World &world, int tileX,
         }
         for (const auto &resource :
              world.getTiles()[tileY * world.getWidth() + tileX].resources) {
-            content += RESOURCE_NAME[resource.first];
+            content += RESOURCE_NAME->at(resource.first);
             content += " ";
         }
     }
@@ -236,24 +236,25 @@ Vec2d Trantorian::getSide() const
     return {};
 }
 
-int Trantorian::calculAfectedTile(int emitterX, int emitterY, int mapWidth,
-                                  int mapHeight) const
+int Trantorian::calculAfectedTile(std::size_t emitterX, std::size_t emitterY,
+                                  std::size_t mapWidth,
+                                  std::size_t mapHeight) const
 {
     int dx = emitterX - _x;
     int dy = emitterY - _y;
     Vec2d forward = getForward();
     Vec2d side = getSide();
 
-    if (dx > mapWidth / 2) {
+    if (dx > static_cast<int>(mapWidth) / 2) {
         dx -= mapWidth;
     }
-    if (dx < -mapWidth / 2) {
+    if (dx < static_cast<int>(-mapWidth) / 2) {
         dx += mapWidth;
     }
-    if (dy > mapHeight / 2) {
+    if (dy > static_cast<int>(mapHeight) / 2) {
         dy -= mapHeight;
     }
-    if (dy < -mapHeight / 2) {
+    if (dy < static_cast<int>(-mapHeight) / 2) {
         dy += mapHeight;
     }
 
@@ -302,9 +303,9 @@ void Trantorian::setIsFrozen(bool isFrozen)
     _isFrozen = isFrozen;
 }
 
-void Trantorian::setLvl(int lvl)
+void Trantorian::setLvl(std::size_t lvl)
 {
-    if (lvl < static_cast<int>(_lvl) || _lvl > 8) {
+    if (lvl < _lvl || _lvl > 8) {
         throw GameException(
             "lvl must be between 1 and 8 and superior to the actual lvl");
     }
@@ -335,9 +336,9 @@ bool Trantorian::set(World &world, ResourceType object)
     return false;
 }
 
-bool Trantorian::eject(World &map)
+bool Trantorian::eject(World &world)
 {
-    Tile &tile = map.getTile(_x, _y);
+    Tile &tile = world.getTile(_x, _y);
     std::vector<std::shared_ptr<Trantorian>> trantoriansToEject;
 
     if (tile.trantorian.empty() || tile.trantorian.size() < 2) {
@@ -350,7 +351,7 @@ bool Trantorian::eject(World &map)
     }
     tile.eggs.clear();
     for (const auto &trantorian : trantoriansToEject) {
-        map.moveTrantorian(trantorian, _direction);
+        world.moveTrantorian(trantorian, _direction);
     }
     return true;
 }

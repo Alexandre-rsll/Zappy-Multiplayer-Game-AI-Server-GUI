@@ -43,12 +43,13 @@ struct Ritual {
 
 class World {
 public:
-    World(int width, int height, std::vector<std::string> teams, int initSlot);
+    World(std::size_t width, std::size_t height, std::vector<std::string> teams,
+          int initSlot);
     ~World() = default;
 
     void generateResources();
     void clearResource();
-    Tile &getTile(int x, int y);
+    Tile &getTile(std::size_t x, std::size_t y);
 
     void addTrantorianToTile(std::shared_ptr<Trantorian> trantorian, int x,
                              int y);
@@ -60,8 +61,8 @@ public:
 
     void checkTime(int f);
 
-    int getWidth() const;
-    int getHeight() const;
+    std::size_t getWidth() const;
+    std::size_t getHeight() const;
 
     const std::vector<Tile> &getTiles() const;
     std::size_t getTileSize(int x, int y) const;
@@ -85,8 +86,8 @@ public:
     bool victoryCondition(const std::string &team);
 
 private:
-    int _width;
-    int _height;
+    std::size_t _width;
+    std::size_t _height;
     std::vector<Tile> _map;
     std::chrono::system_clock::time_point _lastSpawn;
     std::vector<Ritual> _rituals;

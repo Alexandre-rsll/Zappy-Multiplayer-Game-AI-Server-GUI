@@ -5,11 +5,11 @@
 ** Map
 */
 
-#include "game/World.hpp"
+#include "../include/game/World.hpp"
 #include "game/GameException.hpp"
 
-World::World(int width, int height, std::vector<std::string> teams,
-             int initSlot)
+World::World(std::size_t width, std::size_t height,
+             std::vector<std::string> teams, int initSlot)
     : _width(width), _height(height), _map(width * height)
 {
     if (width <= 0 || height <= 0) {
@@ -37,7 +37,7 @@ void World::generateResources()
     }
 }
 
-Tile &World::getTile(int x, int y)
+Tile &World::getTile(std::size_t x, std::size_t y)
 {
     if (x >= _width || y >= _height) {
         throw GameException("coordinates out of bounds");
@@ -166,12 +166,12 @@ void World::checkTime(int f)
     }
 }
 
-int World::getWidth() const
+std::size_t World::getWidth() const
 {
     return _width;
 }
 
-int World::getHeight() const
+std::size_t World::getHeight() const
 {
     return _height;
 }

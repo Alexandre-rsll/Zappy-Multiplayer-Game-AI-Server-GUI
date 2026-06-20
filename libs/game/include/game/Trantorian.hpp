@@ -46,7 +46,8 @@ class World;
 
 class Trantorian {
 public:
-    Trantorian(const std::string &team, int width, int height, int x, int y);
+    Trantorian(std::string team, std::size_t width, std::size_t height,
+               std::size_t x, std::size_t y);
     ~Trantorian() = default;
 
     std::size_t getLife() const;
@@ -55,27 +56,29 @@ public:
     void checkLife(int f);
     bool eatFood();
 
-    void move(int width, int height, std::optional<DIRECTION> direction);
+    void move(std::size_t width, std::size_t height,
+              std::optional<DIRECTION> direction);
     void turnLeft();
     void turnRight();
 
-    std::string look(const World &world);
+    std::string look(const World &world) const;
 
     int getX() const;
     int getY() const;
     std::size_t getLvl() const;
 
-    static std::string contentToString(const World &world, int x, int y);
+    static std::string contentToString(const World &world, std::size_t x,
+                                       std::size_t y);
 
     Vec2d getForward() const;
     Vec2d getSide() const;
 
-    int calculAfectedTile(int emitterX, int emitterY, int mapWidth,
-                          int mapHeight) const;
+    int calculAfectedTile(std::size_t emitterX, std::size_t emitterY,
+                          std::size_t mapWidth, std::size_t mapHeight) const;
     static int getAffectedTile(int projForward, int projSide);
 
     void setIsFrozen(bool isFrozen);
-    void setLvl(int lvl);
+    void setLvl(std::size_t lvl);
 
     bool take(World &world, ResourceType object);
     bool set(World &world, ResourceType object);
@@ -84,8 +87,8 @@ public:
 
 private:
     std::string _team;
-    int _x;
-    int _y;
+    std::size_t _x;
+    std::size_t _y;
     std::size_t _lvl;
     std::size_t _life;
     std::chrono::system_clock::time_point _lastLifeUpdate;
