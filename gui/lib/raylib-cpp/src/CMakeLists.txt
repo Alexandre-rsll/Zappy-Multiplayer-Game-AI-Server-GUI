@@ -7,4 +7,5 @@ target_sources(${PROJECT_NAME} PRIVATE
         Camera3D.cpp
         Renderer.cpp
         Image.cpp
+        Matrix.cpp
 )
