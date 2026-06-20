@@ -4,9 +4,9 @@
 #include <vector>
 
 #include "cli/CLIManager.hpp"
-#include "gui/GUIClient.hpp"
-#include "gui/GUIConfig.hpp"
-#include "gui/MainRunner.hpp"
+#include "gui_cli/GUIClient.hpp"
+#include "gui_cli/GUIConfig.hpp"
+#include "gui_cli/MainRunner.hpp"
 
 namespace gui {
     static void registerOptions(cli::CLIManager &manager)
@@ -32,8 +32,9 @@ namespace gui {
 
         config.port = std::stoi(manager.getConfig("p").value.value());
         config.machine = manager.getConfig("h").value.value();
-        if (config.port <= 0)
+        if (config.port <= 0) {
             throw std::runtime_error("Port must be positive");
+        }
         return config;
     }
 

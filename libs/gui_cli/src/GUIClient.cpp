@@ -7,7 +7,7 @@
 #include <iostream>
 #include <stdexcept>
 
-#include "gui/GUIClient.hpp"
+#include "gui_cli/GUIClient.hpp"
 
 namespace gui {
     GUIClient::GUIClient(const GUIConfig &config)
