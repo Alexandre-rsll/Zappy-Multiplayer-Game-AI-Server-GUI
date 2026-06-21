@@ -6,16 +6,16 @@
 */
 
 #ifndef ZAPPY_PROTOCOLCOMMANDHANDLER_HPP
-    #define ZAPPY_PROTOCOLCOMMANDHANDLER_HPP
+#define ZAPPY_PROTOCOLCOMMANDHANDLER_HPP
 
 #include <functional>
 #include <string>
 
 #include "game/World.hpp"
 
-namespace protocol
-{
-    using CommandHandler = std::function<std::string(const std::string &args, Trantorian &t, World &d)>;
+namespace protocol {
+    using CommandHandler = std::function<std::string(const std::string &args,
+                                                     Trantorian &t, World &d)>;
 
     struct Command {
         int timeCost;
@@ -27,8 +27,10 @@ namespace protocol
         ProtocolCommandHandler();
         ~ProtocolCommandHandler() = default;
 
-        [[nodiscard]] double getDuration(const std::string &raw, int freq) const;
-        [[nodiscard]] std::string execute(const std::string &raw, Trantorian &t, World &d) const;
+        [[nodiscard]] double getDuration(const std::string &raw,
+                                         int freq) const;
+        [[nodiscard]] std::string execute(const std::string &raw, Trantorian &t,
+                                          World &d) const;
 
     private:
         void _loadAllCommands();
@@ -39,4 +41,4 @@ namespace protocol
         std::unordered_map<std::string, Command> _commands;
     };
 } // namespace protocol
-#endif //ZAPPY_PROTOCOLCOMMANDHANDLER_HPP
+#endif // ZAPPY_PROTOCOLCOMMANDHANDLER_HPP

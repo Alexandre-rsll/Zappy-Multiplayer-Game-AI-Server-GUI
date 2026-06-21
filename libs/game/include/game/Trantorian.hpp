@@ -75,8 +75,10 @@ public:
     [[nodiscard]] Vec2d getForward() const;
     [[nodiscard]] Vec2d getSide() const;
 
-    [[nodiscard]] int calculAfectedTile(std::size_t emitterX, std::size_t emitterY,
-                          std::size_t mapWidth, std::size_t mapHeight) const;
+    [[nodiscard]] int calculAfectedTile(std::size_t emitterX,
+                                        std::size_t emitterY,
+                                        std::size_t mapWidth,
+                                        std::size_t mapHeight) const;
     static int getAffectedTile(int projForward, int projSide);
 
     void setIsFrozen(bool isFrozen);

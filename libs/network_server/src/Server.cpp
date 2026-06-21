@@ -335,12 +335,14 @@ namespace server {
             }
             auto &[raw, readyAt, executing] = client->frontCommand();
             if (!executing) {
-                const double duration = _commandHandler.getDuration(raw, static_cast<int>(_cfg.freq));
+                const double duration = _commandHandler.getDuration(
+                    raw, static_cast<int>(_cfg.freq));
                 client->startCommand(duration);
                 continue;
             }
             if (now >= readyAt) {
-                const auto response = _commandHandler.execute(raw, *client->player().get(), _world);
+                const auto response = _commandHandler.execute(
+                    raw, *client->player().get(), _world);
                 client->pushResponse(response);
                 client->popCommand();
                 _pollChanges = true;
