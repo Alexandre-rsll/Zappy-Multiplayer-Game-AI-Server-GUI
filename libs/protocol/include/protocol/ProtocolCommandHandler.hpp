@@ -14,6 +14,12 @@
 #include "game/World.hpp"
 
 namespace protocol {
+    static constexpr std::size_t defaultTimeCost = 7;
+    static constexpr std::size_t inventoryTimeCost = 1;
+    static constexpr std::size_t nullTimeCost = 0;
+    static constexpr std::size_t forkTimeCost = 42;
+    static constexpr std::size_t incantationTimeCost = 300;
+
     using CommandHandler = std::function<std::string(const std::string &args,
                                                      Trantorian &t, World &d)>;
 

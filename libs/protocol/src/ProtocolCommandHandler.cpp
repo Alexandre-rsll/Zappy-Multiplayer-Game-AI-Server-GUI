@@ -18,62 +18,62 @@ namespace protocol {
     void ProtocolCommandHandler::_loadAllCommands()
     {
         _commands["forward"] = {
-            .timeCost = 7,
+            .timeCost = defaultTimeCost,
             .handler = [](const std::string &, Trantorian &t, World &d) {
                 return std::string("ok\n");
             }};
         _commands["right"] = {
-            .timeCost = 7,
+            .timeCost = defaultTimeCost,
             .handler = [](const std::string &, Trantorian &t, World &d) {
                 return std::string("ok\n");
             }};
         _commands["left"] = {
-            .timeCost = 7,
+            .timeCost = defaultTimeCost,
             .handler = [](const std::string &, Trantorian &t, World &d) {
                 return std::string("ok\n");
             }};
         _commands["look"] = {
-            .timeCost = 7,
+            .timeCost = defaultTimeCost,
             .handler = [](const std::string &, Trantorian &t, World &d) {
                 return std::string("ok\n");
             }};
         _commands["inventory"] = {
-            .timeCost = 1,
+            .timeCost = inventoryTimeCost,
             .handler = [](const std::string &, Trantorian &t, World &d) {
                 return std::string("ok\n");
             }};
         _commands["broadcast"] = {
-            .timeCost = 7,
+            .timeCost = defaultTimeCost,
             .handler = [](const std::string &, Trantorian &t, World &d) {
                 return std::string("ok\n");
             }};
         _commands["connect_nbr"] = {
-            .timeCost = 0,
+            .timeCost = nullTimeCost,
             .handler = [](const std::string &, Trantorian &t, World &d) {
                 return std::string("ok\n");
             }};
         _commands["fork"] = {
-            .timeCost = 42,
+            .timeCost = forkTimeCost,
             .handler = [](const std::string &, Trantorian &t, World &d) {
                 return std::string("ok\n");
             }};
         _commands["eject"] = {
-            .timeCost = 7,
+            .timeCost = defaultTimeCost,
             .handler = [](const std::string &, Trantorian &t, World &d) {
                 return std::string("ok\n");
             }};
         _commands["take"] = {
-            .timeCost = 7,
+            .timeCost = defaultTimeCost,
             .handler = [](const std::string &, Trantorian &t, World &d) {
                 return std::string("ok\n");
             }};
         _commands["set"] = {
-            .timeCost = 7,
+            .timeCost = defaultTimeCost,
             .handler = [](const std::string &, Trantorian &t, World &d) {
                 return std::string("ok\n");
             }};
         _commands["incantation"] = {
-            .timeCost = 300,
+            .timeCost = incantationTimeCost,
             .handler = [](const std::string &, Trantorian &t, World &d) {
                 return std::string("ok\n");
             }};
