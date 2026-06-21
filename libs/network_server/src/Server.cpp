@@ -342,7 +342,7 @@ namespace server {
             }
             if (now >= readyAt) {
                 const auto response = _commandHandler.execute(
-                    raw, *client->player().get(), _world);
+                    raw, *client->player(), _world);
                 client->pushResponse(response);
                 client->popCommand();
                 _pollChanges = true;
