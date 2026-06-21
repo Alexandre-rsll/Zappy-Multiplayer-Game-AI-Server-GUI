@@ -5,7 +5,7 @@
 ** Map
 */
 
-#include "../include/game/World.hpp"
+#include "game/World.hpp"
 #include "game/GameException.hpp"
 
 World::World(std::size_t width, std::size_t height,
