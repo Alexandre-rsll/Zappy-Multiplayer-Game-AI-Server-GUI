@@ -52,7 +52,7 @@ public:
                std::size_t x, std::size_t y);
     ~Trantorian() = default;
 
-    std::size_t getLife() const;
+    [[nodiscard]] std::size_t getLife() const;
     std::string &getTeam();
 
     void checkLife(int f);
@@ -63,19 +63,19 @@ public:
     void turnLeft();
     void turnRight();
 
-    std::string look(const World &world) const;
+    [[nodiscard]] std::string look(const World &world) const;
 
-    std::size_t getX() const;
-    std::size_t getY() const;
-    std::size_t getLvl() const;
+    [[nodiscard]] std::size_t getX() const;
+    [[nodiscard]] std::size_t getY() const;
+    [[nodiscard]] std::size_t getLvl() const;
 
     static std::string contentToString(const World &world, std::size_t x,
                                        std::size_t y);
 
-    Vec2d getForward() const;
-    Vec2d getSide() const;
+    [[nodiscard]] Vec2d getForward() const;
+    [[nodiscard]] Vec2d getSide() const;
 
-    int calculAfectedTile(std::size_t emitterX, std::size_t emitterY,
+    [[nodiscard]] int calculAfectedTile(std::size_t emitterX, std::size_t emitterY,
                           std::size_t mapWidth, std::size_t mapHeight) const;
     static int getAffectedTile(int projForward, int projSide);
 
