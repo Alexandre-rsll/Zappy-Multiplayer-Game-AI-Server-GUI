@@ -5,6 +5,8 @@
 ** ZappyServerCore
 */
 
+#include <iostream>
+
 #include "ZappyServerCore.hpp"
 #include "network_server/Server.hpp"
 
@@ -21,12 +23,18 @@ namespace zappyServer {
 
     server::ServerConfig ZappyServerCore::getServerConfig() const
     {
-        return server::ServerConfig{.port = _getRequiredSizeT("p"),
-                                    .width = _getRequiredSizeT("x"),
-                                    .height = _getRequiredSizeT("y"),
-                                    .teamNames = _manager.getConfig("n").values,
-                                    .clientsNb = _getRequiredSizeT("c"),
-                                    .freq = _getRequiredSizeT("f")};
+        server::ServerConfig config{};
+
+        config.port = _getRequiredSizeT("p");
+        config.width = _getRequiredSizeT("x");
+        config.height = _getRequiredSizeT("y");
+        config.clientsNb = _getRequiredSizeT("c");
+        config.freq = _getRequiredSizeT("f");
+
+        if (_manager.getConfig("n").isDefined) {
+            config.teamNames = _manager.getConfig("n").values;
+        }
+        return config;
     }
 
     std::size_t ZappyServerCore::_getRequiredSizeT(const std::string &key) const
@@ -77,16 +85,13 @@ namespace zappyServer {
                 .setDefaultValue(std::to_string(server::defaultHeight))
                 .build());
 
-        _manager.registerConfigOption(
-            cli::CLIOptionBuilder()
-                .setKey("n")
-                .setDescription("name1 name2 ...")
-                .setIsOptional(true)
-                .setHasValue(true)
-                .setHasMultipleValues(true)
-                .setDefaultValue(server::defaultTeamNames.at(0))
-                .setDefaultValue(server::defaultTeamNames.at(1))
-                .build());
+        _manager.registerConfigOption(cli::CLIOptionBuilder()
+                                          .setKey("n")
+                                          .setDescription("name1 name2 ...")
+                                          .setIsOptional(true)
+                                          .setHasValue(true)
+                                          .setHasMultipleValues(true)
+                                          .build());
 
         _manager.registerConfigOption(
             cli::CLIOptionBuilder()
