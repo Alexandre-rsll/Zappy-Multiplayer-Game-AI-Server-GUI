@@ -16,6 +16,8 @@
 
 #include "Client.hpp"
 #include "logger/Logger.hpp"
+#include "protocol/ProtocolCommandHandler.hpp"
+#include "game/World.hpp"
 
 #define UNUSED __attribute__((unused))
 
@@ -66,8 +68,7 @@ namespace server {
         void _handleGUICommand(Client &client, const std::string &line);
 
         void _pushAICommand(Client &client, const std::string &line);
-        static std::string _dispatchAICommand(Client &client,
-                                              const std::string &raw);
+
         void _executeReadyCommands();
 
         void _broadcastGUI(const std::string &msg);
@@ -78,6 +79,9 @@ namespace server {
         std::vector<struct pollfd> _pollFds;
         std::unordered_map<int, std::unique_ptr<Client>> _clients;
         bool _pollChanges = false;
+
+        protocol::ProtocolCommandHandler _commandHandler;
+        World _world;
 
         logger::Logger _logger;
     };

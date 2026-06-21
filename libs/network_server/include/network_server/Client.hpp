@@ -12,6 +12,8 @@
 #include <queue>
 #include <string>
 
+#include "game/Trantorian.hpp"
+
 namespace server {
     static constexpr std::size_t maxClientInput = 4096;
     static constexpr std::size_t maxPendingCommands = 10;
@@ -33,10 +35,13 @@ namespace server {
         [[nodiscard]] int id() const;
         [[nodiscard]] ClientState state() const;
         [[nodiscard]] const std::string &teamName() const;
+        [[nodiscard]] std::shared_ptr<Trantorian> player();
+        [[nodiscard]] std::shared_ptr<const Trantorian> player() const;
         [[nodiscard]] std::size_t commandCount() const;
 
         void setState(ClientState state);
         void setTeamName(const std::string &teamName);
+        void setPlayer(std::shared_ptr<Trantorian> player);
 
         bool readSocket();
         bool readLine(std::string &out);
@@ -56,6 +61,7 @@ namespace server {
         static int _nextId;
         ClientState _state = ClientState::PENDING;
         std::string _teamName;
+        std::shared_ptr<Trantorian> _player;
 
         std::string _readBuffer;
         std::string _writeBuffer;

@@ -44,7 +44,7 @@ struct Ritual {
 class World {
 public:
     World(std::size_t width, std::size_t height,
-          std::vector<std::string> &teams, int initSlot);
+          const std::vector<std::string> &teams, std::size_t initSlot);
     ~World() = default;
 
     void generateResources();

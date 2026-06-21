@@ -8,6 +8,7 @@
 #include <unistd.h>
 #include <sys/socket.h>
 #include <array>
+#include <utility>
 
 #include "network_server/Client.hpp"
 
@@ -44,6 +45,16 @@ namespace server {
         return _teamName;
     }
 
+    std::shared_ptr<Trantorian> Client::player()
+    {
+        return _player;
+    }
+
+    std::shared_ptr<const Trantorian> Client::player() const
+    {
+        return _player;
+    }
+
     std::size_t Client::commandCount() const
     {
         return _commandQueue.size();
@@ -57,6 +68,11 @@ namespace server {
     void Client::setTeamName(const std::string &teamName)
     {
         _teamName = teamName;
+    }
+
+    void Client::setPlayer(std::shared_ptr<Trantorian> player)
+    {
+        _player = std::move(player);
     }
 
     bool Client::readSocket()

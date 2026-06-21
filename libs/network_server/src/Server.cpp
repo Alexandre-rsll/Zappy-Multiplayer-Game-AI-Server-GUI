@@ -18,6 +18,8 @@
 
 #include "network_server/Server.hpp"
 #include "network_server/Protocol.hpp"
+#include "protocol/ProtocolCommandHandler.hpp"
+#include "game/World.hpp"
 
 namespace server {
     static volatile bool running = false;
@@ -27,7 +29,9 @@ namespace server {
         running = false;
     }
 
-    Server::Server(ServerConfig config) : _cfg(std::move(config))
+    Server::Server(ServerConfig config)
+        : _cfg(std::move(config)),
+          _world(_cfg.width, _cfg.height, _cfg.teamNames, _cfg.clientsNb)
     {
         _logger.info() << "Creating server" << std::endl;
         _setupServer();
@@ -322,39 +326,6 @@ namespace server {
         }
     }
 
-    std::string Server::_dispatchAICommand(UNUSED Client &client,
-                                           const std::string &raw)
-    {
-        const std::string verb = Protocol::splitVerbArg(raw).first;
-
-        if (verb == "Forward" || verb == "Right" || verb == "Left" ||
-            verb == "Broadcast" || verb == "Fork") {
-            // TODO: apply the move/turn/broadcast/fork effect on the world
-            return "ok\n";
-        }
-        if (verb == "Take" || verb == "Set" || verb == "Eject") {
-            // TODO: return the trantorian action result, "ok\n" or "ko\n"
-            return "ok\n";
-        }
-        if (verb == "Look") {
-            // TODO: return trantorian.look(world) followed by "\n"
-            return "[]\n";
-        }
-        if (verb == "Inventory") {
-            // TODO: return the trantorian inventory formatted as a list
-            return "[]\n";
-        }
-        if (verb == "Connect_nbr") {
-            // TODO: return world.connectNbr(team) followed by "\n"
-            return "0\n";
-        }
-        if (verb == "Incantation") {
-            // TODO: world.ritual(trantorian) then reply the elevation result
-            return "ko\n";
-        }
-        return "ko\n";
-    }
-
     void Server::_executeReadyCommands()
     {
         const auto now = std::chrono::steady_clock::now();
@@ -362,22 +333,15 @@ namespace server {
             if (client->state() != ClientState::AI || !client->hasCommand()) {
                 continue;
             }
-            auto &cmd = client->frontCommand();
-            if (!cmd.executing) {
-                const std::string verb = Protocol::splitVerbArg(cmd.raw).first;
-                const int cost = Protocol::aiCommandCost(verb);
-                if (cost < 0) {
-                    client->pushResponse("ko\n");
-                    client->popCommand();
-                    _pollChanges = true;
-                    continue;
-                }
-                client->startCommand(static_cast<double>(cost) /
-                                     static_cast<double>(_cfg.freq));
+            auto &[raw, readyAt, executing] = client->frontCommand();
+            if (!executing) {
+                const double duration = _commandHandler.getDuration(raw, static_cast<int>(_cfg.freq));
+                client->startCommand(duration);
                 continue;
             }
-            if (now >= cmd.readyAt) {
-                client->pushResponse(_dispatchAICommand(*client, cmd.raw));
+            if (now >= readyAt) {
+                const auto response = _commandHandler.execute(raw, *client->player().get(), _world);
+                client->pushResponse(response);
                 client->popCommand();
                 _pollChanges = true;
             }

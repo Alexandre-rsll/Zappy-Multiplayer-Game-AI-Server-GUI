@@ -9,7 +9,7 @@
 #include "game/GameException.hpp"
 
 World::World(std::size_t width, std::size_t height,
-             std::vector<std::string> &teams, int initSlot)
+             const std::vector<std::string> &teams, std::size_t initSlot)
     : _width(width), _height(height), _map(width * height)
 {
     if (width <= 0 || height <= 0) {
