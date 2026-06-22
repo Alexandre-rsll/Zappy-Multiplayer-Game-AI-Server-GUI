@@ -5,9 +5,9 @@
 ** Protocol
 */
 
-#include "network_server/Protocol.hpp"
+#include "protocol/Protocol.hpp"
 
-namespace server {
+namespace protocol {
     std::string Protocol::_quantities(const Quantities &q)
     {
         std::string out;
@@ -15,35 +15,6 @@ namespace server {
             out += " " + std::to_string(value);
         }
         return out;
-    }
-
-    int Protocol::aiCommandCost(const std::string &verb)
-    {
-        constexpr int unknownCost = -1;
-        constexpr int instantCost = 0;
-        constexpr int inventoryCost = 1;
-        constexpr int actionCost = 7;
-        constexpr int forkCost = 42;
-        constexpr int incantationCost = 300;
-
-        if (verb == "Forward" || verb == "Right" || verb == "Left" ||
-            verb == "Look" || verb == "Broadcast" || verb == "Eject" ||
-            verb == "Take" || verb == "Set") {
-            return actionCost;
-        }
-        if (verb == "Inventory") {
-            return inventoryCost;
-        }
-        if (verb == "Fork") {
-            return forkCost;
-        }
-        if (verb == "Incantation") {
-            return incantationCost;
-        }
-        if (verb == "Connect_nbr") {
-            return instantCost;
-        }
-        return unknownCost;
     }
 
     std::pair<std::string, std::string>
@@ -192,4 +163,4 @@ namespace server {
     {
         return "sbp\n";
     }
-} // namespace server
+} // namespace protocol

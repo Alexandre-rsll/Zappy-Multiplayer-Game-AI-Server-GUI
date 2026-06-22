@@ -17,7 +17,7 @@
 #include <sstream>
 
 #include "network_server/Server.hpp"
-#include "network_server/Protocol.hpp"
+#include "protocol/Protocol.hpp"
 #include "protocol/ProtocolCommandHandler.hpp"
 #include "game/World.hpp"
 
@@ -271,11 +271,12 @@ namespace server {
         _logger.info() << "fd=" << client.fd() << " is a GUI client"
                        << std::endl;
 
-        client.pushResponse(Protocol::msz(static_cast<int>(_cfg.width),
-                                          static_cast<int>(_cfg.height)));
-        client.pushResponse(Protocol::sgt(static_cast<int>(_cfg.freq)));
+        client.pushResponse(protocol::Protocol::msz(
+            static_cast<int>(_cfg.width), static_cast<int>(_cfg.height)));
+        client.pushResponse(
+            protocol::Protocol::sgt(static_cast<int>(_cfg.freq)));
         for (const auto &team : _cfg.teamNames) {
-            client.pushResponse(Protocol::tna(team));
+            client.pushResponse(protocol::Protocol::tna(team));
         }
         // TODO: dump mct, one pnw per player and one enw per egg once wired
         _pollChanges = true;
@@ -283,34 +284,36 @@ namespace server {
 
     void Server::_handleGUICommand(Client &client, const std::string &line)
     {
-        const auto [verb, arg] = Protocol::splitVerbArg(line);
+        const auto [verb, arg] = protocol::Protocol::splitVerbArg(line);
 
         if (verb == "msz") {
-            client.pushResponse(Protocol::msz(static_cast<int>(_cfg.width),
-                                              static_cast<int>(_cfg.height)));
+            client.pushResponse(protocol::Protocol::msz(
+                static_cast<int>(_cfg.width), static_cast<int>(_cfg.height)));
         } else if (verb == "sgt") {
-            client.pushResponse(Protocol::sgt(static_cast<int>(_cfg.freq)));
+            client.pushResponse(
+                protocol::Protocol::sgt(static_cast<int>(_cfg.freq)));
         } else if (verb == "tna") {
             for (const auto &team : _cfg.teamNames) {
-                client.pushResponse(Protocol::tna(team));
+                client.pushResponse(protocol::Protocol::tna(team));
             }
         } else if (verb == "sst") {
             std::size_t freq = 0;
             if (std::istringstream(arg) >> freq) {
                 _cfg.freq = freq;
             }
-            client.pushResponse(Protocol::sst(static_cast<int>(_cfg.freq)));
+            client.pushResponse(
+                protocol::Protocol::sst(static_cast<int>(_cfg.freq)));
         } else if (verb == "bct") {
             int x = 0;
             int y = 0;
             std::istringstream(arg) >> x >> y;
             // TODO: fill the quantities from world.getTile(x, y).resources
-            client.pushResponse(Protocol::bct(x, y, {}));
+            client.pushResponse(protocol::Protocol::bct(x, y, {}));
         } else if (verb == "mct" || verb == "ppo" || verb == "plv" ||
                    verb == "pin") {
             // TODO: reply mct/ppo/plv/pin from the world once wired
         } else {
-            client.pushResponse(Protocol::suc());
+            client.pushResponse(protocol::Protocol::suc());
         }
         _pollChanges = true;
     }

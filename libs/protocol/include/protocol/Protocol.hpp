@@ -14,7 +14,7 @@
 #include <utility>
 #include <vector>
 
-namespace server {
+namespace protocol {
     class Protocol {
     public:
         static constexpr std::size_t resourceCount = 7;
@@ -29,7 +29,6 @@ namespace server {
             std::string team;
         };
 
-        static int aiCommandCost(const std::string &verb);
         static std::pair<std::string, std::string>
         splitVerbArg(const std::string &line);
 
@@ -62,6 +61,6 @@ namespace server {
     private:
         static std::string _quantities(const Quantities &q);
     };
-} // namespace server
+} // namespace protocol
 
 #endif // ZAPPY_PROTOCOL_HPP
