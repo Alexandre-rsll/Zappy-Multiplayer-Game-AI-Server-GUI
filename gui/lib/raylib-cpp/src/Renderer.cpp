@@ -93,4 +93,9 @@ namespace rlcpp {
             RaylibMappingUtil::mapToRaylib(cube3D.getColor())
         );
     }
+
+    void Renderer::drawGrid3D(const Grid3D &grid3D)
+    {
+        DrawGrid(grid3D.getSlices(), grid3D.getSpacing());
+    }
 }

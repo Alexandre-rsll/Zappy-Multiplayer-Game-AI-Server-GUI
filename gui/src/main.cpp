@@ -12,6 +12,7 @@
 #include "rlcpp/Window.hpp"
 #include "rlcpp/shapes/Text.hpp"
 #include "rlcpp/shapes/Cube3D.hpp"
+#include "rlcpp/shapes/Grid3D.hpp"
 #include "rlcpp/shapes/LineStrip.hpp"
 
 int main()
@@ -31,7 +32,7 @@ int main()
 
     rlcpp::Text text("here some text");
     text.setTint({0, 0, 0, 255});
-    rlcpp::Vec3F position = {5, 0, 0};
+    rlcpp::Vec3F position = {5, 2, 0};
     rlcpp::Vec3F target = {0, 0, 0};
     rlcpp::Vec3F up = {0, 1, 0};
 
@@ -52,6 +53,8 @@ int main()
         true
         );
 
+    rlcpp::Grid3D grid(10, 0.1);
+
     while (!window.shouldClose()) {
         {
             rlcpp::WindowDrawingContext ctx(window);
@@ -61,6 +64,7 @@ int main()
             {
                 rlcpp::WindowMode3DContext ctx3D(window, camera3D);
                 window.draw(cube);
+                window.draw(grid);
             }
         }
     }
