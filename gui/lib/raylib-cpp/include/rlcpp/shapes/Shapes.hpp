@@ -13,5 +13,6 @@
     #include "rlcpp/shapes/Line3D.hpp"
     #include "rlcpp/shapes/Line.hpp"
     #include "rlcpp/shapes/Point3D.hpp"
+    #include "rlcpp/shapes/Cube3D.hpp"
 
 #endif //ZAPPY_SHAPES_HPP

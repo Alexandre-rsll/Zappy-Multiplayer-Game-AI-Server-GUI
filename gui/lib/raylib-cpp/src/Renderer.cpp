@@ -83,4 +83,14 @@ namespace rlcpp {
             RaylibMappingUtil::mapToRaylib(point3D.getPosition()),
             RaylibMappingUtil::mapToRaylib(point3D.getColor()));
     }
+
+
+    void Renderer::drawCube3D(const Cube3D &cube3D)
+    {
+        (cube3D.isWireMode() ? DrawCubeWiresV : DrawCubeV)(
+            RaylibMappingUtil::mapToRaylib(cube3D.getPosition()),
+            RaylibMappingUtil::mapToRaylib(cube3D.getSize()),
+            RaylibMappingUtil::mapToRaylib(cube3D.getColor())
+        );
+    }
 }

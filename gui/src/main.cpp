@@ -11,7 +11,7 @@
 #include "rlcpp/Vec2X.hpp"
 #include "rlcpp/Window.hpp"
 #include "rlcpp/shapes/Text.hpp"
-#include "rlcpp/shapes/Line3D.hpp"
+#include "rlcpp/shapes/Cube3D.hpp"
 #include "rlcpp/shapes/LineStrip.hpp"
 
 int main()
@@ -43,9 +43,14 @@ int main()
         rlcpp::CameraProjection::Perspective
     );
 
-    rlcpp::Line3D line3D({0, 0, 0}, {1, 1, 0}, {255, 0, 0, 255});
     camera3D.updateMode(rlcpp::CameraMode::Custom);
 
+    rlcpp::Cube3D cube(
+        {-0, -0, -0},
+        {2, 2, 2},
+        {255, 0, 0, 255},
+        true
+        );
 
     while (!window.shouldClose()) {
         {
@@ -55,7 +60,7 @@ int main()
 
             {
                 rlcpp::WindowMode3DContext ctx3D(window, camera3D);
-                window.draw(line3D);
+                window.draw(cube);
             }
         }
     }

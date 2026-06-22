@@ -15,6 +15,7 @@ namespace rlcpp {
     class Line;
     class Line3D;
     class Point3D;
+    class Cube3D;
     class LineStrip;
     class Text;
 
@@ -29,6 +30,7 @@ namespace rlcpp {
         static void drawText(const Text &text);
         static void drawLine3D(const Line3D &line3D);
         static void drawPoint3D(const Point3D &point3D);
+        static void drawCube3D(const Cube3D &cube3D);
     };
 }
 
