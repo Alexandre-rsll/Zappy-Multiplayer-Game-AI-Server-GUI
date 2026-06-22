@@ -5,6 +5,8 @@
 ** Trantorian
 */
 
+#include <utility>
+
 #include "game/Trantorian.hpp"
 #include "game/World.hpp"
 #include "game/GameException.hpp"
@@ -18,7 +20,7 @@ Trantorian::Trantorian(std::string team, std::size_t width, std::size_t height,
     }
     _x = x;
     _y = y;
-    _lastLifeUpdate = std::chrono::system_clock::now();
+    _lastLifeUpdate = std::chrono::steady_clock::now();
     std::random_device pos;
     std::mt19937 rng(pos());
     std::uniform_int_distribution<std::mt19937::result_type> dist(0, 3);
@@ -35,16 +37,31 @@ std::string &Trantorian::getTeam()
     return _team;
 }
 
+const std::map<ResourceType, std::size_t> &Trantorian::getInventory() const
+{
+    return _resources;
+}
+
+DIRECTION Trantorian::getDirection() const
+{
+    return _direction;
+}
+
+bool Trantorian::isFrozen() const
+{
+    return _isFrozen;
+}
+
 void Trantorian::checkLife(int f)
 {
-    auto now = std::chrono::high_resolution_clock::now();
+    auto now = std::chrono::steady_clock::now();
 
     if (std::chrono::duration_cast<std::chrono::duration<double>>(
             now - _lastLifeUpdate)
             .count() >= LIFE_TICK / f) {
         if (_life > 0) {
             --_life;
-            _lastLifeUpdate = std::chrono::high_resolution_clock::now();
+            _lastLifeUpdate = std::chrono::steady_clock::now();
         }
     }
 }
@@ -69,31 +86,19 @@ void Trantorian::move(std::size_t width, std::size_t height,
         _direction = direction.value();
     }
     if (_direction == UP) {
-        _y += 1;
-        if (_y >= height) {
-            _y = 0;
-        }
+        _y = (_y + height - 1) % height;
         return;
     }
     if (_direction == DOWN) {
-        _y -= 1;
-        if (_y < 0) {
-            _y = height - 1;
-        }
+        _y = (_y + 1) % height;
         return;
     }
     if (_direction == LEFT) {
-        _x -= 1;
-        if (_x < 0) {
-            _x = width - 1;
-        }
+        _x = (_x + width - 1) % width;
         return;
     }
     if (_direction == RIGHT) {
-        _x += 1;
-        if (_x >= width) {
-            _x = 0;
-        }
+        _x = (_x + 1) % width;
     }
 }
 
@@ -158,7 +163,7 @@ std::string Trantorian::look(const World &world) const
     std::vector<std::string> tiles;
 
     for (std::size_t i = 0; i <= _lvl; ++i) {
-        for (int j = static_cast<int>(-i); j <= static_cast<int>(i); ++j) {
+        for (int j = static_cast<int>(-i); std::cmp_less_equal(j, i); ++j) {
             std::size_t tileX =
                 (static_cast<int>(_x) + forward.x * static_cast<int>(i) +
                  side.x * j + static_cast<int>(world.getWidth())) %
@@ -183,19 +188,22 @@ std::string Trantorian::look(const World &world) const
 std::string Trantorian::contentToString(const World &world, std::size_t tileX,
                                         std::size_t tileY)
 {
-    std::string content;
+    const Tile &tile = world.getTiles()[(tileY * world.getWidth()) + tileX];
+    std::vector<std::string> tokens;
 
-    if (world.getTileSize(tileX, tileY) > 0) {
-        for (std::size_t x = 0;
-             x < world.getTiles()[tileY * world.getWidth() + tileX]
-                     .trantorian.size();
-             ++x) {
-            content += "player";
-            content += " ";
+    tokens.reserve(tile.trantorian.size() + tile.resources.size());
+    for (std::size_t i = 0; i < tile.trantorian.size(); ++i) {
+        tokens.emplace_back("player");
+    }
+    for (const auto &[type, count] : tile.resources) {
+        for (std::size_t i = 0; i < count; ++i) {
+            tokens.push_back(RESOURCE_NAME.at(type));
         }
-        for (const auto &resource :
-             world.getTiles()[tileY * world.getWidth() + tileX].resources) {
-            content += RESOURCE_NAME.at(resource.first);
+    }
+    std::string content;
+    for (std::size_t i = 0; i < tokens.size(); ++i) {
+        content += tokens[i];
+        if (i + 1 < tokens.size()) {
             content += " ";
         }
     }
@@ -205,16 +213,16 @@ std::string Trantorian::contentToString(const World &world, std::size_t tileX,
 Vec2d Trantorian::getForward() const
 {
     if (_direction == UP) {
-        return {0, -1};
+        return {.x = 0, .y = -1};
     }
     if (_direction == DOWN) {
-        return {0, 1};
+        return {.x = 0, .y = 1};
     }
     if (_direction == LEFT) {
-        return {-1, 0};
+        return {.x = -1, .y = 0};
     }
     if (_direction == RIGHT) {
-        return {1, 0};
+        return {.x = 1, .y = 0};
     }
     return {};
 }
@@ -222,16 +230,16 @@ Vec2d Trantorian::getForward() const
 Vec2d Trantorian::getSide() const
 {
     if (_direction == UP) {
-        return {1, 0};
+        return {.x = 1, .y = 0};
     }
     if (_direction == DOWN) {
-        return {-1, 0};
+        return {.x = -1, .y = 0};
     }
     if (_direction == LEFT) {
-        return {0, -1};
+        return {.x = 0, .y = -1};
     }
     if (_direction == RIGHT) {
-        return {0, 1};
+        return {.x = 0, .y = 1};
     }
     return {};
 }
@@ -250,18 +258,18 @@ int Trantorian::calculAfectedTile(std::size_t emitterX, std::size_t emitterY,
     if (dx > width / 2) {
         dx -= width;
     }
-    if (dx < width / 2) {
+    if (dx < -width / 2) {
         dx += width;
     }
     if (dy > height / 2) {
         dy -= height;
     }
-    if (dy < height / 2) {
+    if (dy < -height / 2) {
         dy += height;
     }
 
-    int projForward = dx * forward.x + dy * forward.y;
-    int projSide = dx * side.x + dy * side.y;
+    const int projForward = (dx * forward.x) + (dy * forward.y);
+    const int projSide = (dx * side.x) + (dy * side.y);
 
     return getAffectedTile(projForward, projSide);
 }

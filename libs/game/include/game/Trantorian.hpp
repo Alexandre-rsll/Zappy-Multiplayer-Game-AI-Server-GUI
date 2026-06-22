@@ -54,6 +54,10 @@ public:
 
     [[nodiscard]] std::size_t getLife() const;
     std::string &getTeam();
+    [[nodiscard]] const std::map<ResourceType, std::size_t> &
+    getInventory() const;
+    [[nodiscard]] DIRECTION getDirection() const;
+    [[nodiscard]] bool isFrozen() const;
 
     void checkLife(int f);
     bool eatFood();
@@ -95,7 +99,7 @@ private:
     std::size_t _y;
     std::size_t _lvl;
     std::size_t _life;
-    std::chrono::system_clock::time_point _lastLifeUpdate;
+    std::chrono::steady_clock::time_point _lastLifeUpdate;
     DIRECTION _direction;
     bool _isFrozen;
     std::map<ResourceType, std::size_t> _resources;
