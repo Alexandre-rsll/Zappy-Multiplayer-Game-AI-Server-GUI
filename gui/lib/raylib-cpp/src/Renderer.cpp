@@ -76,4 +76,11 @@ namespace rlcpp {
             RaylibMappingUtil::mapToRaylib(line3D.getEndPos()),
             RaylibMappingUtil::mapToRaylib(line3D.getColor()));
     }
+
+    void Renderer::drawPoint3D(const Point3D &point3D)
+    {
+        DrawPoint3D(
+            RaylibMappingUtil::mapToRaylib(point3D.getPosition()),
+            RaylibMappingUtil::mapToRaylib(point3D.getColor()));
+    }
 }

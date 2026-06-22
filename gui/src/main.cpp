@@ -10,7 +10,7 @@
 #include "rlcpp/Color.hpp"
 #include "rlcpp/Vec2X.hpp"
 #include "rlcpp/Window.hpp"
-#include "../lib/raylib-cpp/include/rlcpp/shapes/Text.hpp"
+#include "rlcpp/shapes/Text.hpp"
 #include "rlcpp/shapes/Line3D.hpp"
 #include "rlcpp/shapes/LineStrip.hpp"
 
