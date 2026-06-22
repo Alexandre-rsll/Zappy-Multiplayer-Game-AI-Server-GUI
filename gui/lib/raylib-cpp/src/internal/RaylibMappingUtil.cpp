@@ -26,7 +26,7 @@ namespace rlcpp {
             mapFromRaylib(camera3D.target),
             mapFromRaylib(camera3D.up),
             camera3D.fovy,
-            camera3D.projection
+            static_cast<CameraProjection>(camera3D.projection)
         );
     }
 

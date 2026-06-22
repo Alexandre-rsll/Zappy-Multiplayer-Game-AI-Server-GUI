@@ -287,7 +287,7 @@ namespace rlcpp {
         }
 
         ~WindowMode3DContext() {
-            WindowOps::endMode2D(_w);
+            WindowOps::endMode3D(_w);
         }
 
         WindowMode3DContext(const WindowMode3DContext &) = delete;

@@ -13,6 +13,7 @@ namespace rlcpp {
 
     class Pixel;
     class Line;
+    class Line3D;
     class LineStrip;
     class Text;
 
@@ -21,10 +22,11 @@ namespace rlcpp {
         explicit Renderer() = default;
         ~Renderer() = default;
 
-        void drawPixel(const Pixel &pixel);
-        void drawLine(const Line &line);
-        void drawLineStrip(const LineStrip &lineStrip);
-        void drawText(const Text &text);
+        static void drawPixel(const Pixel &pixel);
+        static void drawLine(const Line &line);
+        static void drawLineStrip(const LineStrip &lineStrip);
+        static void drawText(const Text &text);
+        static void drawLine3D(const Line3D &line3D);
     };
 }
 

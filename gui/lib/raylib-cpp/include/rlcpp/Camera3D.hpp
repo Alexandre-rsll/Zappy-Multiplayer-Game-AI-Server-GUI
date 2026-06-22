@@ -21,13 +21,18 @@ namespace rlcpp {
         ThirdPerson              // Camera third person
     };
 
+    enum class CameraProjection {
+        Perspective = 0,         // Perspective projection
+        Orthographic             // Orthographic projection
+    };
+
     class Camera3D {
         struct Impl;
     public:
         explicit Camera3D(std::unique_ptr<Impl> impl);
         explicit Camera3D();
-        explicit Camera3D(Vec3F position, Vec3F target, Vec3F up, float fovy, int projection);
-        ~Camera3D() = default;
+        explicit Camera3D(Vec3F position, Vec3F target, Vec3F up, float fovy, CameraProjection projection);
+        ~Camera3D();
 
         [[nodiscard]]
         Vec3F getPosition() const;
@@ -42,14 +47,14 @@ namespace rlcpp {
         float getFovY() const;
         void setFovY(float fovy);
         [[nodiscard]]
-        int getProjection() const;
-        void setProjection(int projection);
+        CameraProjection getProjection() const;
+        void setProjection(CameraProjection projection);
 
         void updateMode(CameraMode mode);
         void update(const Vec3F &movement, const Vec3F &rotation, float zoom);
 
     private:
-        std::unique_ptr<Impl> _impl{};
+        std::unique_ptr<Impl> _impl;
 
     public:
         [[nodiscard]]

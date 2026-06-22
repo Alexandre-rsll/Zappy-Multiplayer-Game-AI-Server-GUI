@@ -18,14 +18,14 @@ namespace rlcpp {
 
     Camera3D::Camera3D(std::unique_ptr<Impl> impl) : _impl(std::move(impl)) {}
 
-    Camera3D::Camera3D(const Vec3F position, const Vec3F target, const Vec3F up, const float fovy, const int projection)
+    Camera3D::Camera3D(const Vec3F position, const Vec3F target, const Vec3F up, const float fovy, const CameraProjection projection)
     : _impl(std::make_unique<Impl>(
         Camera {
             .position = RaylibMappingUtil::mapToRaylib(position),
             .target = RaylibMappingUtil::mapToRaylib(target),
             .up = RaylibMappingUtil::mapToRaylib(up),
             .fovy = fovy,
-            .projection = projection,
+            .projection = static_cast<int>(projection),
         }
     )) {}
 
@@ -44,9 +44,9 @@ namespace rlcpp {
         return RaylibMappingUtil::mapFromRaylib(_impl->camera.position);
     }
 
-    int Camera3D::getProjection() const
+    CameraProjection Camera3D::getProjection() const
     {
-        return _impl->camera.projection;
+        return static_cast<CameraProjection>(_impl->camera.projection);
     }
 
     Vec3F Camera3D::getTarget() const
@@ -69,9 +69,9 @@ namespace rlcpp {
         _impl->camera.position = RaylibMappingUtil::mapToRaylib(position);
     }
 
-    void Camera3D::setProjection(int projection)
+    void Camera3D::setProjection(CameraProjection projection)
     {
-        _impl->camera.projection = projection;
+        _impl->camera.projection = static_cast<int>(projection);
     }
 
     void Camera3D::setTarget(const Vec3F &target)
@@ -97,4 +97,6 @@ namespace rlcpp {
     {
         UpdateCamera(&_impl->camera, RaylibMappingUtil::mapToRaylib(mode));
     }
+
+    Camera3D::~Camera3D() = default;
 }

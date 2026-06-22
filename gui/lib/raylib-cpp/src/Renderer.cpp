@@ -68,4 +68,12 @@ namespace rlcpp {
                 );
         }
     }
+
+    void Renderer::drawLine3D(const Line3D &line3D)
+    {
+        DrawLine3D(
+            RaylibMappingUtil::mapToRaylib(line3D.getStartPos()),
+            RaylibMappingUtil::mapToRaylib(line3D.getEndPos()),
+            RaylibMappingUtil::mapToRaylib(line3D.getColor()));
+    }
 }
