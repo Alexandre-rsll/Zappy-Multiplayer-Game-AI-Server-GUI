@@ -99,8 +99,8 @@ void World::moveTrantorian(const std::shared_ptr<Trantorian> &trantorian,
     trantorian->move(_width, _height, direction);
     auto &oldTile = _map[prevY * _width + prevX].trantorian;
     std::erase(oldTile, trantorian);
-    _map[trantorian->getY() * _width + trantorian->getX()]
-        .trantorian.push_back(trantorian);
+    _map[trantorian->getY() * _width + trantorian->getX()].trantorian.push_back(
+        trantorian);
 }
 
 std::shared_ptr<Egg> World::chooseEgg(const std::string &team) const

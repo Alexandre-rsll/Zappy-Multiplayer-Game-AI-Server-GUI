@@ -75,8 +75,8 @@ public:
     void checkRituals(int f);
     void finishRituals(const Ritual &ritual);
 
-    [[nodiscard]] bool
-    isEnoughTrantorian(const std::shared_ptr<Trantorian> &trantorianEmitter) const;
+    [[nodiscard]] bool isEnoughTrantorian(
+        const std::shared_ptr<Trantorian> &trantorianEmitter) const;
     bool
     isEnoughResources(const std::shared_ptr<Trantorian> &trantorianEmitter);
 
