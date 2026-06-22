@@ -28,7 +28,7 @@ namespace cli {
                                  const std::vector<std::string> &values)
             : key(key), isDefined(isDefined), values(values)
         {
-            if (!value->empty()) {
+            if (!values.empty()) {
                 value = values.front();
             }
         };
@@ -36,7 +36,7 @@ namespace cli {
         ~CLIOptionConfig() = default;
 
         std::string key;
-        bool isDefined;
+        bool isDefined = false;
         std::optional<std::string> value;
         std::vector<std::string> values;
     };
