@@ -23,6 +23,7 @@
 #include "Trantorian.hpp"
 
 struct Egg {
+    std::size_t id;
     std::string team;
     std::size_t x;
     std::size_t y;
@@ -35,7 +36,7 @@ struct Tile {
 };
 
 struct Ritual {
-    std::chrono::system_clock::time_point start;
+    std::chrono::steady_clock::time_point start;
     std::vector<std::shared_ptr<Trantorian>> trantorians;
     std::size_t x;
     std::size_t y;
@@ -51,47 +52,51 @@ public:
     void clearResource();
     Tile &getTile(std::size_t x, std::size_t y);
 
-    void addTrantorianToTile(std::shared_ptr<Trantorian> &trantorian,
+    void addTrantorianToTile(const std::shared_ptr<Trantorian> &trantorian,
                              std::size_t x, std::size_t y);
     void spawnEggs(const std::string &team);
-    void moveTrantorian(std::shared_ptr<Trantorian> trantorian,
+    void moveTrantorian(const std::shared_ptr<Trantorian> &trantorian,
                         std::optional<DIRECTION> direction);
-    std::shared_ptr<Egg> chooseEgg(const std::string &team);
+    [[nodiscard]] std::shared_ptr<Egg> chooseEgg(const std::string &team) const;
     std::shared_ptr<Trantorian> hatchEgg(const std::string &team);
 
-    void checkTime(int f);
+    bool checkTime(int f);
+    [[nodiscard]] int nextSpawnDelayMs(int f) const;
 
-    std::size_t getWidth() const;
-    std::size_t getHeight() const;
+    [[nodiscard]] std::size_t getWidth() const;
+    [[nodiscard]] std::size_t getHeight() const;
 
-    const std::vector<Tile> &getTiles() const;
-    std::size_t getTileSize(std::size_t x, std::size_t y) const;
+    [[nodiscard]] const std::vector<Tile> &getTiles() const;
+    [[nodiscard]] std::size_t getTileSize(std::size_t x, std::size_t y) const;
 
-    void broadcast(std::shared_ptr<Trantorian> &emitter);
+    void broadcast(const std::shared_ptr<Trantorian> &emitter) const;
 
-    void ritual(std::shared_ptr<Trantorian> &trantorian);
+    void ritual(const std::shared_ptr<Trantorian> &trantorian);
     void checkRituals(int f);
     void finishRituals(const Ritual &ritual);
 
-    bool
-    isEnoughTrantorian(const std::shared_ptr<Trantorian> &trantorianEmitter);
+    [[nodiscard]] bool
+    isEnoughTrantorian(const std::shared_ptr<Trantorian> &trantorianEmitter) const;
     bool
     isEnoughResources(const std::shared_ptr<Trantorian> &trantorianEmitter);
 
     void checkLives(int f);
 
     void fork(const std::shared_ptr<Trantorian> &trantorian);
-    std::size_t connectNbr(const std::string &team);
+    [[nodiscard]] std::size_t connectNbr(const std::string &team) const;
+    [[nodiscard]] std::size_t lastHatchedEggId() const;
 
-    bool victoryCondition(const std::string &team);
+    [[nodiscard]] bool victoryCondition(const std::string &team) const;
 
 private:
     std::size_t _width;
     std::size_t _height;
     std::vector<Tile> _map;
-    std::chrono::system_clock::time_point _lastSpawn;
+    std::chrono::steady_clock::time_point _lastSpawn;
     std::vector<Ritual> _rituals;
     std::map<std::string, std::size_t> _teams;
+    std::size_t _nextEggId = 0;
+    std::size_t _lastHatchedEggId = 0;
 };
 
 #endif // ZAPPY_MAP_HPP
