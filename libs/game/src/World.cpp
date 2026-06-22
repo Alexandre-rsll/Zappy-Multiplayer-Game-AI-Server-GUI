@@ -117,8 +117,8 @@ std::shared_ptr<Egg> World::chooseEgg(const std::string &team) const
 
     std::vector<std::shared_ptr<Egg>> teamEggs;
 
-    for (auto &tile : _map) {
-        for (auto &egg : tile.eggs) {
+    for (const auto &tile : _map) {
+        for (const auto &egg : tile.eggs) {
             if (egg->team == team) {
                 teamEggs.push_back(egg);
             }
