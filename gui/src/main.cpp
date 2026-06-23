@@ -7,13 +7,12 @@
 
 #include <iostream>
 
+#include "Map3D.hpp"
 #include "rlcpp/Color.hpp"
+#include "rlcpp/Model.hpp"
 #include "rlcpp/Vec2X.hpp"
 #include "rlcpp/Window.hpp"
-#include "rlcpp/shapes/Text.hpp"
 #include "rlcpp/shapes/Cube3D.hpp"
-#include "rlcpp/shapes/Grid3D.hpp"
-#include "rlcpp/shapes/LineStrip.hpp"
 
 int main()
 {
@@ -22,17 +21,7 @@ int main()
     window.setTargetFPS(60);
     window.setExitKey(rlcpp::Key::Escape);
 
-    rlcpp::LineStrip strip({
-        {0, 0},
-        {100, 100},
-        {200, 150}
-    });
-
-    strip.setColor({255, 120, 0, 255});
-
-    rlcpp::Text text("here some text");
-    text.setTint({0, 0, 0, 255});
-    rlcpp::Vec3F position = {5, 2, 0};
+    rlcpp::Vec3F position = {10, 2, 0};
     rlcpp::Vec3F target = {0, 0, 0};
     rlcpp::Vec3F up = {0, 1, 0};
 
@@ -44,27 +33,32 @@ int main()
         rlcpp::CameraProjection::Perspective
     );
 
-    camera3D.updateMode(rlcpp::CameraMode::Custom);
+    zappy::Map3D map(128, 32, 1.0f, 5.0f, 1.5f);
+    std::shared_ptr<rlcpp::Texture> oreTexture = std::make_shared<rlcpp::Texture>("./gui/assets/textures/map/grass1.png");
 
-    rlcpp::Cube3D cube(
-        {-0, -0, -0},
-        {2, 2, 2},
-        {255, 0, 0, 255},
-        true
-        );
+    for (int x = 0; x < 128; x++) {
+        for (int y = 0; y < 32; y++) {
+            map.setTileMaterial(x, y, rlcpp::Material({255,255,255,255}, oreTexture));
+        }
+    }
 
-    rlcpp::Grid3D grid(10, 0.1);
+    map.setMode(zappy::MapMode::Torus, 1.5f);
 
+    zappy::MapMode mode = zappy::MapMode::Torus;
     while (!window.shouldClose()) {
+        if (window.isKeyPressed(rlcpp::Key::T)) {
+            mode = mode == zappy::MapMode::Torus ? zappy::MapMode::Plane : zappy::MapMode::Torus;
+            map.setMode(mode, 1.5f);
+        }
+        const float dt = window.getFrameTime();
+        map.update(dt);
+        camera3D.updateMode(rlcpp::CameraMode::Free);
         {
             rlcpp::WindowDrawingContext ctx(window);
-            window.clearBackground(rlcpp::Color{255, 255, 200, 25});
-            window.draw(text);
-
+            window.clearBackground({0, 0, 0, 255});
             {
                 rlcpp::WindowMode3DContext ctx3D(window, camera3D);
-                window.draw(cube);
-                window.draw(grid);
+                window.draw(map.getRenderable());
             }
         }
     }
