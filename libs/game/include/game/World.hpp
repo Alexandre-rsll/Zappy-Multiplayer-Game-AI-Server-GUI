@@ -8,7 +8,6 @@
 #ifndef ZAPPY_MAP_HPP
 #define ZAPPY_MAP_HPP
 
-#define INCANTATION_TIME 300.0
 #define RESOURCE_SPAWN_INTERVAL 20.0
 
 #include <chrono>
@@ -35,11 +34,10 @@ struct Tile {
     std::vector<std::shared_ptr<Egg>> eggs;
 };
 
-struct Ritual {
-    std::chrono::steady_clock::time_point start;
-    std::vector<std::shared_ptr<Trantorian>> trantorians;
-    std::size_t x;
-    std::size_t y;
+struct ElevationResult {
+    bool success;
+    std::size_t level;
+    std::vector<std::shared_ptr<Trantorian>> participants;
 };
 
 class World {
@@ -49,11 +47,8 @@ public:
     ~World() = default;
 
     void generateResources();
-    void clearResource();
     Tile &getTile(std::size_t x, std::size_t y);
 
-    void addTrantorianToTile(const std::shared_ptr<Trantorian> &trantorian,
-                             std::size_t x, std::size_t y);
     void spawnEggs(const std::string &team);
     void moveTrantorian(const std::shared_ptr<Trantorian> &trantorian,
                         std::optional<DIRECTION> direction);
@@ -69,16 +64,11 @@ public:
     [[nodiscard]] const std::vector<Tile> &getTiles() const;
     [[nodiscard]] std::size_t getTileSize(std::size_t x, std::size_t y) const;
 
-    void broadcast(const std::shared_ptr<Trantorian> &emitter) const;
-
-    void ritual(const std::shared_ptr<Trantorian> &trantorian);
-    void checkRituals(int f);
-    void finishRituals(const Ritual &ritual);
-
-    [[nodiscard]] bool isEnoughTrantorian(
-        const std::shared_ptr<Trantorian> &trantorianEmitter) const;
-    bool
-    isEnoughResources(const std::shared_ptr<Trantorian> &trantorianEmitter);
+    [[nodiscard]] bool
+    canElevate(const std::shared_ptr<Trantorian> &player) const;
+    std::vector<std::shared_ptr<Trantorian>>
+    startElevation(const std::shared_ptr<Trantorian> &player) const;
+    ElevationResult finishElevation(const std::shared_ptr<Trantorian> &player);
 
     void checkLives(int f);
 
@@ -89,11 +79,15 @@ public:
     [[nodiscard]] bool victoryCondition(const std::string &team) const;
 
 private:
+    [[nodiscard]] bool
+    isEnoughTrantorian(const std::shared_ptr<Trantorian> &player) const;
+    [[nodiscard]] bool
+    isEnoughResources(const std::shared_ptr<Trantorian> &player) const;
+
     std::size_t _width;
     std::size_t _height;
     std::vector<Tile> _map;
     std::chrono::steady_clock::time_point _lastSpawn;
-    std::vector<Ritual> _rituals;
     std::map<std::string, std::size_t> _teams;
     std::size_t _nextEggId = 0;
     std::size_t _lastHatchedEggId = 0;
