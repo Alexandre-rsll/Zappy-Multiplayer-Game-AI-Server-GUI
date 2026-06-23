@@ -10,5 +10,6 @@ target_sources(${PROJECT_NAME} PRIVATE
         Image.cpp
         Matrix.cpp
         Model.cpp
+        Texture.cpp
         Font.cpp
 )
