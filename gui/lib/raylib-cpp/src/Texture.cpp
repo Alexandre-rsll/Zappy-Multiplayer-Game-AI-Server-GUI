@@ -15,6 +15,9 @@ namespace rlcpp {
     {
         ::Texture2D tex = LoadTexture(path.c_str());
 
+        if (!IsTextureValid(tex)) {
+            throw TextureRLCPPException("Invalid texture at path '" + path + "'.");
+        }
         _impl = std::make_unique<Impl>(tex);
         _id = tex.id;
         _size = Vec2I{tex.width, tex.height};

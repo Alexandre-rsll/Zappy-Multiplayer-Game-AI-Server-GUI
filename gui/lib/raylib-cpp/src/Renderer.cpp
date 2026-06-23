@@ -120,33 +120,30 @@ namespace rlcpp {
         const Material &material)
     {
         const ::Color tint = RaylibMappingUtil::mapToRaylib(material.getColor());
-        const bool textured = material.hasTexture();
+        const bool textured =
+            material.hasTexture() &&
+            material.getTexture() != nullptr &&
+            material.getTexture()->getImpl().texture.id != 0;
 
         if (textured) {
             rlSetTexture(material.getTexture()->getImpl().texture.id);
         }
 
-        rlBegin(surface.isWireMode() ? RL_LINES : RL_QUADS);
+        const bool wire = surface.isWireMode();
+        rlBegin(wire ? RL_LINES : RL_TRIANGLES);
         rlColor4ub(tint.r, tint.g, tint.b, tint.a);
 
-        for (unsigned int column = columnStart; column < columnEnd; ++column) {
+        for (unsigned int column = columnStart; column < columnEnd; ++column) @{
             const Vec3F p00 = surface.vertexAt(static_cast<float>(column), static_cast<float>(row));
-            const Vec3F p10 = surface.vertexAt(static_cast<float>(column + 1), static_cast<float>(row));
-            const Vec3F p11 = surface.vertexAt(static_cast<float>(column + 1), static_cast<float>(row + 1));
-            const Vec3F p01 = surface.vertexAt(static_cast<float>(column), static_cast<float>(row + 1));
+            const Vec3F p10 = surface.vertexAt(static_cast<float>(column) + 1, static_cast<float>(row));
+            const Vec3F p11 = surface.vertexAt(static_cast<float>(column) + 1, static_cast<float>(row) + 1);
+            const Vec3F p01 = surface.vertexAt(static_cast<float>(column), static_cast<float>(row) + 1);
 
-            if (surface.isWireMode()) {
-                rlVertex3f(p00.x, p00.y, p00.z);
-                rlVertex3f(p10.x, p10.y, p10.z);
-
-                rlVertex3f(p10.x, p10.y, p10.z);
-                rlVertex3f(p11.x, p11.y, p11.z);
-
-                rlVertex3f(p11.x, p11.y, p11.z);
-                rlVertex3f(p01.x, p01.y, p01.z);
-
-                rlVertex3f(p01.x, p01.y, p01.z);
-                rlVertex3f(p00.x, p00.y, p00.z);
+            if (wire) {
+                rlVertex3f(p00.x, p00.y, p00.z); rlVertex3f(p10.x, p10.y, p10.z);
+                rlVertex3f(p10.x, p10.y, p10.z); rlVertex3f(p11.x, p11.y, p11.z);
+                rlVertex3f(p11.x, p11.y, p11.z); rlVertex3f(p01.x, p01.y, p01.z);
+                rlVertex3f(p01.x, p01.y, p01.z); rlVertex3f(p00.x, p00.y, p00.z);
             } else {
                 if (textured) {
                     rlTexCoord2f(0.0f, 0.0f);
@@ -155,11 +152,18 @@ namespace rlcpp {
                     rlVertex3f(p10.x, p10.y, p10.z);
                     rlTexCoord2f(1.0f, 1.0f);
                     rlVertex3f(p11.x, p11.y, p11.z);
+
+                    rlTexCoord2f(0.0f, 0.0f);
+                    rlVertex3f(p00.x, p00.y, p00.z);
+                    rlTexCoord2f(1.0f, 1.0f);
+                    rlVertex3f(p11.x, p11.y, p11.z);
                     rlTexCoord2f(0.0f, 1.0f);
                     rlVertex3f(p01.x, p01.y, p01.z);
                 } else {
                     rlVertex3f(p00.x, p00.y, p00.z);
                     rlVertex3f(p10.x, p10.y, p10.z);
+                    rlVertex3f(p11.x, p11.y, p11.z);
+                    rlVertex3f(p00.x, p00.y, p00.z);
                     rlVertex3f(p11.x, p11.y, p11.z);
                     rlVertex3f(p01.x, p01.y, p01.z);
                 }
@@ -178,6 +182,7 @@ namespace rlcpp {
         const unsigned int columns = surface.getColumns();
         const unsigned int rows = surface.getRows();
 
+        rlDisableBackfaceCulling();
         for (unsigned int row = 0; row < rows; ++row) {
             unsigned int column = 0;
 
@@ -209,5 +214,6 @@ namespace rlcpp {
                 column = runEnd;
             }
         }
+        rlSetTexture(0);
     }
 }

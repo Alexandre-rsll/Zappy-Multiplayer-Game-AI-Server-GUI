@@ -11,9 +11,17 @@
     #include <memory>
     #include <string>
 
+    #include "rlcpp/RLCPPException.hpp"
     #include "rlcpp/Vec2X.hpp"
 
 namespace rlcpp {
+
+    class TextureRLCPPException : public RLCPPException {
+    public:
+        explicit TextureRLCPPException(const std::string &msg) : RLCPPException(msg) {}
+        explicit TextureRLCPPException(const std::string &msg, const std::exception &reason) : RLCPPException(msg, reason) {}
+
+    };
 
     class Texture {
     public:
