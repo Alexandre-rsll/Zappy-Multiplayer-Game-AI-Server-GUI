@@ -12,6 +12,7 @@
 
 #include "raylib.h"
 #include "internal/FontImpl.hpp"
+#include "internal/ModelImpl.hpp"
 #include "internal/RaylibMappingUtil.hpp"
 #include "rlcpp/shapes/Text.hpp"
 
@@ -97,5 +98,15 @@ namespace rlcpp {
     void Renderer::drawGrid3D(const Grid3D &grid3D)
     {
         DrawGrid(grid3D.getSlices(), grid3D.getSpacing());
+    }
+
+    void Renderer::drawModelInstance3D(const ModelInstance3D &modelInstance3D)
+    {
+        (modelInstance3D.isWireMode() ? DrawModelWires : DrawModel)(
+            modelInstance3D.getModel().getImpl().model,
+            RaylibMappingUtil::mapToRaylib(modelInstance3D.getPosition()),
+            modelInstance3D.getScale(),
+            RaylibMappingUtil::mapToRaylib(modelInstance3D.getTint())
+            );
     }
 }

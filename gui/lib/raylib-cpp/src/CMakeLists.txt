@@ -9,5 +9,6 @@ target_sources(${PROJECT_NAME} PRIVATE
         Renderer.cpp
         Image.cpp
         Matrix.cpp
+        Model.cpp
         Font.cpp
 )

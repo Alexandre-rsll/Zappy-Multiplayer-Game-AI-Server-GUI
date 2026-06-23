@@ -19,6 +19,7 @@ namespace rlcpp {
     class Grid3D;
     class LineStrip;
     class Text;
+    class ModelInstance3D;
 
     class Renderer {
     public:
@@ -33,6 +34,8 @@ namespace rlcpp {
         static void drawPoint3D(const Point3D &point3D);
         static void drawCube3D(const Cube3D &cube3D);
         static void drawGrid3D(const Grid3D &grid3D);
+        static void drawModelInstance3D(const ModelInstance3D &modelInstance3D);
+
     };
 }
 
