@@ -133,7 +133,7 @@ namespace rlcpp {
         rlBegin(wire ? RL_LINES : RL_TRIANGLES);
         rlColor4ub(tint.r, tint.g, tint.b, tint.a);
 
-        for (unsigned int column = columnStart; column < columnEnd; ++column) @{
+        for (unsigned int column = columnStart; column < columnEnd; ++column) {
             const Vec3F p00 = surface.vertexAt(static_cast<float>(column), static_cast<float>(row));
             const Vec3F p10 = surface.vertexAt(static_cast<float>(column) + 1, static_cast<float>(row));
             const Vec3F p11 = surface.vertexAt(static_cast<float>(column) + 1, static_cast<float>(row) + 1);
