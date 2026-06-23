@@ -66,7 +66,7 @@ public:
 
     [[nodiscard]] bool
     canElevate(const std::shared_ptr<Trantorian> &player) const;
-    std::vector<std::shared_ptr<Trantorian>>
+    [[nodiscard]] std::vector<std::shared_ptr<Trantorian>>
     startElevation(const std::shared_ptr<Trantorian> &player) const;
     ElevationResult finishElevation(const std::shared_ptr<Trantorian> &player);
 
