@@ -6,15 +6,13 @@
 */
 
 #ifndef ZAPPY_CONTEXT_HPP
-    #define ZAPPY_CONTEXT_HPP
+#define ZAPPY_CONTEXT_HPP
 
 namespace rlcpp {
 
-    template<typename T>
-    using method = void(*)(T &);
+    template <typename T> using method = void (*)(T &);
 
-    template<typename T, method<T> S, method<T> E>
-    class Context {
+    template <typename T, method<T> S, method<T> E> class Context {
     public:
         explicit Context(T &obj) : _obj(obj)
         {
@@ -29,9 +27,10 @@ namespace rlcpp {
         Context &operator=(const Context &) = delete;
         Context(Context &&other) = delete;
         Context &operator=(Context &&other) = delete;
-    private:
-        T  &_obj;
-    };
-}
 
-#endif //ZAPPY_CONTEXT_HPP
+    private:
+        T &_obj;
+    };
+} // namespace rlcpp
+
+#endif // ZAPPY_CONTEXT_HPP

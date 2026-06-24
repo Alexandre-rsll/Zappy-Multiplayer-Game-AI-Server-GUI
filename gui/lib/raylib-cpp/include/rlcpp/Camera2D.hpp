@@ -6,9 +6,9 @@
 */
 
 #ifndef RAYLIB_CPP_CAMERA2D_HPP
-    #define RAYLIB_CPP_CAMERA2D_HPP
+#define RAYLIB_CPP_CAMERA2D_HPP
 
-    #include "Vec2X.hpp"
+#include "Vec2X.hpp"
 
 namespace rlcpp {
     typedef struct Camera2D {
@@ -17,6 +17,6 @@ namespace rlcpp {
         float rotation;
         float zoom;
     } Camera2D;
-}
+} // namespace rlcpp
 
-#endif //RAYLIB_CPP_CAMERA2D_HPP
+#endif // RAYLIB_CPP_CAMERA2D_HPP

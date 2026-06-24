@@ -6,8 +6,7 @@
 */
 
 #ifndef ZAPPY_RENDERER_HPP
-    #define ZAPPY_RENDERER_HPP
-
+#define ZAPPY_RENDERER_HPP
 
 namespace rlcpp {
 
@@ -36,8 +35,9 @@ namespace rlcpp {
         static void drawCube3D(const Cube3D &cube3D);
         static void drawGrid3D(const Grid3D &grid3D);
         static void drawModelInstance3D(const ModelInstance3D &modelInstance3D);
-        static void drawQuadGridSurface3D(const QuadGridSurface3D &quadGridSurface3D);
+        static void
+        drawQuadGridSurface3D(const QuadGridSurface3D &quadGridSurface3D);
     };
-}
+} // namespace rlcpp
 
-#endif //ZAPPY_RENDERER_HPP
+#endif // ZAPPY_RENDERER_HPP

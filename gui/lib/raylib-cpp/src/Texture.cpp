@@ -9,14 +9,13 @@
 
 namespace rlcpp {
 
-    Texture::Texture(const std::string &path) :
-        _id(0),
-        _size({0, 0})
+    Texture::Texture(const std::string &path) : _id(0), _size({0, 0})
     {
         ::Texture2D tex = LoadTexture(path.c_str());
 
         if (!IsTextureValid(tex)) {
-            throw TextureRLCPPException("Invalid texture at path '" + path + "'.");
+            throw TextureRLCPPException("Invalid texture at path '" + path +
+                                        "'.");
         }
         _impl = std::make_unique<Impl>(tex);
         _id = tex.id;
@@ -28,10 +27,8 @@ namespace rlcpp {
         release();
     }
 
-    Texture::Texture(Texture &&other) noexcept :
-        _id(other._id),
-        _size(other._size),
-        _impl(std::move(other._impl))
+    Texture::Texture(Texture &&other) noexcept
+        : _id(other._id), _size(other._size), _impl(std::move(other._impl))
     {
         other._id = 0;
         other._impl = nullptr;
@@ -58,4 +55,4 @@ namespace rlcpp {
             _impl = nullptr;
         }
     }
-}
+} // namespace rlcpp

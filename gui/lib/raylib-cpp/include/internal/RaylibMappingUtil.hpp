@@ -6,16 +6,16 @@
 */
 
 #ifndef RAYLIB_CPP_RAYLIBMAPPINGUTIL_HPP
-    #define RAYLIB_CPP_RAYLIBMAPPINGUTIL_HPP
+#define RAYLIB_CPP_RAYLIBMAPPINGUTIL_HPP
 
-    #include "raylib.h"
-    #include "rlcpp/Camera2D.hpp"
-    #include "rlcpp/Camera3D.hpp"
-    #include "rlcpp/Vec3X.hpp"
-    #include "rlcpp/Key.hpp"
-    #include "rlcpp/Color.hpp"
-    #include "rlcpp/MouseButton.hpp"
-    #include "rlcpp/MouseCursor.hpp"
+#include "raylib.h"
+#include "rlcpp/Camera2D.hpp"
+#include "rlcpp/Camera3D.hpp"
+#include "rlcpp/Vec3X.hpp"
+#include "rlcpp/Key.hpp"
+#include "rlcpp/Color.hpp"
+#include "rlcpp/MouseButton.hpp"
+#include "rlcpp/MouseCursor.hpp"
 
 namespace rlcpp {
     class RaylibMappingUtil {
@@ -68,6 +68,6 @@ namespace rlcpp {
         [[nodiscard]]
         static CameraMode mapFromRaylib(const ::CameraMode &cameraMode);
     };
-}
+} // namespace rlcpp
 
-#endif //RAYLIB_CPP_RAYLIBMAPPINGUTIL_HPP
+#endif // RAYLIB_CPP_RAYLIBMAPPINGUTIL_HPP

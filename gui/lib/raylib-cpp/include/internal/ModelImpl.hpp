@@ -6,10 +6,10 @@
 */
 
 #ifndef ZAPPY_MODELIMPL_HPP
-    #define ZAPPY_MODELIMPL_HPP
+#define ZAPPY_MODELIMPL_HPP
 
-    #include "raylib.h"
-    #include "rlcpp/Model.hpp"
+#include "raylib.h"
+#include "rlcpp/Model.hpp"
 
 namespace rlcpp {
 
@@ -17,6 +17,6 @@ namespace rlcpp {
         ::Model model;
     };
 
-}
+} // namespace rlcpp
 
-#endif //ZAPPY_MODELIMPL_HPP
+#endif // ZAPPY_MODELIMPL_HPP

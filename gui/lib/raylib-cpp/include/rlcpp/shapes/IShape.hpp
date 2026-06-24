@@ -6,7 +6,7 @@
 */
 
 #ifndef ZAPPY_ISHAPE_HPP
-    #define ZAPPY_ISHAPE_HPP
+#define ZAPPY_ISHAPE_HPP
 
 namespace rlcpp {
 
@@ -18,6 +18,6 @@ namespace rlcpp {
 
         virtual void drawWith(Renderer &renderer) const = 0;
     };
-}
+} // namespace rlcpp
 
-#endif //ZAPPY_ISHAPE_HPP
+#endif // ZAPPY_ISHAPE_HPP

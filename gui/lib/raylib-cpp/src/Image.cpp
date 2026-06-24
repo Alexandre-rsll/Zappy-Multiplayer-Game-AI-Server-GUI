@@ -24,7 +24,8 @@ namespace rlcpp {
 
     Image::Image(const int width, const int height, const Color color)
     {
-        const ::Image raw = GenImageColor(width, height, RaylibMappingUtil::mapToRaylib(color));
+        const ::Image raw =
+            GenImageColor(width, height, RaylibMappingUtil::mapToRaylib(color));
 
         if (!IsImageValid(raw)) {
             throw ImageRLCPPException("Impossible to generate image.");
@@ -41,7 +42,8 @@ namespace rlcpp {
     void Image::exportTo(const std::string &path) const
     {
         if (!ExportImage(_impl->image, path.c_str())) {
-            throw ImageRLCPPException("Impossible to export image at path '" + path + "'.");
+            throw ImageRLCPPException("Impossible to export image at path '" +
+                                      path + "'.");
         }
     }
 
@@ -59,4 +61,4 @@ namespace rlcpp {
     {
         ImageResize(&_impl->image, size.x, size.y);
     }
-}
+} // namespace rlcpp

@@ -5,7 +5,6 @@
 ** Camera3D
 */
 
-
 #include <memory>
 
 #include "raylib.h"
@@ -14,20 +13,22 @@
 
 namespace rlcpp {
 
-    Camera3D::Camera3D() : _impl(std::make_unique<Impl>()) {}
+    Camera3D::Camera3D() : _impl(std::make_unique<Impl>())
+    {}
 
-    Camera3D::Camera3D(std::unique_ptr<Impl> impl) : _impl(std::move(impl)) {}
+    Camera3D::Camera3D(std::unique_ptr<Impl> impl) : _impl(std::move(impl))
+    {}
 
-    Camera3D::Camera3D(const Vec3F position, const Vec3F target, const Vec3F up, const float fovy, const CameraProjection projection)
-    : _impl(std::make_unique<Impl>(
-        Camera {
-            .position = RaylibMappingUtil::mapToRaylib(position),
-            .target = RaylibMappingUtil::mapToRaylib(target),
-            .up = RaylibMappingUtil::mapToRaylib(up),
-            .fovy = fovy,
-            .projection = static_cast<int>(projection),
-        }
-    )) {}
+    Camera3D::Camera3D(const Vec3F position, const Vec3F target, const Vec3F up,
+                       const float fovy, const CameraProjection projection)
+        : _impl(std::make_unique<Impl>(Camera{
+              .position = RaylibMappingUtil::mapToRaylib(position),
+              .target = RaylibMappingUtil::mapToRaylib(target),
+              .up = RaylibMappingUtil::mapToRaylib(up),
+              .fovy = fovy,
+              .projection = static_cast<int>(projection),
+          }))
+    {}
 
     float Camera3D::getFovY() const
     {
@@ -84,13 +85,12 @@ namespace rlcpp {
         _impl->camera.up = RaylibMappingUtil::mapToRaylib(up);
     }
 
-    void Camera3D::update(const Vec3F &movement, const Vec3F &rotation, const float zoom)
+    void Camera3D::update(const Vec3F &movement, const Vec3F &rotation,
+                          const float zoom)
     {
         UpdateCameraPro(&_impl->camera,
-            RaylibMappingUtil::mapToRaylib(movement),
-            RaylibMappingUtil::mapToRaylib(rotation),
-            zoom
-        );
+                        RaylibMappingUtil::mapToRaylib(movement),
+                        RaylibMappingUtil::mapToRaylib(rotation), zoom);
     }
 
     void Camera3D::updateMode(const CameraMode mode)
@@ -99,4 +99,4 @@ namespace rlcpp {
     }
 
     Camera3D::~Camera3D() = default;
-}
+} // namespace rlcpp

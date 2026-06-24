@@ -15,4 +15,4 @@ namespace rlcpp {
     {
         return GetKeyName(RaylibMappingUtil::mapToRaylib(key));
     }
-}
+} // namespace rlcpp

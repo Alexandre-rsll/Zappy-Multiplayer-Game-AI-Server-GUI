@@ -6,15 +6,14 @@
 */
 
 #ifndef ZAPPY_TEXT_HPP
-    #define ZAPPY_TEXT_HPP
+#define ZAPPY_TEXT_HPP
 
-    #include <string>
-    #include <optional>
-    #include <functional>
+#include <string>
+#include <optional>
+#include <functional>
 
-    #include "rlcpp/Font.hpp"
-    #include "rlcpp/shapes/IShape.hpp"
-
+#include "rlcpp/Font.hpp"
+#include "rlcpp/shapes/IShape.hpp"
 
 namespace rlcpp {
     class Text : public IShape {
@@ -77,6 +76,6 @@ namespace rlcpp {
         std::optional<std::reference_wrapper<Font>> _font = std::nullopt;
     };
 
-}
+} // namespace rlcpp
 
-#endif //ZAPPY_TEXT_HPP
+#endif // ZAPPY_TEXT_HPP

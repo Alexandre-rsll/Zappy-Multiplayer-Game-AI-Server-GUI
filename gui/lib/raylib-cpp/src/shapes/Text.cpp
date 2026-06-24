@@ -42,9 +42,12 @@ namespace rlcpp {
 
     Text::Text() = default;
 
-    Text::Text(std::string text) : _text(std::move(text)) {}
+    Text::Text(std::string text) : _text(std::move(text))
+    {}
 
-    Text::Text(std::string text, Font &font) : _text(std::move(text)), _font(std::ref(font)) {}
+    Text::Text(std::string text, Font &font)
+        : _text(std::move(text)), _font(std::ref(font))
+    {}
 
     Text::~Text() = default;
 
@@ -112,4 +115,4 @@ namespace rlcpp {
     {
         renderer.drawText(*this);
     }
-}
+} // namespace rlcpp

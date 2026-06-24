@@ -6,7 +6,7 @@
 */
 
 #ifndef RAYLIB_CPP_COLORHPP
-    #define RAYLIB_CPP_COLORHPP
+#define RAYLIB_CPP_COLORHPP
 
 namespace rlcpp {
     struct Color {
@@ -15,6 +15,6 @@ namespace rlcpp {
         unsigned char b;
         unsigned char a;
     };
-}
+} // namespace rlcpp
 
-#endif //RAYLIB_CPP_COLORHPP
+#endif // RAYLIB_CPP_COLORHPP

@@ -6,25 +6,30 @@
 */
 
 #ifndef ZAPPY_FONT_HPP
-    #define ZAPPY_FONT_HPP
+#define ZAPPY_FONT_HPP
 
-    #include "rlcpp/Image.hpp"
-    #include "rlcpp/RLCPPException.hpp"
+#include "rlcpp/Image.hpp"
+#include "rlcpp/RLCPPException.hpp"
 
 namespace rlcpp {
 
     class FontRLCPPException : public RLCPPException {
     public:
-        explicit FontRLCPPException(const std::string &msg) : RLCPPException(msg) {}
-        explicit FontRLCPPException(const std::string &msg, const std::exception &reason) : RLCPPException(msg, reason) {}
-
+        explicit FontRLCPPException(const std::string &msg)
+            : RLCPPException(msg)
+        {}
+        explicit FontRLCPPException(const std::string &msg,
+                                    const std::exception &reason)
+            : RLCPPException(msg, reason)
+        {}
     };
 
     class Font {
     public:
         explicit Font();
         explicit Font(const std::string &fileName);
-        explicit Font(const std::string &fileName, int fontSize, const std::vector<int> &codepoints);
+        explicit Font(const std::string &fileName, int fontSize,
+                      const std::vector<int> &codepoints);
 
         ~Font();
 
@@ -33,15 +38,21 @@ namespace rlcpp {
 
     public:
         [[nodiscard]]
-        const Impl &getImpl() const { return *_impl; }
+        const Impl &getImpl() const
+        {
+            return *_impl;
+        }
         [[nodiscard]]
-        Impl &getImpl() { return *_impl; }
+        Impl &getImpl()
+        {
+            return *_impl;
+        }
 
     private:
         std::unique_ptr<Impl> _impl;
 
         void _assertValid() const;
     };
-}
+} // namespace rlcpp
 
-#endif //ZAPPY_FONT_HPP
+#endif // ZAPPY_FONT_HPP

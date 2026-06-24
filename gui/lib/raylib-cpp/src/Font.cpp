@@ -10,7 +10,8 @@
 #include "internal/FontImpl.hpp"
 
 namespace rlcpp {
-    Font::Font() : _impl(std::make_unique<Impl>(GetFontDefault())){}
+    Font::Font() : _impl(std::make_unique<Impl>(GetFontDefault()))
+    {}
 
     Font::Font(const std::string &fileName)
         : _impl(std::make_unique<Impl>(LoadFont(fileName.c_str())))
@@ -18,8 +19,11 @@ namespace rlcpp {
         _assertValid();
     }
 
-    Font::Font(const std::string &fileName, int fontSize, const std::vector<int> &codepoints)
-        : _impl(std::make_unique<Impl>(LoadFontEx(fileName.c_str(), fontSize, codepoints.data(), codepoints.size())))
+    Font::Font(const std::string &fileName, int fontSize,
+               const std::vector<int> &codepoints)
+        : _impl(std::make_unique<Impl>(LoadFontEx(fileName.c_str(), fontSize,
+                                                  codepoints.data(),
+                                                  codepoints.size())))
     {
         _assertValid();
     }
@@ -37,4 +41,4 @@ namespace rlcpp {
             throw FontRLCPPException("The loaded font is invalid.");
         }
     }
-}
+} // namespace rlcpp

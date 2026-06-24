@@ -6,7 +6,7 @@
 */
 
 #ifndef ZAPPY_MATRIX_HPP
-    #define ZAPPY_MATRIX_HPP
+#define ZAPPY_MATRIX_HPP
 #include <memory>
 
 namespace rlcpp {
@@ -21,14 +21,20 @@ namespace rlcpp {
 
     public:
         [[nodiscard]]
-        const Impl &getImpl() const { return *_impl; }
+        const Impl &getImpl() const
+        {
+            return *_impl;
+        }
         [[nodiscard]]
-        Impl &getImpl() { return *_impl; }
+        Impl &getImpl()
+        {
+            return *_impl;
+        }
 
     private:
         std::unique_ptr<Impl> _impl;
     };
 
-}
+} // namespace rlcpp
 
-#endif //ZAPPY_MATRIX_HPP
+#endif // ZAPPY_MATRIX_HPP

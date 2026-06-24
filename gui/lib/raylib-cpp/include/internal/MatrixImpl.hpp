@@ -6,10 +6,10 @@
 */
 
 #ifndef ZAPPY_MATRIXIMPL_HPP
-    #define ZAPPY_MATRIXIMPL_HPP
+#define ZAPPY_MATRIXIMPL_HPP
 
-    #include "raymath.h"
-    #include "rlcpp/Matrix.hpp"
+#include "raymath.h"
+#include "rlcpp/Matrix.hpp"
 
 namespace rlcpp {
 
@@ -17,6 +17,6 @@ namespace rlcpp {
         ::Matrix image;
     };
 
-}
+} // namespace rlcpp
 
-#endif //ZAPPY_MATRIXIMPL_HPP
+#endif // ZAPPY_MATRIXIMPL_HPP

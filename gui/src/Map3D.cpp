@@ -17,26 +17,24 @@ namespace {
         return t * t * (3.0f - 2.0f * t);
     }
 
-}
+} // namespace
 
 namespace zappy {
 
     Map3D::Map3D(unsigned int width, unsigned int height, float cellSize,
-        float majorRadius, float minorRadius) :
-        _width(width),
-        _height(height),
-        _currentMode(MapMode::Plane),
-        _targetMode(MapMode::Plane),
-        _transitionT(0.0f),
-        _transitionDuration(0.0f),
-        _transitioning(false),
-        _surface(std::make_shared<rlcpp::QuadGridSurface3D>(
-            rlcpp::Vec3F{0, 0, 0}, width, height, cellSize, majorRadius, minorRadius))
+                 float majorRadius, float minorRadius)
+        : _width(width), _height(height), _currentMode(MapMode::Plane),
+          _targetMode(MapMode::Plane), _transitionT(0.0f),
+          _transitionDuration(0.0f), _transitioning(false),
+          _surface(std::make_shared<rlcpp::QuadGridSurface3D>(
+              rlcpp::Vec3F{0, 0, 0}, width, height, cellSize, majorRadius,
+              minorRadius))
     {
         _surface->setBlend(0.0f);
     }
 
-    void Map3D::setTileMaterial(const unsigned int x, const unsigned int y, const rlcpp::Material &material)
+    void Map3D::setTileMaterial(const unsigned int x, const unsigned int y,
+                                const rlcpp::Material &material)
     {
         _surface->setCellMaterial(x, y, material);
     }
@@ -78,4 +76,4 @@ namespace zappy {
         return _surface->vertexAt(x, y);
     }
 
-}
+} // namespace zappy

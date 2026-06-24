@@ -28,22 +28,19 @@ int main()
     rlcpp::Vec3F target = {0, 0, 0};
     rlcpp::Vec3F up = {0, 1, 0};
 
-    rlcpp::Camera3D camera3D(
-        position,
-        target,
-        up,
-        45.0f,
-        rlcpp::CameraProjection::Perspective
-    );
+    rlcpp::Camera3D camera3D(position, target, up, 45.0f,
+                             rlcpp::CameraProjection::Perspective);
 
     zappy::Map3D map(128, 32, 1.0f, 5.0f, 1.5f);
 
     std::shared_ptr<rlcpp::Texture> grassTexture =
-        std::make_shared<rlcpp::Texture>("./gui/assets/textures/map/grass2.png");
+        std::make_shared<rlcpp::Texture>(
+            "./gui/assets/textures/map/grass2.png");
 
     for (int x = 0; x < 128; x++) {
         for (int y = 0; y < 32; y++) {
-            map.setTileMaterial(x, y, rlcpp::Material({255,255,255,255}, grassTexture));
+            map.setTileMaterial(
+                x, y, rlcpp::Material({255, 255, 255, 255}, grassTexture));
         }
     }
 
@@ -52,7 +49,8 @@ int main()
     zappy::MapMode mode = zappy::MapMode::Torus;
     while (!window.shouldClose()) {
         if (window.isKeyPressed(rlcpp::Key::T)) {
-            mode = mode == zappy::MapMode::Torus ? zappy::MapMode::Plane : zappy::MapMode::Torus;
+            mode = mode == zappy::MapMode::Torus ? zappy::MapMode::Plane
+                                                 : zappy::MapMode::Torus;
             map.setMode(mode, 1.5f);
         }
         const float dt = window.getFrameTime();

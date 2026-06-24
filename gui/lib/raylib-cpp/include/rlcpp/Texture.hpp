@@ -6,21 +6,25 @@
 */
 
 #ifndef ZAPPY_TEXTURE_HPP
-    #define ZAPPY_TEXTURE_HPP
+#define ZAPPY_TEXTURE_HPP
 
-    #include <memory>
-    #include <string>
+#include <memory>
+#include <string>
 
-    #include "rlcpp/RLCPPException.hpp"
-    #include "rlcpp/Vec2X.hpp"
+#include "rlcpp/RLCPPException.hpp"
+#include "rlcpp/Vec2X.hpp"
 
 namespace rlcpp {
 
     class TextureRLCPPException : public RLCPPException {
     public:
-        explicit TextureRLCPPException(const std::string &msg) : RLCPPException(msg) {}
-        explicit TextureRLCPPException(const std::string &msg, const std::exception &reason) : RLCPPException(msg, reason) {}
-
+        explicit TextureRLCPPException(const std::string &msg)
+            : RLCPPException(msg)
+        {}
+        explicit TextureRLCPPException(const std::string &msg,
+                                       const std::exception &reason)
+            : RLCPPException(msg, reason)
+        {}
     };
 
     class Texture {
@@ -35,22 +39,37 @@ namespace rlcpp {
         Texture &operator=(Texture &&other) noexcept;
 
         [[nodiscard]]
-        Vec2I getSize() const { return _size; }
+        Vec2I getSize() const
+        {
+            return _size;
+        }
 
         [[nodiscard]]
-        unsigned int getId() const { return _id; }
+        unsigned int getId() const
+        {
+            return _id;
+        }
 
         [[nodiscard]]
-        bool isValid() const { return _id != 0; }
+        bool isValid() const
+        {
+            return _id != 0;
+        }
 
     private:
         struct Impl;
 
     public:
         [[nodiscard]]
-        const Impl &getImpl() const { return *_impl; };
+        const Impl &getImpl() const
+        {
+            return *_impl;
+        };
         [[nodiscard]]
-        Impl &getImpl() { return *_impl; };
+        Impl &getImpl()
+        {
+            return *_impl;
+        };
 
     private:
         unsigned int _id;
@@ -60,6 +79,6 @@ namespace rlcpp {
         void release();
     };
 
-}
+} // namespace rlcpp
 
-#endif //ZAPPY_TEXTURE_HPP
+#endif // ZAPPY_TEXTURE_HPP

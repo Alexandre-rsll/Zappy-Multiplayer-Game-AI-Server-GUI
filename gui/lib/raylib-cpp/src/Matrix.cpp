@@ -9,6 +9,7 @@
 #include "internal/MatrixImpl.hpp"
 
 namespace rlcpp {
-    Matrix::Matrix() : _impl(std::make_unique<Impl>(MatrixIdentity())) {}
+    Matrix::Matrix() : _impl(std::make_unique<Impl>(MatrixIdentity()))
+    {}
     Matrix::~Matrix() = default;
-}
+} // namespace rlcpp

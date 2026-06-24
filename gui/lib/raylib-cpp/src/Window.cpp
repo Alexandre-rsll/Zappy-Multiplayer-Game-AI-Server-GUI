@@ -19,7 +19,8 @@ namespace rlcpp {
 
     bool Window::_initialized = false;
 
-    Window::Window(const Vec2I size, const std::string &name) : _renderer(std::make_unique<Renderer>())
+    Window::Window(const Vec2I size, const std::string &name)
+        : _renderer(std::make_unique<Renderer>())
     {
         if (_initialized) {
             throw WindowRLCPPException("Window is already initialized");
@@ -85,19 +86,13 @@ namespace rlcpp {
     [[nodiscard]]
     Vec2I Window::getScreenSize() const
     {
-        return {
-            .x = GetScreenWidth(),
-            .y = GetScreenHeight()
-        };
+        return {.x = GetScreenWidth(), .y = GetScreenHeight()};
     }
 
     [[nodiscard]]
     Vec2I Window::getRenderSize() const
     {
-        return {
-            .x = GetRenderWidth(),
-            .y = GetRenderHeight()
-        };
+        return {.x = GetRenderWidth(), .y = GetRenderHeight()};
     }
 
     void Window::setEventWaitingState(bool enabled)
@@ -171,23 +166,16 @@ namespace rlcpp {
         SetWindowFocused();
     }
 
-
     Vec2F Window::getPosition() const
     {
         Vector2 pos = GetWindowPosition();
-        return Vec2F {
-            .x = pos.x,
-            .y = pos.y
-        };
+        return Vec2F{.x = pos.x, .y = pos.y};
     }
 
     Vec2F Window::getScaleDPI() const
     {
         Vector2 scale = GetWindowScaleDPI();
-        return Vec2F {
-            .x = scale.x,
-            .y = scale.y
-        };
+        return Vec2F{.x = scale.x, .y = scale.y};
     }
 
     void Window::setCursorVisibility(bool visible)
@@ -321,7 +309,8 @@ namespace rlcpp {
 
     Key Window::getPressedKey()
     {
-        return RaylibMappingUtil::mapFromRaylib(static_cast<KeyboardKey>(GetKeyPressed()));
+        return RaylibMappingUtil::mapFromRaylib(
+            static_cast<KeyboardKey>(GetKeyPressed()));
     }
 
     Vec2F Window::getMouseDelta()
@@ -398,4 +387,4 @@ namespace rlcpp {
     {
         shape.drawWith(*_renderer);
     }
-}
+} // namespace rlcpp

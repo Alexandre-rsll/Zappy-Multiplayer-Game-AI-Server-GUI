@@ -6,10 +6,10 @@
 */
 
 #ifndef ZAPPY_IMAGEIMPL_HPP
-    #define ZAPPY_IMAGEIMPL_HPP
+#define ZAPPY_IMAGEIMPL_HPP
 
-    #include "raylib.h"
-    #include "rlcpp/Image.hpp"
+#include "raylib.h"
+#include "rlcpp/Image.hpp"
 
 namespace rlcpp {
 
@@ -17,6 +17,6 @@ namespace rlcpp {
         ::Image image;
     };
 
-}
+} // namespace rlcpp
 
-#endif //ZAPPY_IMAGEIMPL_HPP
+#endif // ZAPPY_IMAGEIMPL_HPP

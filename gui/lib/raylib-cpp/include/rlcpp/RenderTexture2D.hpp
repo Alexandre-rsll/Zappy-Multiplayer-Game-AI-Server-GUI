@@ -6,13 +6,13 @@
 */
 
 #ifndef ZAPPY_RENDERTEXTURE2D_HPP
-    #define ZAPPY_RENDERTEXTURE2D_HPP
+#define ZAPPY_RENDERTEXTURE2D_HPP
 
 namespace rlcpp {
 
     class RenderTexture2D {
-        //TODO
+        // TODO
     };
-}
+} // namespace rlcpp
 
-#endif //ZAPPY_RENDERTEXTURE2D_HPP
+#endif // ZAPPY_RENDERTEXTURE2D_HPP

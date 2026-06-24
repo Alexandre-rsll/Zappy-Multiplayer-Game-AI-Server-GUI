@@ -6,16 +6,16 @@
 */
 
 #ifndef ZAPPY_FONTIMPL_HPP
-    #define ZAPPY_FONTIMPL_HPP
+#define ZAPPY_FONTIMPL_HPP
 
-    #include "raylib.h"
-    #include "rlcpp/Font.hpp"
+#include "raylib.h"
+#include "rlcpp/Font.hpp"
 
 namespace rlcpp {
 
     struct Font::Impl {
         ::Font _font;
     };
-}
+} // namespace rlcpp
 
-#endif //ZAPPY_FONTIMPL_HPP
+#endif // ZAPPY_FONTIMPL_HPP

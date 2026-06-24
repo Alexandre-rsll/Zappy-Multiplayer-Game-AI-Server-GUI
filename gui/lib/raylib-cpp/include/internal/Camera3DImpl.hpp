@@ -6,14 +6,14 @@
 */
 
 #ifndef ZAPPY_CAMERA3DIMPL_HPP
-    #define ZAPPY_CAMERA3DIMPL_HPP
+#define ZAPPY_CAMERA3DIMPL_HPP
 
-    #include "rlcpp/Camera3D.hpp"
+#include "rlcpp/Camera3D.hpp"
 
 namespace rlcpp {
     struct Camera3D::Impl {
         ::Camera camera;
     };
-}
+} // namespace rlcpp
 
-#endif //ZAPPY_CAMERA3DIMPL_HPP
+#endif // ZAPPY_CAMERA3DIMPL_HPP

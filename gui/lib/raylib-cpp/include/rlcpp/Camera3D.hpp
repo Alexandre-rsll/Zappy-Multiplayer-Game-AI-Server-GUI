@@ -6,32 +6,35 @@
 */
 
 #ifndef RAYLIB_CPP_CAMERA3D_HPP
-    #define RAYLIB_CPP_CAMERA3D_HPP
+#define RAYLIB_CPP_CAMERA3D_HPP
 
-    #include <memory>
+#include <memory>
 
-    #include "rlcpp/Vec3X.hpp"
+#include "rlcpp/Vec3X.hpp"
 
 namespace rlcpp {
     enum class CameraMode {
-        Custom = 0,              // Camera custom, controlled by user (UpdateCamera() does nothing)
-        Free,                    // Camera free mode
-        Orbital,                 // Camera orbital, around target, zoom supported
-        FirstPerson,             // Camera first person
-        ThirdPerson              // Camera third person
+        Custom = 0,  // Camera custom, controlled by user (UpdateCamera() does
+                     // nothing)
+        Free,        // Camera free mode
+        Orbital,     // Camera orbital, around target, zoom supported
+        FirstPerson, // Camera first person
+        ThirdPerson  // Camera third person
     };
 
     enum class CameraProjection {
-        Perspective = 0,         // Perspective projection
-        Orthographic             // Orthographic projection
+        Perspective = 0, // Perspective projection
+        Orthographic     // Orthographic projection
     };
 
     class Camera3D {
         struct Impl;
+
     public:
         explicit Camera3D(std::unique_ptr<Impl> impl);
         explicit Camera3D();
-        explicit Camera3D(Vec3F position, Vec3F target, Vec3F up, float fovy, CameraProjection projection);
+        explicit Camera3D(Vec3F position, Vec3F target, Vec3F up, float fovy,
+                          CameraProjection projection);
         ~Camera3D();
 
         [[nodiscard]]
@@ -61,6 +64,6 @@ namespace rlcpp {
         const Impl &getImpl() const;
     };
 
-}
+} // namespace rlcpp
 
-#endif //RAYLIB_CPP_CAMERA3D_HPP
+#endif // RAYLIB_CPP_CAMERA3D_HPP
