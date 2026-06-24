@@ -1,9 +1,14 @@
+/*
+** EPITECH PROJECT, 2026
+** zappy
+** File description:
+** GUIClient
+*/
 
 #include <netdb.h>
 #include <sys/socket.h>
 #include <unistd.h>
 
-#include <cstring>
 #include <array>
 #include <iostream>
 #include <stdexcept>
@@ -12,9 +17,7 @@
 
 namespace gui {
 
-    static constexpr std::size_t readBufferSize = 4096;
-
-    GUIClient::GUIClient(const GUIConfig &config)
+    GUIClient::GUIClient(const GUIConfig &config) : _protocolHandler(_gameState)
     {
         connectToServer(config);
         setupPollFds();
@@ -23,6 +26,7 @@ namespace gui {
 
     GUIClient::~GUIClient()
     {
+        stop();
         if (_socketFd >= 0) {
             close(_socketFd);
         }
@@ -70,76 +74,138 @@ namespace gui {
 
         socketFd.fd = _socketFd;
         socketFd.events = POLLIN;
+        socketFd.revents = 0;
 
+        _pollFds.clear();
         _pollFds.push_back(socketFd);
     }
 
     void GUIClient::authenticate()
     {
-        while (_running) {
-            if (poll(_pollFds.data(), _pollFds.size(), -1) < 0) {
-                throw std::runtime_error("Poll failed");
+        const std::string welcome = this->readLineBlocking();
+
+        if (welcome != "WELCOME") {
+            throw std::runtime_error("Invalid server welcome message");
+        }
+
+        this->sendLine("GRAPHIC");
+    }
+
+    void GUIClient::startProtocolThread()
+    {
+        if (_running.load()) {
+            return;
+        }
+
+        _running.store(true);
+        _protocolThread = std::thread(&GUIClient::protocolLoop, this);
+    }
+
+    void GUIClient::stop()
+    {
+        _running.store(false);
+
+        if (_protocolThread.joinable()) {
+            _protocolThread.join();
+        }
+    }
+
+    bool GUIClient::isRunning() const
+    {
+        return _running.load();
+    }
+
+    GameState GUIClient::getGameStateSnapshot() const
+    {
+        const std::lock_guard<std::mutex> lock(_stateMutex);
+
+        return _gameState;
+    }
+
+    void GUIClient::sendProtocolCommand(const std::string &command) const
+    {
+        sendLine(command);
+    }
+
+    void GUIClient::protocolLoop()
+    {
+        while (_running.load()) {
+            const int pollResult =
+                poll(_pollFds.data(), static_cast<nfds_t>(_pollFds.size()),
+                     gui::pollTimeoutMs);
+
+            if (pollResult < 0) {
+                _running.store(false);
+                return;
             }
-
-            if ((_pollFds[0].revents & POLLIN) != 0) {
-                handleServerData();
-
-                const std::string expected = "WELCOME\n";
-                if (_buffer.find(expected) != std::string::npos) {
-                    _buffer.erase(0, _buffer.find(expected) + expected.size());
-                    sendLine("GRAPHIC");
-                    return;
-                }
+            if (pollResult == 0) {
+                continue;
             }
+            const pollfd &socketFd = _pollFds.at(0);
+            if ((socketFd.revents & POLLIN) != 0) {
+                this->handleServerData();
+            }
+            if ((socketFd.revents & (POLLHUP | POLLERR)) != 0) {
+                _running.store(false);
+            }
+        }
+    }
 
-            if ((_pollFds[0].revents & (POLLHUP | POLLERR)) != 0) {
+    bool GUIClient::receiveData()
+    {
+        std::array<char, readBufferSize> buffer{};
+        ssize_t received = 0;
+
+        received = recv(_socketFd, buffer.data(), buffer.size(), 0);
+
+        if (received > 0) {
+            _buffer.append(buffer.data(), static_cast<std::size_t>(received));
+            return true;
+        }
+
+        return false;
+    }
+
+    bool GUIClient::extractLine(std::string &line)
+    {
+        const std::size_t pos = _buffer.find('\n');
+
+        if (pos == std::string::npos) {
+            return false;
+        }
+
+        line = _buffer.substr(0, pos);
+        _buffer.erase(0, pos + 1);
+
+        if (!line.empty() && line.back() == '\r') {
+            line.pop_back();
+        }
+        return true;
+    }
+
+    std::string GUIClient::readLineBlocking()
+    {
+        std::string line;
+
+        while (!extractLine(line)) {
+            if (!receiveData()) {
                 throw std::runtime_error("Server disconnected");
             }
         }
-    }
 
-    void GUIClient::sendLine(const std::string &line) const
-    {
-        const std::string message = line + "\n";
-
-        if (send(_socketFd, message.c_str(), message.size(), 0) < 0) {
-            throw std::runtime_error("Failed to send data");
-        }
-    }
-
-    void GUIClient::run()
-    {
-        while (_running) {
-            if (poll(_pollFds.data(), _pollFds.size(), -1) < 0) {
-                break;
-            }
-            if ((_pollFds[0].revents & POLLIN) != 0) {
-                handleServerData();
-            }
-            if ((_pollFds[0].revents & (POLLHUP | POLLERR)) != 0) {
-                _running = false;
-            }
-        }
+        return line;
     }
 
     void GUIClient::handleServerData()
     {
-        std::array<char, gui::readBufferSize> buffer{};
-        const int received =
-            static_cast<int>(recv(_socketFd, buffer.data(), buffer.size(), 0));
-
-        if (received <= 0) {
-            _running = false;
+        if (!receiveData()) {
+            _running.store(false);
             return;
         }
 
-        _buffer.append(buffer.data(), static_cast<std::size_t>(received));
+        std::string line;
 
-        std::size_t pos = 0;
-        while ((pos = _buffer.find('\n')) != std::string::npos) {
-            std::string line = _buffer.substr(0, pos);
-            _buffer.erase(0, pos + 1);
-
+        while (extractLine(line)) {
             if (!line.empty()) {
                 handleLine(line);
             }
@@ -148,6 +214,22 @@ namespace gui {
 
     void GUIClient::handleLine(const std::string &line)
     {
-        std::cout << "Server: " << line << std::endl;
+        const std::lock_guard<std::mutex> lock(_stateMutex);
+
+        try {
+            _protocolHandler.handleLine(line);
+        } catch (const std::exception &exception) {
+            _gameState.lastServerMessage = exception.what();
+        }
+    }
+
+    void GUIClient::sendLine(const std::string &line) const
+    {
+        const std::lock_guard<std::mutex> lock(_sendMutex);
+        const std::string message = line + "\n";
+
+        if (send(_socketFd, message.c_str(), message.size(), 0) < 0) {
+            throw std::runtime_error("Failed to send data");
+        }
     }
 } // namespace gui
