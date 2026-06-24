@@ -30,7 +30,8 @@ namespace gui {
         GameState &_state;
 
         std::unordered_map<std::string,
-            std::function<void(std::istringstream &)>> _handlers;
+                           std::function<void(std::istringstream &)>>
+            _handlers;
 
         void handleMsz(std::istringstream &stream);
         void handleBct(std::istringstream &stream);

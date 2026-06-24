@@ -14,81 +14,56 @@ namespace gui {
     GUIProtocolHandler::GUIProtocolHandler(GameState &state)
         : _state(state),
           _handlers{
-              {"msz", [this](std::istringstream &stream) {
-                   handleMsz(stream);
-               }},
-              {"bct", [this](std::istringstream &stream) {
-                   handleBct(stream);
-               }},
-              {"tna", [this](std::istringstream &stream) {
-                   handleTna(stream);
-               }},
-              {"pnw", [this](std::istringstream &stream) {
-                   handlePnw(stream);
-               }},
-              {"ppo", [this](std::istringstream &stream) {
-                   handlePpo(stream);
-               }},
-              {"plv", [this](std::istringstream &stream) {
-                   handlePlv(stream);
-               }},
-              {"pin", [this](std::istringstream &stream) {
-                   handlePin(stream);
-               }},
-              {"pex", [this](std::istringstream &stream) {
-                   handlePex(stream);
-               }},
-              {"pbc", [this](std::istringstream &stream) {
-                   handlePbc(stream);
-               }},
-              {"pic", [this](std::istringstream &stream) {
-                   handlePic(stream);
-               }},
-              {"pie", [this](std::istringstream &stream) {
-                   handlePie(stream);
-               }},
-              {"pfk", [this](std::istringstream &stream) {
-                   handlePfk(stream);
-               }},
-              {"pdr", [this](std::istringstream &stream) {
-                   handlePdr(stream);
-               }},
-              {"pgt", [this](std::istringstream &stream) {
-                   handlePgt(stream);
-               }},
-              {"pdi", [this](std::istringstream &stream) {
-                   handlePdi(stream);
-               }},
-              {"enw", [this](std::istringstream &stream) {
-                   handleEnw(stream);
-               }},
-              {"ebo", [this](std::istringstream &stream) {
-                   handleEbo(stream);
-               }},
-              {"edi", [this](std::istringstream &stream) {
-                   handleEdi(stream);
-               }},
-              {"sgt", [this](std::istringstream &stream) {
-                   handleSgt(stream);
-               }},
-              {"sst", [this](std::istringstream &stream) {
-                   handleSst(stream);
-               }},
-              {"seg", [this](std::istringstream &stream) {
-                   handleSeg(stream);
-               }},
-              {"smg", [this](std::istringstream &stream) {
-                   handleSmg(stream);
-               }},
-              {"suc", [this](std::istringstream &stream) {
-                   handleSuc(stream);
-               }},
-              {"sbp", [this](std::istringstream &stream) {
-                   handleSbp(stream);
-               }},
+              {"msz",
+               [this](std::istringstream &stream) { handleMsz(stream); }},
+              {"bct",
+               [this](std::istringstream &stream) { handleBct(stream); }},
+              {"tna",
+               [this](std::istringstream &stream) { handleTna(stream); }},
+              {"pnw",
+               [this](std::istringstream &stream) { handlePnw(stream); }},
+              {"ppo",
+               [this](std::istringstream &stream) { handlePpo(stream); }},
+              {"plv",
+               [this](std::istringstream &stream) { handlePlv(stream); }},
+              {"pin",
+               [this](std::istringstream &stream) { handlePin(stream); }},
+              {"pex",
+               [this](std::istringstream &stream) { handlePex(stream); }},
+              {"pbc",
+               [this](std::istringstream &stream) { handlePbc(stream); }},
+              {"pic",
+               [this](std::istringstream &stream) { handlePic(stream); }},
+              {"pie",
+               [this](std::istringstream &stream) { handlePie(stream); }},
+              {"pfk",
+               [this](std::istringstream &stream) { handlePfk(stream); }},
+              {"pdr",
+               [this](std::istringstream &stream) { handlePdr(stream); }},
+              {"pgt",
+               [this](std::istringstream &stream) { handlePgt(stream); }},
+              {"pdi",
+               [this](std::istringstream &stream) { handlePdi(stream); }},
+              {"enw",
+               [this](std::istringstream &stream) { handleEnw(stream); }},
+              {"ebo",
+               [this](std::istringstream &stream) { handleEbo(stream); }},
+              {"edi",
+               [this](std::istringstream &stream) { handleEdi(stream); }},
+              {"sgt",
+               [this](std::istringstream &stream) { handleSgt(stream); }},
+              {"sst",
+               [this](std::istringstream &stream) { handleSst(stream); }},
+              {"seg",
+               [this](std::istringstream &stream) { handleSeg(stream); }},
+              {"smg",
+               [this](std::istringstream &stream) { handleSmg(stream); }},
+              {"suc",
+               [this](std::istringstream &stream) { handleSuc(stream); }},
+              {"sbp",
+               [this](std::istringstream &stream) { handleSbp(stream); }},
           }
-    {
-    }
+    {}
 
     int GUIProtocolHandler::parseId(const std::string &raw)
     {
@@ -102,8 +77,8 @@ namespace gui {
         return std::stoi(raw);
     }
 
-    std::string GUIProtocolHandler::readRemainingMessage(
-        std::istringstream &stream)
+    std::string
+    GUIProtocolHandler::readRemainingMessage(std::istringstream &stream)
     {
         std::string message;
 
@@ -137,9 +112,8 @@ namespace gui {
             throw std::runtime_error("Invalid map size");
         }
 
-        const std::size_t tileCount =
-            static_cast<std::size_t>(_state.width) *
-            static_cast<std::size_t>(_state.height);
+        const std::size_t tileCount = static_cast<std::size_t>(_state.width) *
+                                      static_cast<std::size_t>(_state.height);
 
         _state.tiles.clear();
         _state.tiles.resize(tileCount);
@@ -162,10 +136,9 @@ namespace gui {
             stream >> tile.resources.at(i);
         }
 
-        const std::size_t index =
-            static_cast<std::size_t>(y) *
-                static_cast<std::size_t>(_state.width) +
-            static_cast<std::size_t>(x);
+        const std::size_t index = static_cast<std::size_t>(y) *
+                                      static_cast<std::size_t>(_state.width) +
+                                  static_cast<std::size_t>(x);
 
         if (index < _state.tiles.size()) {
             _state.tiles.at(index) = tile;
@@ -309,8 +282,7 @@ namespace gui {
             std::remove_if(_state.incantations.begin(),
                            _state.incantations.end(),
                            [x, y](const Incantation &incantation) {
-                               return incantation.x == x &&
-                                      incantation.y == y;
+                               return incantation.x == x && incantation.y == y;
                            }),
             _state.incantations.end());
 
