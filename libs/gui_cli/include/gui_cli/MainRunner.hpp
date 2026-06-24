@@ -11,7 +11,7 @@
 namespace gui {
 
     constexpr int endpointFailure = 84;
-
+    constexpr int guiLoopSleepMs = 100;
     class MainRunner {
     public:
         static int run(int ac, char **av);

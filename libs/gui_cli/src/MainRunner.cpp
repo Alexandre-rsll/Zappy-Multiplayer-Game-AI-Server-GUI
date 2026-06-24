@@ -1,6 +1,15 @@
+/*
+** EPITECH PROJECT, 2026
+** zappy
+** File description:
+** MainRunner
+*/
 
+#include <chrono>
 #include <iostream>
+#include <stdexcept>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "cli/CLIManager.hpp"
@@ -67,7 +76,14 @@ namespace gui {
             }
             GUIConfig config = buildConfig(manager);
             GUIClient client(config);
-            client.run();
+            client.startProtocolThread();
+            while (client.isRunning()) {
+                const GameState state = client.getGameStateSnapshot();
+                (void)state;
+                std::this_thread::sleep_for(
+                    std::chrono::milliseconds(gui::guiLoopSleepMs));
+            }
+            client.stop();
         } catch (const std::exception &exception) {
             std::cerr << exception.what() << std::endl;
             return gui::endpointFailure;
