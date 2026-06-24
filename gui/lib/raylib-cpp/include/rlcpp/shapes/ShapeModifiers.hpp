@@ -15,7 +15,7 @@ namespace rlcpp {
     class ColorShape {
     public:
         explicit ColorShape() = default;
-        explicit ColorShape(const Color &color) : _color(color) {};
+        explicit ColorShape(const Color &color) : _color(color) {}
 
         [[nodiscard]]
         Color getColor() const
@@ -33,9 +33,9 @@ namespace rlcpp {
 
     class ThicknessShape {
     public:
-        explicit ThicknessShape() : _thickness(1.0f) {};
+        explicit ThicknessShape() : _thickness(1.0f) {}
         explicit ThicknessShape(const float thickness)
-            : _thickness(thickness) {};
+            : _thickness(thickness) {}
 
         [[nodiscard]]
         float getThickness() const
