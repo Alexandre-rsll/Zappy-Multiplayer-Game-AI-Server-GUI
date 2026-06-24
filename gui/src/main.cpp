@@ -5,17 +5,13 @@
 ** main
 */
 
-#include <iostream>
 #include <memory>
 
 #include "Map3D.hpp"
-#include "raylib.h"
-#include "internal/ModelImpl.hpp"
 #include "rlcpp/Color.hpp"
 #include "rlcpp/Model.hpp"
 #include "rlcpp/Vec2X.hpp"
 #include "rlcpp/Window.hpp"
-#include "rlcpp/shapes/ModelInstance3D.hpp"
 
 int main()
 {
