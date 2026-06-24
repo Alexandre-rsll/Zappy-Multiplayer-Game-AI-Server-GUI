@@ -6,13 +6,16 @@
 */
 
 #include <iostream>
+#include <memory>
 
 #include "Map3D.hpp"
+#include "raylib.h"
+#include "internal/ModelImpl.hpp"
 #include "rlcpp/Color.hpp"
 #include "rlcpp/Model.hpp"
 #include "rlcpp/Vec2X.hpp"
 #include "rlcpp/Window.hpp"
-#include "rlcpp/shapes/Cube3D.hpp"
+#include "rlcpp/shapes/ModelInstance3D.hpp"
 
 int main()
 {
@@ -34,11 +37,13 @@ int main()
     );
 
     zappy::Map3D map(128, 32, 1.0f, 5.0f, 1.5f);
-    std::shared_ptr<rlcpp::Texture> oreTexture = std::make_shared<rlcpp::Texture>("./gui/assets/textures/map/grass1.png");
+
+    std::shared_ptr<rlcpp::Texture> grassTexture =
+        std::make_shared<rlcpp::Texture>("./gui/assets/textures/map/grass2.png");
 
     for (int x = 0; x < 128; x++) {
         for (int y = 0; y < 32; y++) {
-            map.setTileMaterial(x, y, rlcpp::Material({255,255,255,255}, oreTexture));
+            map.setTileMaterial(x, y, rlcpp::Material({255,255,255,255}, grassTexture));
         }
     }
 
