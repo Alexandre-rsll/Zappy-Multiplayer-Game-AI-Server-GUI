@@ -15,6 +15,7 @@
 
 #include "gui_cli/GameState.hpp"
 
+#define UNUSED __attribute__((unused))
 namespace gui {
 
     constexpr char idPrefix = '#';

@@ -376,12 +376,12 @@ namespace gui {
         _state.lastServerMessage = readRemainingMessage(stream);
     }
 
-    void GUIProtocolHandler::handleSuc(std::istringstream &)
+    void GUIProtocolHandler::handleSuc(UNUSED std::istringstream &stream)
     {
         _state.lastServerMessage = "Unknown command";
     }
 
-    void GUIProtocolHandler::handleSbp(std::istringstream &)
+    void GUIProtocolHandler::handleSbp(UNUSED std::istringstream &stream)
     {
         _state.lastServerMessage = "Bad command parameter";
     }
