@@ -103,6 +103,9 @@ namespace server {
             if (client->state() != ClientState::AI || !client->hasCommand()) {
                 continue;
             }
+            if (_deferredWhileFrozen(*client)) {
+                continue;
+            }
             const auto &cmd = client->frontCommand();
             if (cmd.executing && cmd.readyAt < soonest) {
                 soonest = cmd.readyAt;
@@ -364,12 +367,25 @@ namespace server {
         return name;
     }
 
+    bool Server::_deferredWhileFrozen(Client &client)
+    {
+        const auto player = client.player();
+
+        if (player == nullptr || !player->isFrozen() || !client.hasCommand()) {
+            return false;
+        }
+        return _commandName(client.frontCommand().raw) != "incantation";
+    }
+
     void Server::_executeReadyCommands()
     {
         const auto now = std::chrono::steady_clock::now();
 
         for (const auto &client : _clients | std::views::values) {
             if (client->state() != ClientState::AI || !client->hasCommand()) {
+                continue;
+            }
+            if (_deferredWhileFrozen(*client)) {
                 continue;
             }
             const auto &cmd = client->frontCommand();
@@ -385,9 +401,6 @@ namespace server {
     {
         const auto player = client.player();
 
-        if (player && player->isFrozen()) {
-            return;
-        }
         if (_commandName(raw) == "incantation") {
             _startIncantation(client, player);
             return;
@@ -773,7 +786,8 @@ namespace server {
             client.popCommand();
             return;
         }
-        if (!_world.canElevate(player)) {
+        if (!_world.canElevate(player) ||
+            _world.incantationInProgress(player)) {
             client.pushResponse("ko\n");
             client.popCommand();
             _pollChanges = true;

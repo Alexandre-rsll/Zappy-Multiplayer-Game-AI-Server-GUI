@@ -61,8 +61,11 @@ void Trantorian::checkLife(int f)
             .count() >= LIFE_TICK / f) {
         if (_life > 0) {
             --_life;
-            _lastLifeUpdate = std::chrono::steady_clock::now();
         }
+        if (_life < INIT_LIFES_STACK) {
+            eatFood();
+        }
+        _lastLifeUpdate = now;
     }
 }
 

@@ -75,6 +75,7 @@ namespace server {
         void _executeReadyCommands();
         void _beginCommand(Client &client, const std::string &raw);
         void _completeCommand(Client &client, const std::string &raw);
+        [[nodiscard]] static bool _deferredWhileFrozen(Client &client);
         void _tickWorld();
         void _handleDeaths();
         void _checkVictory();
