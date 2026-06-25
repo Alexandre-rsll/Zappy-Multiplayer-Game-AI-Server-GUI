@@ -785,12 +785,12 @@ namespace server {
         std::vector<int> participants;
 
         for (const auto &mate : _world.startElevation(player)) {
-            const Client *c = _clientByPlayer(mate);
+            Client *c = _clientByPlayer(mate);
             if (c != nullptr) {
+                c->pushResponse("Elevation underway\n");
                 participants.push_back(c->id());
             }
         }
-        client.pushResponse("Elevation underway\n");
         _broadcastGUI(
             protocol::Protocol::pic(x, y, static_cast<int>(lvl), participants));
         client.startCommand(static_cast<double>(protocol::incantationTimeCost) /
@@ -808,17 +808,18 @@ namespace server {
         const int y = static_cast<int>(player->getY());
         const ElevationResult result = _world.finishElevation(player);
 
-        client.pushResponse(
-            result.success
-                ? "Current level: " + std::to_string(result.level) + "\n"
-                : std::string("ko\n"));
-        if (result.success) {
-            for (const auto &mate : result.participants) {
-                const Client *c = _clientByPlayer(mate);
-                if (c != nullptr) {
-                    _broadcastGUI(protocol::Protocol::plv(
-                        c->id(), static_cast<int>(result.level)));
-                }
+        for (const auto &mate : result.participants) {
+            Client *c = _clientByPlayer(mate);
+            if (c == nullptr) {
+                continue;
+            }
+            c->pushResponse(
+                result.success
+                    ? "Current level: " + std::to_string(result.level) + "\n"
+                    : std::string("ko\n"));
+            if (result.success) {
+                _broadcastGUI(protocol::Protocol::plv(
+                    c->id(), static_cast<int>(result.level)));
             }
         }
         _broadcastGUI(protocol::Protocol::pie(x, y, result.success ? 1 : 0));
