@@ -16,8 +16,8 @@
 #include <vector>
 
 #include "gui_cli/GUIConfig.hpp"
-#include "gui_cli/GameState.hpp"
-#include "gui_cli/GUIProtocolHandler.hpp"
+#include "gui_protocol/GameState.hpp"
+#include "gui_protocol/GUIProtocolHandler.hpp"
 
 namespace gui {
 

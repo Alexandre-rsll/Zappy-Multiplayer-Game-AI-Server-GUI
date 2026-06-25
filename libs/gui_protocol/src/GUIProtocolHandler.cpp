@@ -8,7 +8,7 @@
 #include <algorithm>
 #include <stdexcept>
 
-#include "gui_cli/GUIProtocolHandler.hpp"
+#include "gui_protocol/GUIProtocolHandler.hpp"
 
 namespace gui {
     GUIProtocolHandler::GUIProtocolHandler(GameState &state)

@@ -13,7 +13,7 @@
 #include <string>
 #include <unordered_map>
 
-#include "gui_cli/GameState.hpp"
+#include "gui_protocol/GameState.hpp"
 
 #define UNUSED __attribute__((unused))
 namespace gui {
