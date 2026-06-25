@@ -808,18 +808,17 @@ namespace server {
         const int y = static_cast<int>(player->getY());
         const ElevationResult result = _world.finishElevation(player);
 
-        for (const auto &mate : result.participants) {
-            Client *c = _clientByPlayer(mate);
-            if (c == nullptr) {
-                continue;
-            }
-            c->pushResponse(
-                result.success
-                    ? "Current level: " + std::to_string(result.level) + "\n"
-                    : std::string("ko\n"));
-            if (result.success) {
-                _broadcastGUI(protocol::Protocol::plv(
-                    c->id(), static_cast<int>(result.level)));
+        client.pushResponse(
+            result.success
+                ? "Current level: " + std::to_string(result.level) + "\n"
+                : std::string("ko\n"));
+        if (result.success) {
+            for (const auto &mate : result.participants) {
+                const Client *c = _clientByPlayer(mate);
+                if (c != nullptr) {
+                    _broadcastGUI(protocol::Protocol::plv(
+                        c->id(), static_cast<int>(result.level)));
+                }
             }
         }
         _broadcastGUI(protocol::Protocol::pie(x, y, result.success ? 1 : 0));
