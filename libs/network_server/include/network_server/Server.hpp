@@ -27,9 +27,9 @@ namespace server {
 
     static constexpr std::size_t maxClients = 100;
     static constexpr std::size_t defaultPort = 8080;
-    static constexpr std::size_t defaultWidth = 1920;
-    static constexpr std::size_t defaultHeight = 1080;
-    static constexpr std::size_t defaultMaxTeamClient = 5;
+    static constexpr std::size_t defaultWidth = 30;
+    static constexpr std::size_t defaultHeight = 10;
+    static constexpr std::size_t defaultMaxTeamClient = 3;
     static const std::vector<std::string> defaultTeamNames = {"PULSE", "POC"};
     static constexpr std::size_t defaultFreq = 100;
 
