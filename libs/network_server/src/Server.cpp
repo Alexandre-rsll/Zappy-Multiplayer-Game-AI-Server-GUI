@@ -103,9 +103,6 @@ namespace server {
             if (client->state() != ClientState::AI || !client->hasCommand()) {
                 continue;
             }
-            if (_deferredWhileFrozen(*client)) {
-                continue;
-            }
             const auto &cmd = client->frontCommand();
             if (cmd.executing && cmd.readyAt < soonest) {
                 soonest = cmd.readyAt;
@@ -367,25 +364,12 @@ namespace server {
         return name;
     }
 
-    bool Server::_deferredWhileFrozen(Client &client)
-    {
-        const auto player = client.player();
-
-        if (player == nullptr || !player->isFrozen() || !client.hasCommand()) {
-            return false;
-        }
-        return _commandName(client.frontCommand().raw) != "incantation";
-    }
-
     void Server::_executeReadyCommands()
     {
         const auto now = std::chrono::steady_clock::now();
 
         for (const auto &client : _clients | std::views::values) {
             if (client->state() != ClientState::AI || !client->hasCommand()) {
-                continue;
-            }
-            if (_deferredWhileFrozen(*client)) {
                 continue;
             }
             const auto &cmd = client->frontCommand();
@@ -401,6 +385,9 @@ namespace server {
     {
         const auto player = client.player();
 
+        if (player && player->isFrozen()) {
+            return;
+        }
         if (_commandName(raw) == "incantation") {
             _startIncantation(client, player);
             return;
@@ -786,8 +773,7 @@ namespace server {
             client.popCommand();
             return;
         }
-        if (!_world.canElevate(player) ||
-            _world.incantationInProgress(player)) {
+        if (!_world.canElevate(player)) {
             client.pushResponse("ko\n");
             client.popCommand();
             _pollChanges = true;
@@ -799,12 +785,12 @@ namespace server {
         std::vector<int> participants;
 
         for (const auto &mate : _world.startElevation(player)) {
-            Client *c = _clientByPlayer(mate);
+            const Client *c = _clientByPlayer(mate);
             if (c != nullptr) {
-                c->pushResponse("Elevation underway\n");
                 participants.push_back(c->id());
             }
         }
+        client.pushResponse("Elevation underway\n");
         _broadcastGUI(
             protocol::Protocol::pic(x, y, static_cast<int>(lvl), participants));
         client.startCommand(static_cast<double>(protocol::incantationTimeCost) /
