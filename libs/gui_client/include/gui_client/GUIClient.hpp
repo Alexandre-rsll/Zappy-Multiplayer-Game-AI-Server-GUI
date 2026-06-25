@@ -15,7 +15,7 @@
 #include <thread>
 #include <vector>
 
-#include "gui_cli/GUIConfig.hpp"
+#include "gui_client/GUIConfig.hpp"
 #include "gui_protocol/GameState.hpp"
 #include "gui_protocol/GUIProtocolHandler.hpp"
 
@@ -50,19 +50,19 @@ namespace gui {
         GameState _gameState{};
         GUIProtocolHandler _protocolHandler;
 
-        void connectToServer(const GUIConfig &config);
-        void setupPollFds();
+        void _connectToServer(const GUIConfig &config);
+        void _setupPollFds();
 
-        void authenticate();
-        void sendLine(const std::string &line) const;
+        void _authenticate();
+        void _sendLine(const std::string &line) const;
 
-        void handleServerData();
-        void handleLine(const std::string &line);
+        void _handleServerData();
+        void _handleLine(const std::string &line);
 
-        void protocolLoop();
-        bool receiveData();
-        bool extractLine(std::string &line);
-        std::string readLineBlocking();
+        void _protocolLoop();
+        bool _receiveData();
+        bool _extractLine(std::string &line);
+        std::string _readLineBlocking();
     };
 
 } // namespace gui

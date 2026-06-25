@@ -13,15 +13,15 @@
 #include <iostream>
 #include <stdexcept>
 
-#include "gui_cli/GUIClient.hpp"
+#include "gui_client/GUIClient.hpp"
 
 namespace gui {
 
     GUIClient::GUIClient(const GUIConfig &config) : _protocolHandler(_gameState)
     {
-        connectToServer(config);
-        setupPollFds();
-        authenticate();
+        _connectToServer(config);
+        _setupPollFds();
+        _authenticate();
     }
 
     GUIClient::~GUIClient()
@@ -32,7 +32,7 @@ namespace gui {
         }
     }
 
-    void GUIClient::connectToServer(const GUIConfig &config)
+    void GUIClient::_connectToServer(const GUIConfig &config)
     {
         addrinfo hints{};
         addrinfo *result = nullptr;
@@ -68,7 +68,7 @@ namespace gui {
         }
     }
 
-    void GUIClient::setupPollFds()
+    void GUIClient::_setupPollFds()
     {
         pollfd socketFd{};
 
@@ -80,15 +80,15 @@ namespace gui {
         _pollFds.push_back(socketFd);
     }
 
-    void GUIClient::authenticate()
+    void GUIClient::_authenticate()
     {
-        const std::string welcome = this->readLineBlocking();
+        const std::string welcome = this->_readLineBlocking();
 
         if (welcome != "WELCOME") {
             throw std::runtime_error("Invalid server welcome message");
         }
 
-        this->sendLine("GRAPHIC");
+        this->_sendLine("GRAPHIC");
     }
 
     void GUIClient::startProtocolThread()
@@ -98,7 +98,7 @@ namespace gui {
         }
 
         _running.store(true);
-        _protocolThread = std::thread(&GUIClient::protocolLoop, this);
+        _protocolThread = std::thread(&GUIClient::_protocolLoop, this);
     }
 
     void GUIClient::stop()
@@ -124,10 +124,10 @@ namespace gui {
 
     void GUIClient::sendProtocolCommand(const std::string &command) const
     {
-        sendLine(command);
+        _sendLine(command);
     }
 
-    void GUIClient::protocolLoop()
+    void GUIClient::_protocolLoop()
     {
         while (_running.load()) {
             const int pollResult =
@@ -143,7 +143,7 @@ namespace gui {
             }
             const pollfd &socketFd = _pollFds.at(0);
             if ((socketFd.revents & POLLIN) != 0) {
-                this->handleServerData();
+                this->_handleServerData();
             }
             if ((socketFd.revents & (POLLHUP | POLLERR)) != 0) {
                 _running.store(false);
@@ -151,7 +151,7 @@ namespace gui {
         }
     }
 
-    bool GUIClient::receiveData()
+    bool GUIClient::_receiveData()
     {
         std::array<char, readBufferSize> buffer{};
         ssize_t received = 0;
@@ -166,7 +166,7 @@ namespace gui {
         return false;
     }
 
-    bool GUIClient::extractLine(std::string &line)
+    bool GUIClient::_extractLine(std::string &line)
     {
         const std::size_t pos = _buffer.find('\n');
 
@@ -183,12 +183,12 @@ namespace gui {
         return true;
     }
 
-    std::string GUIClient::readLineBlocking()
+    std::string GUIClient::_readLineBlocking()
     {
         std::string line;
 
-        while (!extractLine(line)) {
-            if (!receiveData()) {
+        while (!_extractLine(line)) {
+            if (!_receiveData()) {
                 throw std::runtime_error("Server disconnected");
             }
         }
@@ -196,23 +196,23 @@ namespace gui {
         return line;
     }
 
-    void GUIClient::handleServerData()
+    void GUIClient::_handleServerData()
     {
-        if (!receiveData()) {
+        if (!_receiveData()) {
             _running.store(false);
             return;
         }
 
         std::string line;
 
-        while (extractLine(line)) {
+        while (_extractLine(line)) {
             if (!line.empty()) {
-                handleLine(line);
+                _handleLine(line);
             }
         }
     }
 
-    void GUIClient::handleLine(const std::string &line)
+    void GUIClient::_handleLine(const std::string &line)
     {
         const std::lock_guard<std::mutex> lock(_stateMutex);
 
@@ -223,7 +223,7 @@ namespace gui {
         }
     }
 
-    void GUIClient::sendLine(const std::string &line) const
+    void GUIClient::_sendLine(const std::string &line) const
     {
         const std::lock_guard<std::mutex> lock(_sendMutex);
         const std::string message = line + "\n";

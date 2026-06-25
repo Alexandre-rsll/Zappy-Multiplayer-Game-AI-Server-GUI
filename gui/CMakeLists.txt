@@ -13,7 +13,7 @@ include_directories(include)
 
 add_subdirectory(src)
 
-target_link_libraries(${PROJECT_NAME} PRIVATE gui_cli)
+target_link_libraries(${PROJECT_NAME} PRIVATE gui_client)
 
 set_target_properties(${PROJECT_NAME} PROPERTIES
         OUTPUT_NAME "${PROJECT_NAME}"

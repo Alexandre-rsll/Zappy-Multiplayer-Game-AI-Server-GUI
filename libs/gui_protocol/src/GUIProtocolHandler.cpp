@@ -15,57 +15,57 @@ namespace gui {
         : _state(state),
           _handlers{
               {"msz",
-               [this](std::istringstream &stream) { handleMsz(stream); }},
+               [this](std::istringstream &stream) { _handleMsz(stream); }},
               {"bct",
-               [this](std::istringstream &stream) { handleBct(stream); }},
+               [this](std::istringstream &stream) { _handleBct(stream); }},
               {"tna",
-               [this](std::istringstream &stream) { handleTna(stream); }},
+               [this](std::istringstream &stream) { _handleTna(stream); }},
               {"pnw",
-               [this](std::istringstream &stream) { handlePnw(stream); }},
+               [this](std::istringstream &stream) { _handlePnw(stream); }},
               {"ppo",
-               [this](std::istringstream &stream) { handlePpo(stream); }},
+               [this](std::istringstream &stream) { _handlePpo(stream); }},
               {"plv",
-               [this](std::istringstream &stream) { handlePlv(stream); }},
+               [this](std::istringstream &stream) { _handlePlv(stream); }},
               {"pin",
-               [this](std::istringstream &stream) { handlePin(stream); }},
+               [this](std::istringstream &stream) { _handlePin(stream); }},
               {"pex",
-               [this](std::istringstream &stream) { handlePex(stream); }},
+               [this](std::istringstream &stream) { _handlePex(stream); }},
               {"pbc",
-               [this](std::istringstream &stream) { handlePbc(stream); }},
+               [this](std::istringstream &stream) { _handlePbc(stream); }},
               {"pic",
-               [this](std::istringstream &stream) { handlePic(stream); }},
+               [this](std::istringstream &stream) { _handlePic(stream); }},
               {"pie",
-               [this](std::istringstream &stream) { handlePie(stream); }},
+               [this](std::istringstream &stream) { _handlePie(stream); }},
               {"pfk",
-               [this](std::istringstream &stream) { handlePfk(stream); }},
+               [this](std::istringstream &stream) { _handlePfk(stream); }},
               {"pdr",
-               [this](std::istringstream &stream) { handlePdr(stream); }},
+               [this](std::istringstream &stream) { _handlePdr(stream); }},
               {"pgt",
-               [this](std::istringstream &stream) { handlePgt(stream); }},
+               [this](std::istringstream &stream) { _handlePgt(stream); }},
               {"pdi",
-               [this](std::istringstream &stream) { handlePdi(stream); }},
+               [this](std::istringstream &stream) { _handlePdi(stream); }},
               {"enw",
-               [this](std::istringstream &stream) { handleEnw(stream); }},
+               [this](std::istringstream &stream) { _handleEnw(stream); }},
               {"ebo",
-               [this](std::istringstream &stream) { handleEbo(stream); }},
+               [this](std::istringstream &stream) { _handleEbo(stream); }},
               {"edi",
-               [this](std::istringstream &stream) { handleEdi(stream); }},
+               [this](std::istringstream &stream) { _handleEdi(stream); }},
               {"sgt",
-               [this](std::istringstream &stream) { handleSgt(stream); }},
+               [this](std::istringstream &stream) { _handleSgt(stream); }},
               {"sst",
-               [this](std::istringstream &stream) { handleSst(stream); }},
+               [this](std::istringstream &stream) { _handleSst(stream); }},
               {"seg",
-               [this](std::istringstream &stream) { handleSeg(stream); }},
+               [this](std::istringstream &stream) { _handleSeg(stream); }},
               {"smg",
-               [this](std::istringstream &stream) { handleSmg(stream); }},
+               [this](std::istringstream &stream) { _handleSmg(stream); }},
               {"suc",
-               [this](std::istringstream &stream) { handleSuc(stream); }},
+               [this](std::istringstream &stream) { _handleSuc(stream); }},
               {"sbp",
-               [this](std::istringstream &stream) { handleSbp(stream); }},
+               [this](std::istringstream &stream) { _handleSbp(stream); }},
           }
     {}
 
-    int GUIProtocolHandler::parseId(const std::string &raw)
+    int GUIProtocolHandler::_parseId(const std::string &raw)
     {
         if (raw.empty()) {
             throw std::runtime_error("Invalid protocol id");
@@ -78,7 +78,7 @@ namespace gui {
     }
 
     std::string
-    GUIProtocolHandler::readRemainingMessage(std::istringstream &stream)
+    GUIProtocolHandler::_readRemainingMessage(std::istringstream &stream)
     {
         std::string message;
 
@@ -104,7 +104,7 @@ namespace gui {
         handler->second(stream);
     }
 
-    void GUIProtocolHandler::handleMsz(std::istringstream &stream)
+    void GUIProtocolHandler::_handleMsz(std::istringstream &stream)
     {
         stream >> _state.width >> _state.height;
 
@@ -119,7 +119,7 @@ namespace gui {
         _state.tiles.resize(tileCount);
     }
 
-    void GUIProtocolHandler::handleBct(std::istringstream &stream)
+    void GUIProtocolHandler::_handleBct(std::istringstream &stream)
     {
         int x = 0;
         int y = 0;
@@ -145,7 +145,7 @@ namespace gui {
         }
     }
 
-    void GUIProtocolHandler::handleTna(std::istringstream &stream)
+    void GUIProtocolHandler::_handleTna(std::istringstream &stream)
     {
         std::string teamName;
 
@@ -161,7 +161,7 @@ namespace gui {
         }
     }
 
-    void GUIProtocolHandler::handlePnw(std::istringstream &stream)
+    void GUIProtocolHandler::_handlePnw(std::istringstream &stream)
     {
         std::string rawId;
         Player player{};
@@ -169,11 +169,11 @@ namespace gui {
         stream >> rawId >> player.x >> player.y >> player.orientation >>
             player.level >> player.teamName;
 
-        player.id = parseId(rawId);
+        player.id = _parseId(rawId);
         _state.players[player.id] = player;
     }
 
-    void GUIProtocolHandler::handlePpo(std::istringstream &stream)
+    void GUIProtocolHandler::_handlePpo(std::istringstream &stream)
     {
         std::string rawId;
         int x = 0;
@@ -182,7 +182,7 @@ namespace gui {
 
         stream >> rawId >> x >> y >> orientation;
 
-        const int id = parseId(rawId);
+        const int id = _parseId(rawId);
 
         if (!_state.players.contains(id)) {
             return;
@@ -193,21 +193,21 @@ namespace gui {
         _state.players.at(id).orientation = orientation;
     }
 
-    void GUIProtocolHandler::handlePlv(std::istringstream &stream)
+    void GUIProtocolHandler::_handlePlv(std::istringstream &stream)
     {
         std::string rawId;
         int level = 0;
 
         stream >> rawId >> level;
 
-        const int id = parseId(rawId);
+        const int id = _parseId(rawId);
 
         if (_state.players.contains(id)) {
             _state.players.at(id).level = level;
         }
     }
 
-    void GUIProtocolHandler::handlePin(std::istringstream &stream)
+    void GUIProtocolHandler::_handlePin(std::istringstream &stream)
     {
         std::string rawId;
         int x = 0;
@@ -215,7 +215,7 @@ namespace gui {
 
         stream >> rawId >> x >> y;
 
-        const int id = parseId(rawId);
+        const int id = _parseId(rawId);
 
         if (!_state.players.contains(id)) {
             return;
@@ -231,23 +231,23 @@ namespace gui {
         }
     }
 
-    void GUIProtocolHandler::handlePex(std::istringstream &stream)
+    void GUIProtocolHandler::_handlePex(std::istringstream &stream)
     {
         std::string rawId;
 
         stream >> rawId;
-        _state.lastAction = "Player " + std::to_string(parseId(rawId)) +
+        _state.lastAction = "Player " + std::to_string(_parseId(rawId)) +
                             " expelled other players";
     }
 
-    void GUIProtocolHandler::handlePbc(std::istringstream &stream)
+    void GUIProtocolHandler::_handlePbc(std::istringstream &stream)
     {
         std::string rawId;
 
         stream >> rawId;
 
-        const int id = parseId(rawId);
-        const std::string message = readRemainingMessage(stream);
+        const int id = _parseId(rawId);
+        const std::string message = _readRemainingMessage(stream);
 
         if (_state.players.contains(id)) {
             _state.players.at(id).lastBroadcast = message;
@@ -256,7 +256,7 @@ namespace gui {
         _state.lastServerMessage = message;
     }
 
-    void GUIProtocolHandler::handlePic(std::istringstream &stream)
+    void GUIProtocolHandler::_handlePic(std::istringstream &stream)
     {
         Incantation incantation{};
         std::string rawId;
@@ -264,13 +264,13 @@ namespace gui {
         stream >> incantation.x >> incantation.y >> incantation.level;
 
         while (stream >> rawId) {
-            incantation.playerIds.push_back(parseId(rawId));
+            incantation.playerIds.push_back(_parseId(rawId));
         }
 
         _state.incantations.push_back(incantation);
     }
 
-    void GUIProtocolHandler::handlePie(std::istringstream &stream)
+    void GUIProtocolHandler::_handlePie(std::istringstream &stream)
     {
         int x = 0;
         int y = 0;
@@ -289,44 +289,44 @@ namespace gui {
         _state.lastAction = "Incantation result: " + std::to_string(result);
     }
 
-    void GUIProtocolHandler::handlePfk(std::istringstream &stream)
+    void GUIProtocolHandler::_handlePfk(std::istringstream &stream)
     {
         std::string rawId;
 
         stream >> rawId;
-        _state.lastAction = "Player " + std::to_string(parseId(rawId)) +
+        _state.lastAction = "Player " + std::to_string(_parseId(rawId)) +
                             " started laying an egg";
     }
 
-    void GUIProtocolHandler::handlePdr(std::istringstream &stream)
+    void GUIProtocolHandler::_handlePdr(std::istringstream &stream)
     {
         std::string rawId;
         int resource = 0;
 
         stream >> rawId >> resource;
-        _state.lastAction = "Player " + std::to_string(parseId(rawId)) +
+        _state.lastAction = "Player " + std::to_string(_parseId(rawId)) +
                             " dropped resource " + std::to_string(resource);
     }
 
-    void GUIProtocolHandler::handlePgt(std::istringstream &stream)
+    void GUIProtocolHandler::_handlePgt(std::istringstream &stream)
     {
         std::string rawId;
         int resource = 0;
 
         stream >> rawId >> resource;
-        _state.lastAction = "Player " + std::to_string(parseId(rawId)) +
+        _state.lastAction = "Player " + std::to_string(_parseId(rawId)) +
                             " collected resource " + std::to_string(resource);
     }
 
-    void GUIProtocolHandler::handlePdi(std::istringstream &stream)
+    void GUIProtocolHandler::_handlePdi(std::istringstream &stream)
     {
         std::string rawId;
 
         stream >> rawId;
-        _state.players.erase(parseId(rawId));
+        _state.players.erase(_parseId(rawId));
     }
 
-    void GUIProtocolHandler::handleEnw(std::istringstream &stream)
+    void GUIProtocolHandler::_handleEnw(std::istringstream &stream)
     {
         std::string rawEggId;
         std::string rawPlayerId;
@@ -334,54 +334,54 @@ namespace gui {
 
         stream >> rawEggId >> rawPlayerId >> egg.x >> egg.y;
 
-        egg.id = parseId(rawEggId);
-        egg.playerId = parseId(rawPlayerId);
+        egg.id = _parseId(rawEggId);
+        egg.playerId = _parseId(rawPlayerId);
 
         _state.eggs[egg.id] = egg;
     }
 
-    void GUIProtocolHandler::handleEbo(std::istringstream &stream)
+    void GUIProtocolHandler::_handleEbo(std::istringstream &stream)
     {
         std::string rawEggId;
 
         stream >> rawEggId;
-        _state.eggs.erase(parseId(rawEggId));
+        _state.eggs.erase(_parseId(rawEggId));
     }
 
-    void GUIProtocolHandler::handleEdi(std::istringstream &stream)
+    void GUIProtocolHandler::_handleEdi(std::istringstream &stream)
     {
         std::string rawEggId;
 
         stream >> rawEggId;
-        _state.eggs.erase(parseId(rawEggId));
+        _state.eggs.erase(_parseId(rawEggId));
     }
 
-    void GUIProtocolHandler::handleSgt(std::istringstream &stream)
+    void GUIProtocolHandler::_handleSgt(std::istringstream &stream)
     {
         stream >> _state.timeUnit;
     }
 
-    void GUIProtocolHandler::handleSst(std::istringstream &stream)
+    void GUIProtocolHandler::_handleSst(std::istringstream &stream)
     {
         stream >> _state.timeUnit;
     }
 
-    void GUIProtocolHandler::handleSeg(std::istringstream &stream)
+    void GUIProtocolHandler::_handleSeg(std::istringstream &stream)
     {
         stream >> _state.winningTeam;
     }
 
-    void GUIProtocolHandler::handleSmg(std::istringstream &stream)
+    void GUIProtocolHandler::_handleSmg(std::istringstream &stream)
     {
-        _state.lastServerMessage = readRemainingMessage(stream);
+        _state.lastServerMessage = _readRemainingMessage(stream);
     }
 
-    void GUIProtocolHandler::handleSuc(UNUSED std::istringstream &stream)
+    void GUIProtocolHandler::_handleSuc(UNUSED std::istringstream &stream)
     {
         _state.lastServerMessage = "Unknown command";
     }
 
-    void GUIProtocolHandler::handleSbp(UNUSED std::istringstream &stream)
+    void GUIProtocolHandler::_handleSbp(UNUSED std::istringstream &stream)
     {
         _state.lastServerMessage = "Bad command parameter";
     }
