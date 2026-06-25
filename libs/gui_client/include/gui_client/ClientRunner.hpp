@@ -2,21 +2,21 @@
 ** EPITECH PROJECT, 2026
 ** zappy
 ** File description:
-** MainRunner file
+** ClientRunner file
 */
 
-#ifndef MAINRUNNER_HPP
-#define MAINRUNNER_HPP
+#ifndef ClientRunner_HPP
+#define ClientRunner_HPP
 
 namespace gui {
 
     constexpr int endpointFailure = 84;
-
-    class MainRunner {
+    constexpr int guiLoopSleepMs = 100;
+    class ClientRunner {
     public:
         static int run(int ac, char **av);
     };
 
 } // namespace gui
 
-#endif /* MAINRUNNER_HPP */
+#endif /* ClientRunner_HPP */

@@ -1,12 +1,21 @@
+/*
+** EPITECH PROJECT, 2026
+** zappy
+** File description:
+** ClientRunner
+*/
 
+#include <chrono>
 #include <iostream>
+#include <stdexcept>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "cli/CLIManager.hpp"
-#include "gui_cli/GUIClient.hpp"
-#include "gui_cli/GUIConfig.hpp"
-#include "gui_cli/MainRunner.hpp"
+#include "gui_client/GUIClient.hpp"
+#include "gui_client/GUIConfig.hpp"
+#include "gui_client/ClientRunner.hpp"
 
 namespace gui {
     static void registerOptions(cli::CLIManager &manager)
@@ -55,7 +64,7 @@ namespace gui {
         return config;
     }
 
-    int MainRunner::run(int ac, char **av)
+    int ClientRunner::run(int ac, char **av)
     {
         try {
             cli::CLIManager manager;
@@ -67,7 +76,14 @@ namespace gui {
             }
             GUIConfig config = buildConfig(manager);
             GUIClient client(config);
-            client.run();
+            client.startProtocolThread();
+            while (client.isRunning()) {
+                const GameState state = client.getGameStateSnapshot();
+                (void)state;
+                std::this_thread::sleep_for(
+                    std::chrono::milliseconds(gui::guiLoopSleepMs));
+            }
+            client.stop();
         } catch (const std::exception &exception) {
             std::cerr << exception.what() << std::endl;
             return gui::endpointFailure;

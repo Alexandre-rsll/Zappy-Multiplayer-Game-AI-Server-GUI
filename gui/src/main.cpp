@@ -7,9 +7,9 @@
 
 #include <iostream>
 
-#include "gui_cli/MainRunner.hpp"
+#include "gui_client/ClientRunner.hpp"
 
 int main(int ac, char **av)
 {
-    return gui::MainRunner::run(ac, av);
+    return gui::ClientRunner::run(ac, av);
 }
