@@ -328,7 +328,7 @@ bool Trantorian::take(World &world, ResourceType object)
 
     if (tile.resources[object] > 0) {
         _resources[object]++;
-        tile.resources.at(object)--;
+        tile.resources[object]--;
         return true;
     }
     return false;
@@ -340,7 +340,7 @@ bool Trantorian::set(World &world, ResourceType object)
 
     if (_resources[object] > 0) {
         _resources[object]--;
-        tile.resources.at(object)++;
+        tile.resources[object]++;
         return true;
     }
     return false;
