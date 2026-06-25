@@ -14,12 +14,13 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt update
-          sudo apt install -y clang clang-tidy clang-format cmake make g++
+          sudo apt install -y clang clang-tidy clang-format cmake make g++ \
+          libgl1-mesa-dev libx11-dev libxrandr-dev libxi-dev \
+          libxinerama-dev libxcursor-dev libxkbcommon-dev libwayland-dev
 
       - name: Check formatting
         run: |
-          find . -name "*.cpp" -o -name "*.hpp" -o -name "*.tpp" \
-            -not -path "./build/*" \
+          find . -name "*.cpp" -o -name "*.hpp" -o -name "*.tpp" -not -path "./build/*" \
             | xargs clang-format --dry-run --Werror
 
       - name: Make compilation script executable
@@ -30,6 +31,5 @@ jobs:
 
       - name: Run clang-tidy
         run: |
-          find . -name "*.cpp" \
-            -not -path "./build/*" \
+          find . -name "*.cpp" -not -path "./build/*" -not -path "./gui/lib/*" \
             | xargs clang-tidy -p build

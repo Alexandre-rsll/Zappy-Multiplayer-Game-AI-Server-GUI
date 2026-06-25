@@ -1,6 +1,8 @@
 #!/bin/bash
 
-clear
+set -e
+
+clear || true
 if [[ $1 == "re" ]]
 then
     echo "------------RE-BUILD------------"
