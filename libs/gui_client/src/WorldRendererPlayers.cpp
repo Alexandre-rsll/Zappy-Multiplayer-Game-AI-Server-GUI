@@ -29,6 +29,7 @@ namespace gui {
             const int x = wrapCoordinate(player.x, width);
             const int y = wrapCoordinate(player.y, height);
             const float targetYaw = playerYawForOrientation(player.orientation);
+            const bool isEvolving = isPlayerIncanting(state, id);
             auto [stateIterator, inserted] =
                 _playerStates.emplace(id, PlayerRenderState{});
             PlayerRenderState &renderState = stateIterator->second;
@@ -49,42 +50,37 @@ namespace gui {
                     renderState.level = player.level;
                     renderState.turnAnimationTime = playerTurnAnimationDuration;
                 }
-                renderState.yaw = smoothAngleTowards(renderState.yaw,
-                                                     targetYaw, deltaTime);
+                renderState.yaw =
+                    smoothAngleTowards(renderState.yaw, targetYaw, deltaTime);
             }
             if (renderState.targetTileX != x || renderState.targetTileY != y) {
                 const bool useWrappedMovement = morph > 0.5F;
 
                 renderState.startX = renderState.visualX;
                 renderState.startY = renderState.visualY;
-                renderState.targetX =
-                    useWrappedMovement
-                        ? closestWrappedCoordinate(renderState.visualX, x,
-                                                   width)
-                        : static_cast<float>(x);
-                renderState.targetY =
-                    useWrappedMovement
-                        ? closestWrappedCoordinate(renderState.visualY, y,
-                                                   height)
-                        : static_cast<float>(y);
+                renderState.targetX = useWrappedMovement
+                                          ? closestWrappedCoordinate(
+                                                renderState.visualX, x, width)
+                                          : static_cast<float>(x);
+                renderState.targetY = useWrappedMovement
+                                          ? closestWrappedCoordinate(
+                                                renderState.visualY, y, height)
+                                          : static_cast<float>(y);
                 renderState.moveElapsed = 0.0F;
                 renderState.targetTileX = x;
                 renderState.targetTileY = y;
                 renderState.moving = true;
             }
             if (renderState.moving) {
-                renderState.moveElapsed =
-                    std::min(renderState.moveElapsed + deltaTime,
-                             playerMoveDuration);
+                renderState.moveElapsed = std::min(
+                    renderState.moveElapsed + deltaTime, playerMoveDuration);
                 const float moveAmount =
                     smoothStep(renderState.moveElapsed / playerMoveDuration);
 
-                renderState.visualX =
-                    lerpFloat(renderState.startX, renderState.targetX,
-                              moveAmount);
-                renderState.visualY =
-                    lerpFloat(renderState.startY, renderState.targetY,
-                              moveAmount);
+                renderState.visualX = lerpFloat(
+                    renderState.startX, renderState.targetX, moveAmount);
+                renderState.visualY = lerpFloat(
+                    renderState.startY, renderState.targetY, moveAmount);
                 if (renderState.moveElapsed >= playerMoveDuration) {
                     renderState.visualX =
                         static_cast<float>(renderState.targetTileX);
@@ -96,7 +92,7 @@ namespace gui {
             renderState.turnAnimationTime =
                 std::max(0.0F, renderState.turnAnimationTime - deltaTime);
             const bool isTurning =
-                renderState.turnAnimationTime > 0.0F ||
+                isEvolving || renderState.turnAnimationTime > 0.0F ||
                 std::abs(shortestAngleDelta(renderState.yaw, targetYaw)) >
                     playerTurnAnimationThreshold;
             const PlayerAnimation nextAnimation =
@@ -112,42 +108,43 @@ namespace gui {
                     deltaTime * playerAnimationFrameRate;
             }
             const TileSurface surface = getTileSurfaceAt(
-                renderState.visualX, renderState.visualY, width, height,
-                morph);
+                renderState.visualX, renderState.visualY, width, height, morph);
             const Vector3 position =
                 offsetOnSurface(surface, 0.0F, 0.0F, playerSurfaceOffset);
+
+            if (isEvolving) {
+                drawEvolutionHalo(position);
+            }
 
             int animationIndex = _playerIdleAnimationIndex;
 
             switch (renderState.animation) {
-                case PlayerAnimation::Jump:
-                    animationIndex = _playerJumpAnimationIndex >= 0
-                                         ? _playerJumpAnimationIndex
-                                         : _playerIdleAnimationIndex;
-                    break;
-                case PlayerAnimation::Turn:
-                    animationIndex = _playerTurnAnimationIndex >= 0
-                                         ? _playerTurnAnimationIndex
-                                         : _playerIdleAnimationIndex;
-                    break;
-                case PlayerAnimation::Idle:
-                default:
-                    break;
+            case PlayerAnimation::Jump:
+                animationIndex = _playerJumpAnimationIndex >= 0
+                                     ? _playerJumpAnimationIndex
+                                     : _playerIdleAnimationIndex;
+                break;
+            case PlayerAnimation::Turn:
+                animationIndex = _playerTurnAnimationIndex >= 0
+                                     ? _playerTurnAnimationIndex
+                                     : _playerIdleAnimationIndex;
+                break;
+            case PlayerAnimation::Idle:
+            default:
+                break;
             }
             if (_playerAnimations != nullptr && animationIndex >= 0) {
                 const ModelAnimation &animation =
                     _playerAnimations[animationIndex];
-                const int frame =
-                    static_cast<int>(renderState.animationFrame) %
-                    std::max(animation.frameCount, 1);
+                const int frame = static_cast<int>(renderState.animationFrame) %
+                                  std::max(animation.frameCount, 1);
 
                 UpdateModelAnimation(*_playerModel, animation, frame);
             }
             drawModelWithTransform(
                 *_playerModel,
                 buildPlayerTransform(surface, position,
-                                     renderState.yaw +
-                                         playerModelYawOffset +
+                                     renderState.yaw + playerModelYawOffset +
                                          (playerTorusYawOffset * morph)));
         }
     }

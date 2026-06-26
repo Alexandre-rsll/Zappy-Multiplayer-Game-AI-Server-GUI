@@ -18,7 +18,8 @@ namespace gui {
     {
         SetTraceLogLevel(LOG_WARNING);
         SetTargetFPS(targetFrameRate);
-        rlEnableBackfaceCulling();
+        rlDisableBackfaceCulling();
+        _loadAudio();
         _loadWorldShader();
         _loadSkybox();
         _loadGrassTextures();
@@ -28,6 +29,7 @@ namespace gui {
 
     WorldRenderer::~WorldRenderer()
     {
+        _unloadAudio();
         if (_playerAnimations != nullptr) {
             UnloadModelAnimations(_playerAnimations, _playerAnimationCount);
         }
@@ -49,6 +51,7 @@ namespace gui {
                       getDonutWorldSpan(width, height), morph);
 
         _refreshTileTextures(width, height);
+        _updateAudio(state);
         _updateTransition(deltaTime);
         _updateCamera(width, height, deltaTime);
         _updateWorldShader();

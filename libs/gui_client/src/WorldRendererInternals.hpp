@@ -63,6 +63,16 @@ namespace gui {
         constexpr float playerAnimationFrameRate = 24.0F;
         constexpr float playerTurnAnimationDuration = 0.45F;
         constexpr float playerTurnAnimationThreshold = 0.05F;
+        constexpr float backgroundMusicVolume = 0.35F;
+        constexpr float evolutionMusicVolume = 0.70F;
+        constexpr float playerEvolutionHaloOuterRadius = 0.95F;
+        constexpr float playerEvolutionHaloInnerRadius = 0.62F;
+        constexpr int playerEvolutionHaloRings = 12;
+        constexpr int playerEvolutionHaloSlices = 16;
+        constexpr Color playerEvolutionHaloOuterColor = {
+            .r = 255, .g = 205, .b = 72, .a = 70};
+        constexpr Color playerEvolutionHaloInnerColor = {
+            .r = 255, .g = 248, .b = 196, .a = 100};
         constexpr float skyboxScaleFactor = 5.0F;
         constexpr float minSkyboxScale = 80.0F;
         constexpr float skyboxRotationDegrees = 90.0F;
@@ -100,6 +110,9 @@ namespace gui {
         constexpr std::array<std::string_view, resourceCount>
             resourceModelNames = {"food",     "linemate", "deraumere", "sibur",
                                   "mendiane", "phiras",   "thystame"};
+        constexpr std::array<std::string_view, 3> backgroundMusicNames = {
+            "music1.mp3", "music2.mp3", "music3.mp3"};
+        constexpr std::string_view evolutionMusicName = "evolution.mp3";
 
         [[nodiscard]] float smoothStep(float value)
         {
@@ -189,9 +202,9 @@ namespace gui {
                 static_cast<float>(minorTiles) * tileWorldSize / fullTurn;
             const float majorRadiusFromTiles =
                 static_cast<float>(majorTiles) * tileWorldSize / fullTurn;
-            const float minimumMajorRadius = std::max(
-                layout.minorRadius + torusMinimumInnerRadius,
-                layout.minorRadius * torusMinimumMajorToMinorRatio);
+            const float minimumMajorRadius =
+                std::max(layout.minorRadius + torusMinimumInnerRadius,
+                         layout.minorRadius * torusMinimumMajorToMinorRatio);
 
             layout.majorRadius =
                 std::max(majorRadiusFromTiles, minimumMajorRadius);
@@ -223,15 +236,14 @@ namespace gui {
                     tileY / static_cast<float>(height) * fullTurn};
         }
 
-        [[nodiscard]] TileSurface getTileSurfaceAt(const float x,
-                                                   const float y,
+        [[nodiscard]] TileSurface getTileSurfaceAt(const float x, const float y,
                                                    const int width,
                                                    const int height,
                                                    const float morph)
         {
             const TorusLayout layout = buildTorusLayout(width, height);
-            const auto angles = getTorusAngles(layout, width, height,
-                                               x + 0.5F, y + 0.5F);
+            const auto angles =
+                getTorusAngles(layout, width, height, x + 0.5F, y + 0.5F);
             const Vector3 flatCenter = {
                 .x = (x + 0.5F - (static_cast<float>(width) / 2.0F)) *
                      tileWorldSize,
@@ -247,12 +259,10 @@ namespace gui {
                                   .z = std::cos(angles[0])});
             const Vector3 torusMinorTangent = Vector3Normalize(
                 Vector3CrossProduct(torusMajorTangent, torusNormalValue));
-            const Vector3 torusRight = layout.yIsMajorAxis
-                                           ? torusMinorTangent
-                                           : torusMajorTangent;
-            const Vector3 torusForward = layout.yIsMajorAxis
-                                             ? torusMajorTangent
-                                             : torusMinorTangent;
+            const Vector3 torusRight =
+                layout.yIsMajorAxis ? torusMinorTangent : torusMajorTangent;
+            const Vector3 torusForward =
+                layout.yIsMajorAxis ? torusMajorTangent : torusMinorTangent;
             TileSurface surface{};
 
             surface.center = morphedVertex(flatCenter, torusCenter, morph);
@@ -303,10 +313,8 @@ namespace gui {
                                                      const int limit)
         {
             const float targetValue = static_cast<float>(target);
-            const float wrappedAbove =
-                targetValue + static_cast<float>(limit);
-            const float wrappedBelow =
-                targetValue - static_cast<float>(limit);
+            const float wrappedAbove = targetValue + static_cast<float>(limit);
+            const float wrappedBelow = targetValue - static_cast<float>(limit);
             float closest = targetValue;
 
             if (std::abs(wrappedAbove - current) <
@@ -323,20 +331,19 @@ namespace gui {
         [[nodiscard]] float playerYawForOrientation(const int orientation)
         {
             switch (orientation) {
-                case 1:
-                    return pi;
-                case 2:
-                    return pi * 0.5F;
-                case 4:
-                    return -pi * 0.5F;
-                case 3:
-                default:
-                    return 0.0F;
+            case 1:
+                return pi;
+            case 2:
+                return pi * 0.5F;
+            case 4:
+                return -pi * 0.5F;
+            case 3:
+            default:
+                return 0.0F;
             }
         }
 
-        [[nodiscard]] float shortestAngleDelta(const float from,
-                                               const float to)
+        [[nodiscard]] float shortestAngleDelta(const float from, const float to)
         {
             return std::atan2(std::sin(to - from), std::cos(to - from));
         }
@@ -345,8 +352,7 @@ namespace gui {
                                                const float target,
                                                const float deltaTime)
         {
-            const float amount =
-                1.0F - std::exp(-playerTurnSpeed * deltaTime);
+            const float amount = 1.0F - std::exp(-playerTurnSpeed * deltaTime);
 
             return current + (shortestAngleDelta(current, target) * amount);
         }
@@ -354,9 +360,9 @@ namespace gui {
         [[nodiscard]] Vector3 playerForwardOnSurface(const TileSurface &surface,
                                                      const float yaw)
         {
-            return Vector3Normalize(Vector3Add(
-                Vector3Scale(surface.forward, std::cos(yaw)),
-                Vector3Scale(surface.right, std::sin(yaw))));
+            return Vector3Normalize(
+                Vector3Add(Vector3Scale(surface.forward, std::cos(yaw)),
+                           Vector3Scale(surface.right, std::sin(yaw))));
         }
 
         [[nodiscard]] Matrix buildPlayerTransform(const TileSurface &surface,
@@ -411,6 +417,30 @@ namespace gui {
                 }
             }
             return -1;
+        }
+
+        [[nodiscard]] bool isPlayerIncanting(const GameState &state,
+                                             const int playerId)
+        {
+            return std::any_of(
+                state.incantations.begin(), state.incantations.end(),
+                [playerId](const Incantation &incantation) {
+                    return std::find(incantation.playerIds.begin(),
+                                     incantation.playerIds.end(),
+                                     playerId) != incantation.playerIds.end();
+                });
+        }
+
+        void drawEvolutionHalo(const Vector3 position)
+        {
+            rlSetBlendMode(RL_BLEND_ADDITIVE);
+            DrawSphereEx(position, playerEvolutionHaloOuterRadius,
+                         playerEvolutionHaloRings, playerEvolutionHaloSlices,
+                         playerEvolutionHaloOuterColor);
+            DrawSphereEx(position, playerEvolutionHaloInnerRadius,
+                         playerEvolutionHaloRings, playerEvolutionHaloSlices,
+                         playerEvolutionHaloInnerColor);
+            rlSetBlendMode(RL_BLEND_ALPHA);
         }
 
         [[nodiscard]] Vector3 rotationAxisForNormal(const Vector3 normal)

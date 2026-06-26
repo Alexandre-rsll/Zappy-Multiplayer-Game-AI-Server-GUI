@@ -9,6 +9,84 @@
 
 namespace gui {
 
+    void WorldRenderer::_loadAudio()
+    {
+        _audioDevice.emplace();
+
+        const std::filesystem::path soundRoot = assetsPath() / "sounds";
+        const std::filesystem::path evolutionPath =
+            soundRoot / evolutionMusicName;
+
+        if (std::filesystem::exists(evolutionPath)) {
+            _evolutionMusic.emplace(evolutionPath.string());
+            _evolutionMusic->SetLooping(true);
+            _evolutionMusic->SetVolume(evolutionMusicVolume);
+        }
+        _loadNextBackgroundMusic();
+    }
+
+    void WorldRenderer::_unloadAudio()
+    {
+        _backgroundMusic.reset();
+        _evolutionMusic.reset();
+        _audioDevice.reset();
+    }
+
+    void WorldRenderer::_loadNextBackgroundMusic()
+    {
+        if (!_audioDevice.has_value()) {
+            return;
+        }
+        _backgroundMusic.reset();
+
+        const std::filesystem::path soundRoot = assetsPath() / "sounds";
+
+        for (std::size_t attempt = 0; attempt < backgroundMusicNames.size();
+             ++attempt) {
+            _backgroundMusicIndex =
+                (_backgroundMusicIndex + 1) %
+                static_cast<int>(backgroundMusicNames.size());
+            const std::filesystem::path musicPath =
+                soundRoot / backgroundMusicNames.at(_backgroundMusicIndex);
+
+            if (!std::filesystem::exists(musicPath)) {
+                continue;
+            }
+            _backgroundMusic.emplace(musicPath.string());
+            _backgroundMusic->SetLooping(false);
+            _backgroundMusic->SetVolume(backgroundMusicVolume);
+            _backgroundMusic->Play();
+            return;
+        }
+    }
+
+    void WorldRenderer::_updateAudio(const GameState &state)
+    {
+        if (!_audioDevice.has_value()) {
+            return;
+        }
+        if (_backgroundMusic.has_value()) {
+            _backgroundMusic->Update();
+            if (!_backgroundMusic->IsPlaying()) {
+                _loadNextBackgroundMusic();
+            }
+        } else {
+            _loadNextBackgroundMusic();
+        }
+        if (!_evolutionMusic.has_value()) {
+            return;
+        }
+
+        _evolutionMusic->Update();
+        if (!state.incantations.empty()) {
+            if (!_evolutionMusic->IsPlaying()) {
+                _evolutionMusic->Play();
+            }
+        } else if (_evolutionMusic->IsPlaying()) {
+            _evolutionMusic->Stop();
+        }
+    }
+
     void WorldRenderer::_loadWorldShader()
     {
         const std::filesystem::path shaderRoot = assetsPath() / "shaders";
@@ -104,18 +182,14 @@ namespace gui {
             assetsPath() / "objects" / "slime.gltf";
 
         _playerModel.emplace(playerModelPath.string());
-        _playerAnimations =
-            LoadModelAnimations(playerModelPath.string().c_str(),
-                                &_playerAnimationCount);
-        _playerIdleAnimationIndex =
-            findAnimationIndex(_playerAnimations, _playerAnimationCount,
-                               "idle");
-        _playerJumpAnimationIndex =
-            findAnimationIndex(_playerAnimations, _playerAnimationCount,
-                               "jump");
-        _playerTurnAnimationIndex =
-            findAnimationIndex(_playerAnimations, _playerAnimationCount,
-                               "turn");
+        _playerAnimations = LoadModelAnimations(
+            playerModelPath.string().c_str(), &_playerAnimationCount);
+        _playerIdleAnimationIndex = findAnimationIndex(
+            _playerAnimations, _playerAnimationCount, "idle");
+        _playerJumpAnimationIndex = findAnimationIndex(
+            _playerAnimations, _playerAnimationCount, "jump");
+        _playerTurnAnimationIndex = findAnimationIndex(
+            _playerAnimations, _playerAnimationCount, "turn");
     }
 
     void WorldRenderer::_refreshTileTextures(const int width, const int height)

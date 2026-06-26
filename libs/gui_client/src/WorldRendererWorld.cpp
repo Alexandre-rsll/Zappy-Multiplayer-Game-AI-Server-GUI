@@ -114,7 +114,7 @@ namespace gui {
                             Vector3{.x = scale, .y = scale, .z = scale}, WHITE);
         rlEnableDepthMask();
         rlEnableDepthTest();
-        rlEnableBackfaceCulling();
+        rlDisableBackfaceCulling();
     }
 
     void WorldRenderer::_drawTile(const int x, const int y, int width,

@@ -68,6 +68,9 @@ namespace gui {
         raylib::Camera3D _camera;
         raylib::Shader _worldShader;
         raylib::Texture2D _skyboxTexture;
+        std::optional<raylib::AudioDevice> _audioDevice;
+        std::optional<raylib::Music> _backgroundMusic;
+        std::optional<raylib::Music> _evolutionMusic;
         std::optional<raylib::Model> _skyboxSphere;
         std::optional<raylib::Model> _playerModel;
         ModelAnimation *_playerAnimations = nullptr;
@@ -88,7 +91,12 @@ namespace gui {
         int _playerIdleAnimationIndex = -1;
         int _playerJumpAnimationIndex = -1;
         int _playerTurnAnimationIndex = -1;
+        int _backgroundMusicIndex = -1;
 
+        void _loadAudio();
+        void _unloadAudio();
+        void _loadNextBackgroundMusic();
+        void _updateAudio(const GameState &state);
         void _loadGrassTextures();
         void _loadPlayerModel();
         void _loadResourceModels();
