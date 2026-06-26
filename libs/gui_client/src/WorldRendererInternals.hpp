@@ -60,7 +60,7 @@ namespace gui {
         constexpr float playerTorusYawOffset = -pi * 0.5F;
         constexpr float playerTurnSpeed = 8.0F;
         constexpr float playerMoveDuration = 0.22F;
-        constexpr float playerAnimationFrameRate = 24.0F;
+        constexpr float playerAnimationFrameRate = 1000.0F / 17.0F;
         constexpr float playerTurnAnimationDuration = 0.45F;
         constexpr float playerTurnAnimationThreshold = 0.05F;
         constexpr float broadcastDisplayDuration = 2.0F;
@@ -413,22 +413,37 @@ namespace gui {
                 MatrixMultiply(model.transform, transform);
 
             for (int meshIndex = 0; meshIndex < model.meshCount; ++meshIndex) {
-                DrawMesh(model.meshes[meshIndex],
-                         model.materials[model.meshMaterial[meshIndex]],
-                         modelTransform);
+                raylib::MeshUnmanaged(model.meshes[meshIndex])
+                    .Draw(model.materials[model.meshMaterial[meshIndex]],
+                          modelTransform);
             }
         }
 
-        [[nodiscard]] int findAnimationIndex(const ModelAnimation *animations,
-                                             const int animationCount,
-                                             const std::string_view name)
+        [[nodiscard]] int findAnimationIndex(
+            const std::vector<raylib::ModelAnimation> &animations,
+            const std::string_view name)
         {
-            for (int index = 0; index < animationCount; ++index) {
-                if (std::string_view(animations[index].name) == name) {
-                    return index;
+            for (std::size_t index = 0; index < animations.size(); ++index) {
+                if (std::string_view(animations.at(index).name) == name) {
+                    return static_cast<int>(index);
                 }
             }
             return -1;
+        }
+
+        [[nodiscard]] float getAnimationDuration(
+            const std::vector<raylib::ModelAnimation> &animations,
+            const int animationIndex)
+        {
+            if (animationIndex < 0 ||
+                static_cast<std::size_t>(animationIndex) >= animations.size()) {
+                return playerMoveDuration;
+            }
+            return static_cast<float>(std::max(
+                       animations.at(static_cast<std::size_t>(animationIndex))
+                           .GetFrameCount(),
+                       1)) /
+                   playerAnimationFrameRate;
         }
 
         [[nodiscard]] std::string truncateText(const std::string &text,
@@ -455,12 +470,12 @@ namespace gui {
         void drawEvolutionHalo(const Vector3 position)
         {
             rlSetBlendMode(RL_BLEND_ADDITIVE);
-            DrawSphereEx(position, playerEvolutionHaloOuterRadius,
-                         playerEvolutionHaloRings, playerEvolutionHaloSlices,
-                         playerEvolutionHaloOuterColor);
-            DrawSphereEx(position, playerEvolutionHaloInnerRadius,
-                         playerEvolutionHaloRings, playerEvolutionHaloSlices,
-                         playerEvolutionHaloInnerColor);
+            raylib::Vector3(position).DrawSphere(
+                playerEvolutionHaloOuterRadius, playerEvolutionHaloRings,
+                playerEvolutionHaloSlices, playerEvolutionHaloOuterColor);
+            raylib::Vector3(position).DrawSphere(
+                playerEvolutionHaloInnerRadius, playerEvolutionHaloRings,
+                playerEvolutionHaloSlices, playerEvolutionHaloInnerColor);
             rlSetBlendMode(RL_BLEND_ALPHA);
         }
 

@@ -49,8 +49,8 @@ namespace gui {
             return Vector3DotProduct(cameraForward, toPosition) > 0.0F;
         }
 
-        [[nodiscard]] RayCollision getTileCollision(const Ray ray,
-                                                    const TileSurface &surface)
+        [[nodiscard]] raylib::RayCollision
+        getTileCollision(const raylib::Ray &ray, const TileSurface &surface)
         {
             const Vector3 bottomLeft = offsetOnSurface(
                 surface, -tileSelectionHalfSize, -tileSelectionHalfSize, 0.0F);
@@ -60,10 +60,10 @@ namespace gui {
                 surface, tileSelectionHalfSize, tileSelectionHalfSize, 0.0F);
             const Vector3 bottomRight = offsetOnSurface(
                 surface, tileSelectionHalfSize, -tileSelectionHalfSize, 0.0F);
-            const RayCollision first =
-                GetRayCollisionTriangle(ray, bottomLeft, topLeft, topRight);
-            const RayCollision second =
-                GetRayCollisionTriangle(ray, bottomLeft, topRight, bottomRight);
+            const raylib::RayCollision first =
+                ray.GetCollision(bottomLeft, topLeft, topRight);
+            const raylib::RayCollision second =
+                ray.GetCollision(bottomLeft, topRight, bottomRight);
 
             if (!first.hit) {
                 return second;
@@ -86,12 +86,12 @@ namespace gui {
             (_selectedTileX >= width || _selectedTileY >= height)) {
             _selection = Selection::None;
         }
-        if (!IsMouseButtonPressed(MOUSE_BUTTON_LEFT) ||
+        if (!raylib::Mouse::IsButtonPressed(MOUSE_BUTTON_LEFT) ||
             _isMouseOverLogInterface()) {
             return;
         }
 
-        const Vector2 mousePosition = GetMousePosition();
+        const Vector2 mousePosition = raylib::Mouse::GetPosition();
         float closestPlayerDistance =
             playerSelectionRadius * playerSelectionRadius;
         std::optional<int> closestPlayerId;
@@ -112,7 +112,7 @@ namespace gui {
             if (!isInFrontOfCamera(_camera, position)) {
                 continue;
             }
-            const Vector2 screenPosition = GetWorldToScreen(position, _camera);
+            const Vector2 screenPosition = _camera.GetWorldToScreen(position);
             const float distanceX = mousePosition.x - screenPosition.x;
             const float distanceY = mousePosition.y - screenPosition.y;
             const float squaredDistance =
@@ -129,7 +129,7 @@ namespace gui {
             return;
         }
 
-        const Ray ray = GetMouseRay(mousePosition, _camera);
+        const raylib::Ray ray = _camera.GetMouseRay(mousePosition);
         float closestTileDistance = 0.0F;
         int tileX = 0;
         int tileY = 0;
@@ -138,7 +138,7 @@ namespace gui {
 
         for (int y = 0; y < height; ++y) {
             for (int x = 0; x < width; ++x) {
-                const RayCollision collision = getTileCollision(
+                const raylib::RayCollision collision = getTileCollision(
                     ray, getTileSurface(x, y, width, height, morph));
 
                 if (!collision.hit ||
@@ -213,25 +213,25 @@ namespace gui {
         const int panelHeight =
             selectionPanelPadding * 2 + selectionPanelTitleSize +
             static_cast<int>(lines.size()) * selectionPanelLineHeight;
-        const Rectangle panel = {
-            .x = static_cast<float>(_logsVisible ? selectionPanelMargin
-                                                 : GetScreenWidth() -
-                                                       selectionPanelWidth -
-                                                       selectionPanelMargin),
-            .y = static_cast<float>(_logsVisible ? 138 : selectionPanelMargin),
-            .width = static_cast<float>(selectionPanelWidth),
-            .height = static_cast<float>(panelHeight)};
+        const raylib::Rectangle panel(
+            static_cast<float>(_logsVisible
+                                   ? selectionPanelMargin
+                                   : _window.GetWidth() - selectionPanelWidth -
+                                         selectionPanelMargin),
+            static_cast<float>(_logsVisible ? 138 : selectionPanelMargin),
+            static_cast<float>(selectionPanelWidth),
+            static_cast<float>(panelHeight));
         int textY = static_cast<int>(panel.y) + selectionPanelPadding;
 
-        DrawRectangleRec(panel, selectionPanelColor);
-        DrawText(title.c_str(),
-                 static_cast<int>(panel.x) + selectionPanelPadding, textY,
-                 selectionPanelTitleSize, selectionTitleColor);
+        panel.Draw(selectionPanelColor);
+        raylib::Text::Draw(title,
+                           static_cast<int>(panel.x) + selectionPanelPadding,
+                           textY, selectionPanelTitleSize, selectionTitleColor);
         textY += selectionPanelTitleSize + selectionPanelPadding / 2;
         for (const std::string &line : lines) {
-            DrawText(line.c_str(),
-                     static_cast<int>(panel.x) + selectionPanelPadding, textY,
-                     selectionPanelTextSize, hudSecondaryColor);
+            raylib::Text::Draw(
+                line, static_cast<int>(panel.x) + selectionPanelPadding, textY,
+                selectionPanelTextSize, hudSecondaryColor);
             textY += selectionPanelLineHeight;
         }
     }

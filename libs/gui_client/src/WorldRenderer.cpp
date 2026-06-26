@@ -16,8 +16,7 @@ namespace gui {
                   CAMERA_PERSPECTIVE),
           _randomGenerator(std::random_device{}())
     {
-        SetTraceLogLevel(LOG_WARNING);
-        SetTargetFPS(targetFrameRate);
+        _window.SetTargetFPS(targetFrameRate);
         rlDisableBackfaceCulling();
         _loadAudio();
         _loadWorldShader();
@@ -30,9 +29,6 @@ namespace gui {
     WorldRenderer::~WorldRenderer()
     {
         _unloadAudio();
-        if (_playerAnimations != nullptr) {
-            UnloadModelAnimations(_playerAnimations, _playerAnimationCount);
-        }
     }
 
     bool WorldRenderer::shouldClose() const
@@ -44,7 +40,7 @@ namespace gui {
     {
         const int width = state.width > 0 ? state.width : fallbackMapWidth;
         const int height = state.height > 0 ? state.height : fallbackMapHeight;
-        const float deltaTime = GetFrameTime();
+        const float deltaTime = _window.GetFrameTime();
         const float morph = smoothStep(_donutFactor);
         const float worldSpan =
             lerpFloat(getFlatWorldSpan(width, height),
@@ -57,8 +53,8 @@ namespace gui {
         _updateWorldShader();
         _updateLogs(state);
 
-        BeginDrawing();
-        ClearBackground(backgroundColor);
+        _window.BeginDrawing();
+        _window.ClearBackground(backgroundColor);
         _camera.BeginMode();
         _drawSkybox(worldSpan);
         _worldShader.BeginMode();
@@ -70,7 +66,7 @@ namespace gui {
         _drawHud(state, width, height);
         _drawSelectionInfo(state, width, height);
         _drawLogs(state);
-        EndDrawing();
+        _window.EndDrawing();
     }
 
 } // namespace gui

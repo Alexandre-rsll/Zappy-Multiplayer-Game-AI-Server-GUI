@@ -76,6 +76,8 @@ namespace gui {
                 renderState.moveElapsed = 0.0F;
                 renderState.targetTileX = x;
                 renderState.targetTileY = y;
+                renderState.jumpAnimationTime = getAnimationDuration(
+                    _playerAnimations, _playerJumpAnimationIndex);
                 renderState.moving = true;
             }
             if (renderState.moving) {
@@ -98,16 +100,20 @@ namespace gui {
             }
             renderState.turnAnimationTime =
                 std::max(0.0F, renderState.turnAnimationTime - deltaTime);
+            renderState.jumpAnimationTime =
+                std::max(0.0F, renderState.jumpAnimationTime - deltaTime);
             renderState.broadcastElapsed =
                 std::max(0.0F, renderState.broadcastElapsed - deltaTime);
             const bool isTurning =
                 isEvolving || renderState.turnAnimationTime > 0.0F ||
                 std::abs(shortestAngleDelta(renderState.yaw, targetYaw)) >
                     playerTurnAnimationThreshold;
+            const bool isJumping =
+                renderState.moving || renderState.jumpAnimationTime > 0.0F;
             const PlayerAnimation nextAnimation =
-                renderState.moving ? PlayerAnimation::Jump
-                                   : (isTurning ? PlayerAnimation::Turn
-                                                : PlayerAnimation::Idle);
+                isJumping ? PlayerAnimation::Jump
+                          : (isTurning ? PlayerAnimation::Turn
+                                       : PlayerAnimation::Idle);
 
             if (renderState.animation != nextAnimation) {
                 renderState.animation = nextAnimation;
@@ -145,13 +151,13 @@ namespace gui {
             default:
                 break;
             }
-            if (_playerAnimations != nullptr && animationIndex >= 0) {
-                const ModelAnimation &animation =
-                    _playerAnimations[animationIndex];
+            if (!_playerAnimations.empty() && animationIndex >= 0) {
+                const raylib::ModelAnimation &animation = _playerAnimations.at(
+                    static_cast<std::size_t>(animationIndex));
                 const int frame = static_cast<int>(renderState.animationFrame) %
-                                  std::max(animation.frameCount, 1);
+                                  std::max(animation.GetFrameCount(), 1);
 
-                UpdateModelAnimation(*_playerModel, animation, frame);
+                _playerModel->UpdateAnimation(animation, frame);
             }
             drawModelWithTransform(
                 *_playerModel,
@@ -176,13 +182,13 @@ namespace gui {
             const Vector3 labelPosition = offsetOnSurface(
                 surface, 0.0F, 0.0F, playerBroadcastLabelOffset);
             const Vector2 screenPosition =
-                GetWorldToScreen(labelPosition, _camera);
+                _camera.GetWorldToScreen(labelPosition);
             const std::string message =
                 "#" + std::to_string(id) + ": " +
                 truncateText(renderState.broadcastMessage,
                              broadcastMessageCharacterLimit);
-            const int textWidth =
-                MeasureText(message.c_str(), broadcastTextSize);
+            const raylib::Text broadcastText(message, broadcastTextSize);
+            const int textWidth = broadcastText.Measure();
             const float alpha =
                 renderState.broadcastElapsed / broadcastDisplayDuration;
             const Color background = {
@@ -200,12 +206,12 @@ namespace gui {
             const int textY =
                 static_cast<int>(screenPosition.y) - broadcastTextSize;
 
-            DrawRectangle(textX - broadcastLabelPadding, textY - 2,
-                          textWidth + (broadcastLabelPadding * 2),
-                          broadcastTextSize + broadcastLabelPadding,
-                          background);
-            DrawText(message.c_str(), textX, textY, broadcastTextSize,
-                     textColor);
+            raylib::Rectangle(textX - broadcastLabelPadding, textY - 2,
+                              textWidth + (broadcastLabelPadding * 2),
+                              broadcastTextSize + broadcastLabelPadding)
+                .Draw(background);
+            raylib::Text::Draw(message, textX, textY, broadcastTextSize,
+                               textColor);
         }
     }
 

@@ -60,6 +60,7 @@ namespace gui {
             int level = 0;
             float animationFrame = 0.0F;
             float turnAnimationTime = 0.0F;
+            float jumpAnimationTime = 0.0F;
             float broadcastElapsed = 0.0F;
             std::size_t broadcastVersion = 0;
             std::string broadcastMessage;
@@ -82,7 +83,7 @@ namespace gui {
         std::optional<raylib::Music> _evolutionMusic;
         std::optional<raylib::Model> _skyboxSphere;
         std::optional<raylib::Model> _playerModel;
-        ModelAnimation *_playerAnimations = nullptr;
+        std::vector<raylib::ModelAnimation> _playerAnimations;
         std::array<std::optional<raylib::Model>, resourceCount> _resourceModels;
         std::vector<raylib::Texture2D> _grassTextures;
         std::vector<std::size_t> _tileTextureIndices;
@@ -96,7 +97,6 @@ namespace gui {
         float _orbitPitch = baseOrbitPitch;
         float _orbitDistance = 0.0F;
         std::unordered_map<int, PlayerRenderState> _playerStates;
-        int _playerAnimationCount = 0;
         int _playerIdleAnimationIndex = -1;
         int _playerJumpAnimationIndex = -1;
         int _playerTurnAnimationIndex = -1;

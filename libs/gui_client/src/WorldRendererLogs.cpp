@@ -27,27 +27,28 @@ namespace gui {
         constexpr Color logTitleColor = {
             .r = 255, .g = 236, .b = 158, .a = 255};
 
-        [[nodiscard]] Rectangle getLogButtonBounds()
+        [[nodiscard]] raylib::Rectangle
+        getLogButtonBounds(const int screenWidth)
         {
-            return {.x = static_cast<float>(GetScreenWidth() - logButtonWidth -
-                                            logButtonMargin),
-                    .y = static_cast<float>(logButtonMargin),
-                    .width = static_cast<float>(logButtonWidth),
-                    .height = static_cast<float>(logButtonHeight)};
+            return {static_cast<float>(screenWidth - logButtonWidth -
+                                       logButtonMargin),
+                    static_cast<float>(logButtonMargin),
+                    static_cast<float>(logButtonWidth),
+                    static_cast<float>(logButtonHeight)};
         }
 
-        [[nodiscard]] Rectangle getLogPanelBounds()
+        [[nodiscard]] raylib::Rectangle
+        getLogPanelBounds(const int screenWidth, const int screenHeight)
         {
-            return {.x = static_cast<float>(GetScreenWidth() - logPanelWidth -
-                                            logButtonMargin),
-                    .y = static_cast<float>(logPanelTop),
-                    .width = static_cast<float>(logPanelWidth),
-                    .height =
-                        static_cast<float>(GetScreenHeight() - logPanelTop -
-                                           logPanelBottomMargin)};
+            return {static_cast<float>(screenWidth - logPanelWidth -
+                                       logButtonMargin),
+                    static_cast<float>(logPanelTop),
+                    static_cast<float>(logPanelWidth),
+                    static_cast<float>(screenHeight - logPanelTop -
+                                       logPanelBottomMargin)};
         }
 
-        [[nodiscard]] int getVisibleLogCount(const Rectangle panel)
+        [[nodiscard]] int getVisibleLogCount(const raylib::Rectangle &panel)
         {
             const int contentHeight = static_cast<int>(panel.height) -
                                       (logPanelPadding * 2) - logTitleSize;
@@ -58,11 +59,13 @@ namespace gui {
 
     void WorldRenderer::_updateLogs(const GameState &state)
     {
-        const Vector2 mousePosition = GetMousePosition();
-        const Rectangle button = getLogButtonBounds();
+        const Vector2 mousePosition = raylib::Mouse::GetPosition();
+        const int screenWidth = _window.GetWidth();
+        const int screenHeight = _window.GetHeight();
+        const raylib::Rectangle button = getLogButtonBounds(screenWidth);
 
-        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
-            CheckCollisionPointRec(mousePosition, button)) {
+        if (raylib::Mouse::IsButtonPressed(MOUSE_BUTTON_LEFT) &&
+            button.CheckCollision(mousePosition)) {
             _logsVisible = !_logsVisible;
         }
         if (!_logsVisible) {
@@ -70,13 +73,14 @@ namespace gui {
             return;
         }
 
-        const Rectangle panel = getLogPanelBounds();
+        const raylib::Rectangle panel =
+            getLogPanelBounds(screenWidth, screenHeight);
         const int visibleLogCount = getVisibleLogCount(panel);
         const int maximumScroll =
             std::max(0, static_cast<int>(state.logs.size()) - visibleLogCount);
 
-        if (CheckCollisionPointRec(mousePosition, panel)) {
-            const int scroll = static_cast<int>(GetMouseWheelMove());
+        if (panel.CheckCollision(mousePosition)) {
+            const int scroll = static_cast<int>(raylib::Mouse::GetWheelMove());
 
             _logScrollOffset = std::clamp(
                 _logScrollOffset + (scroll * logScrollStep), 0, maximumScroll);
@@ -87,28 +91,34 @@ namespace gui {
 
     bool WorldRenderer::_isMouseOverLogInterface() const
     {
-        const Vector2 mousePosition = GetMousePosition();
+        const Vector2 mousePosition = raylib::Mouse::GetPosition();
+        const int screenWidth = _window.GetWidth();
+        const int screenHeight = _window.GetHeight();
 
-        return CheckCollisionPointRec(mousePosition, getLogButtonBounds()) ||
-               (_logsVisible &&
-                CheckCollisionPointRec(mousePosition, getLogPanelBounds()));
+        return getLogButtonBounds(screenWidth).CheckCollision(mousePosition) ||
+               (_logsVisible && getLogPanelBounds(screenWidth, screenHeight)
+                                    .CheckCollision(mousePosition));
     }
 
     void WorldRenderer::_drawLogs(const GameState &state) const
     {
-        const Rectangle button = getLogButtonBounds();
+        const int screenWidth = _window.GetWidth();
+        const int screenHeight = _window.GetHeight();
+        const raylib::Rectangle button = getLogButtonBounds(screenWidth);
         const Color buttonColor =
             _logsVisible ? logButtonActiveColor : logButtonColor;
 
-        DrawRectangleRec(button, buttonColor);
-        DrawText("Logs", static_cast<int>(button.x) + 14,
-                 static_cast<int>(button.y) + 8, logTextSize, RAYWHITE);
+        button.Draw(buttonColor);
+        raylib::Text::Draw("Logs", static_cast<int>(button.x) + 14,
+                           static_cast<int>(button.y) + 8, logTextSize,
+                           RAYWHITE);
 
         if (!_logsVisible) {
             return;
         }
 
-        const Rectangle panel = getLogPanelBounds();
+        const raylib::Rectangle panel =
+            getLogPanelBounds(screenWidth, screenHeight);
         const int visibleLogCount = getVisibleLogCount(panel);
         const int maximumScroll =
             std::max(0, static_cast<int>(state.logs.size()) - visibleLogCount);
@@ -119,16 +129,18 @@ namespace gui {
                                      firstLog + visibleLogCount);
         int textY = static_cast<int>(panel.y) + logPanelPadding;
 
-        DrawRectangleRec(panel, logPanelColor);
-        DrawText("Protocol logs", static_cast<int>(panel.x) + logPanelPadding,
-                 textY, logTitleSize, logTitleColor);
+        panel.Draw(logPanelColor);
+        raylib::Text::Draw("Protocol logs",
+                           static_cast<int>(panel.x) + logPanelPadding, textY,
+                           logTitleSize, logTitleColor);
         textY += logTitleSize + logPanelPadding;
         for (int index = firstLog; index < lastLog; ++index) {
             const std::string line = truncateText(
                 state.logs.at(static_cast<std::size_t>(index)), 42);
 
-            DrawText(line.c_str(), static_cast<int>(panel.x) + logPanelPadding,
-                     textY, logTextSize, hudSecondaryColor);
+            raylib::Text::Draw(line,
+                               static_cast<int>(panel.x) + logPanelPadding,
+                               textY, logTextSize, hudSecondaryColor);
             textY += logLineHeight;
         }
     }

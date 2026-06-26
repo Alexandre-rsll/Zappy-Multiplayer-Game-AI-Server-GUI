@@ -198,18 +198,18 @@ namespace gui {
             "Teams " + std::to_string(state.teams.size()) + "  Players " +
             std::to_string(state.players.size());
 
-        DrawRectangleRec(hudBounds, hudBackgroundColor);
-        DrawText(title.c_str(), hudLeft, hudTitleY, hudTitleSize, RAYWHITE);
-        DrawText(mapText.c_str(), hudLeft, hudMapY, hudTextSize,
-                 hudSecondaryColor);
-        DrawText(modeText.c_str(), hudLeft, hudModeY, hudTextSize,
-                 hudModeColor);
-        DrawText(teamsText.c_str(), hudLeft, hudTeamsY, hudTextSize,
-                 hudSecondaryColor);
+        raylib::Rectangle(hudBounds).Draw(hudBackgroundColor);
+        raylib::Text::Draw(title, hudLeft, hudTitleY, hudTitleSize, RAYWHITE);
+        raylib::Text::Draw(mapText, hudLeft, hudMapY, hudTextSize,
+                           hudSecondaryColor);
+        raylib::Text::Draw(modeText, hudLeft, hudModeY, hudTextSize,
+                           hudModeColor);
+        raylib::Text::Draw(teamsText, hudLeft, hudTeamsY, hudTextSize,
+                           hudSecondaryColor);
 
         if (!state.lastServerMessage.empty()) {
-            DrawText(state.lastServerMessage.c_str(), hudMessageX, hudTitleY,
-                     hudTextSize, hudMessageColor);
+            raylib::Text::Draw(state.lastServerMessage, hudMessageX, hudTitleY,
+                               hudTextSize, hudMessageColor);
         }
     }
 

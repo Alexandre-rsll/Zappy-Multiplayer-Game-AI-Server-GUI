@@ -7,6 +7,8 @@
 
 #include "WorldRendererInternals.hpp"
 
+#include <iostream>
+
 namespace gui {
 
     void WorldRenderer::_loadAudio()
@@ -105,11 +107,11 @@ namespace gui {
             assetsPath() / "textures" / "skybox.jpeg";
 
         _skyboxTexture = raylib::Texture2D(skyboxTexturePath.string());
-        SetTextureFilter(_skyboxTexture, TEXTURE_FILTER_BILINEAR);
-        SetTextureWrap(_skyboxTexture, TEXTURE_WRAP_REPEAT);
+        _skyboxTexture.SetFilter(TEXTURE_FILTER_BILINEAR);
+        _skyboxTexture.SetWrap(TEXTURE_WRAP_REPEAT);
         _skyboxSphere.emplace(buildSkyboxMesh());
-        SetMaterialTexture(&_skyboxSphere->materials[0], MATERIAL_MAP_DIFFUSE,
-                           _skyboxTexture);
+        _skyboxTexture.SetMaterial(&_skyboxSphere->materials[0],
+                                   MATERIAL_MAP_DIFFUSE);
     }
 
     void WorldRenderer::_updateWorldShader()
@@ -146,8 +148,8 @@ namespace gui {
                 continue;
             }
             _grassTextures.emplace_back(texturePath.string());
-            SetTextureFilter(_grassTextures.back(), TEXTURE_FILTER_POINT);
-            SetTextureWrap(_grassTextures.back(), TEXTURE_WRAP_CLAMP);
+            _grassTextures.back().SetFilter(TEXTURE_FILTER_POINT);
+            _grassTextures.back().SetWrap(TEXTURE_WRAP_CLAMP);
         }
         if (_grassTextures.empty()) {
             throw std::runtime_error("No grass texture found in " +
@@ -182,14 +184,18 @@ namespace gui {
             assetsPath() / "objects" / "slime.gltf";
 
         _playerModel.emplace(playerModelPath.string());
-        _playerAnimations = LoadModelAnimations(
-            playerModelPath.string().c_str(), &_playerAnimationCount);
-        _playerIdleAnimationIndex = findAnimationIndex(
-            _playerAnimations, _playerAnimationCount, "idle");
-        _playerJumpAnimationIndex = findAnimationIndex(
-            _playerAnimations, _playerAnimationCount, "jump");
-        _playerTurnAnimationIndex = findAnimationIndex(
-            _playerAnimations, _playerAnimationCount, "turn");
+        _playerAnimations =
+            raylib::ModelAnimation::Load(playerModelPath.string());
+        _playerIdleAnimationIndex =
+            findAnimationIndex(_playerAnimations, "idle");
+        _playerJumpAnimationIndex =
+            findAnimationIndex(_playerAnimations, "jump");
+        _playerTurnAnimationIndex =
+            findAnimationIndex(_playerAnimations, "turn");
+        std::cout << "animation " << _playerIdleAnimationIndex << std::endl;
+        std::cout << "animation " << _playerJumpAnimationIndex << std::endl;
+        std::cout << "animation " << _playerTurnAnimationIndex << std::endl;
+        std::cout << "nininin " << _playerAnimations.size() << std::endl;
     }
 
     void WorldRenderer::_refreshTileTextures(const int width, const int height)

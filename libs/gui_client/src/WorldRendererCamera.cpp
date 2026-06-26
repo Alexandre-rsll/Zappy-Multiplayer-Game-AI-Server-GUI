@@ -28,26 +28,26 @@ namespace gui {
         if (_orbitDistance <= 0.0F) {
             _orbitDistance = worldSpan * initialDistanceFactor;
         }
-        if (IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) {
-            const Vector2 delta = GetMouseDelta();
+        if (raylib::Mouse::IsButtonDown(MOUSE_BUTTON_RIGHT)) {
+            const Vector2 delta = raylib::Mouse::GetDelta();
 
             _orbitYaw -= delta.x * mouseOrbitSensitivity;
             _orbitPitch += delta.y * mouseOrbitSensitivity;
         }
-        if (IsKeyDown(KEY_LEFT)) {
+        if (raylib::Keyboard::IsKeyDown(KEY_LEFT)) {
             _orbitYaw += keyboardSpeed;
         }
-        if (IsKeyDown(KEY_RIGHT)) {
+        if (raylib::Keyboard::IsKeyDown(KEY_RIGHT)) {
             _orbitYaw -= keyboardSpeed;
         }
-        if (IsKeyDown(KEY_UP)) {
+        if (raylib::Keyboard::IsKeyDown(KEY_UP)) {
             _orbitPitch += keyboardSpeed;
         }
-        if (IsKeyDown(KEY_DOWN)) {
+        if (raylib::Keyboard::IsKeyDown(KEY_DOWN)) {
             _orbitPitch -= keyboardSpeed;
         }
         if (!_isMouseOverLogInterface()) {
-            _orbitDistance -= GetMouseWheelMove() * zoomStep;
+            _orbitDistance -= raylib::Mouse::GetWheelMove() * zoomStep;
         }
         _orbitPitch = std::clamp(_orbitPitch, minOrbitPitch, maxOrbitPitch);
         _orbitDistance = std::clamp(_orbitDistance, minDistance, maxDistance);
@@ -65,7 +65,7 @@ namespace gui {
 
     void WorldRenderer::_updateTransition(const float deltaTime)
     {
-        if (IsKeyPressed(KEY_T)) {
+        if (raylib::Keyboard::IsKeyPressed(KEY_T)) {
             _donutMode = !_donutMode;
         }
 
