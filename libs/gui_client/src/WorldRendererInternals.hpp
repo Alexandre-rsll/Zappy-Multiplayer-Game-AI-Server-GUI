@@ -57,9 +57,9 @@ namespace gui {
         constexpr float playerModelScale = 1.68F;
         constexpr float playerSurfaceOffset = 0.28F;
         constexpr float eggModelScale = 0.50F;
-        constexpr float eggGroundClearance = -0.02F;
+        constexpr float eggGroundClearance = 0.02F;
         constexpr float playerModelYawOffset = -pi * 0.5F;
-        constexpr float playerTorusYawOffset = pi;
+        constexpr float playerTorusYawOffset = -pi * 0.5F;
         constexpr float playerTurnSpeed = 8.0F;
         constexpr float playerMoveDuration = 0.22F;
         constexpr float playerAnimationFrameRate = 1000.0F / 17.0F;
@@ -121,6 +121,13 @@ namespace gui {
         constexpr int hudMessageX = 330;
         constexpr int hudTitleSize = 22;
         constexpr int hudTextSize = 16;
+        constexpr int statisticsPanelWidth = 336;
+        constexpr int statisticsPanelHeight = 270;
+        constexpr int statisticsPanelMargin = 18;
+        constexpr int statisticsPanelPadding = 12;
+        constexpr int statisticsLineHeight = 16;
+        constexpr int statisticsTitleSize = 20;
+        constexpr int statisticsToggleSize = 26;
         constexpr std::array<std::string_view, resourceCount>
             resourceModelNames = {"food",     "linemate", "deraumere", "sibur",
                                   "mendiane", "phiras",   "thystame"};

@@ -343,6 +343,7 @@ namespace gui {
 
         stream >> rawId;
         _state.players.erase(_parseId(rawId));
+        ++_state.totalDeaths;
     }
 
     void GUIProtocolHandler::_handleEnw(std::istringstream &stream)

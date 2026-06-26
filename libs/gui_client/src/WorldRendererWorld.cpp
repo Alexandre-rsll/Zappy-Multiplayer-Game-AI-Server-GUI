@@ -240,4 +240,149 @@ namespace gui {
         }
     }
 
+    void WorldRenderer::_drawStatistics(const GameState &state) const
+    {
+        const int panelY = _window.GetHeight() - statisticsPanelHeight -
+                           statisticsPanelMargin;
+        const int toggleY = _statisticsVisible
+                                ? panelY + statisticsPanelPadding
+                                : _window.GetHeight() - statisticsToggleSize -
+                                      statisticsPanelMargin;
+        const raylib::Rectangle toggle(
+            static_cast<float>(statisticsPanelMargin + statisticsPanelWidth -
+                               statisticsToggleSize - statisticsPanelPadding),
+            static_cast<float>(toggleY),
+            static_cast<float>(statisticsToggleSize),
+            static_cast<float>(statisticsToggleSize));
+
+        if (!_statisticsVisible) {
+            toggle.Draw(hudBackgroundColor);
+            raylib::Text::Draw("+", static_cast<int>(toggle.x) + 8,
+                               static_cast<int>(toggle.y) + 3,
+                               hudTitleSize, hudSecondaryColor);
+            return;
+        }
+
+        std::array<int, playerLevelCount> playersByLevel{};
+        std::array<long long, resourceCount> mapResources{};
+        const raylib::Rectangle panel(
+            static_cast<float>(statisticsPanelMargin),
+            static_cast<float>(panelY),
+            static_cast<float>(statisticsPanelWidth),
+            static_cast<float>(statisticsPanelHeight));
+        int textY = panelY + statisticsPanelPadding;
+
+        for (const auto &[id, player] : state.players) {
+            static_cast<void>(id);
+            const int level = std::clamp(player.level, 1,
+                                         static_cast<int>(playerLevelCount));
+
+            ++playersByLevel.at(static_cast<std::size_t>(level - 1));
+        }
+        for (const Tile &tile : state.tiles) {
+            for (std::size_t index = 0; index < tile.resources.size();
+                 ++index) {
+                mapResources.at(index) += tile.resources.at(index);
+            }
+        }
+
+        panel.Draw(hudBackgroundColor);
+        raylib::Text::Draw("World statistics", statisticsPanelMargin +
+                                                statisticsPanelPadding,
+                           textY, statisticsTitleSize, hudModeColor);
+        toggle.Draw(hudBackgroundColor);
+        raylib::Text::Draw("x", static_cast<int>(toggle.x) + 8,
+                           static_cast<int>(toggle.y) + 3, hudTitleSize,
+                           hudSecondaryColor);
+        textY += statisticsTitleSize + 8;
+        raylib::Text::Draw(
+            "Alive: " + std::to_string(state.players.size()) +
+                "  Dead: " + std::to_string(state.totalDeaths),
+            statisticsPanelMargin + statisticsPanelPadding, textY, hudTextSize,
+            hudSecondaryColor);
+        textY += statisticsLineHeight + 8;
+        raylib::Text::Draw("Players by level",
+                           statisticsPanelMargin + statisticsPanelPadding,
+                           textY, hudTextSize, hudMessageColor);
+        textY += statisticsLineHeight;
+        for (std::size_t index = 0; index < playersByLevel.size(); ++index) {
+            const int column = static_cast<int>(index % 2);
+            const int row = static_cast<int>(index / 2);
+            const int textX = statisticsPanelMargin + statisticsPanelPadding +
+                              (column * 145);
+            const int levelY = textY + (row * statisticsLineHeight);
+
+            raylib::Text::Draw("L" + std::to_string(index + 1) + ": " +
+                                   std::to_string(playersByLevel.at(index)),
+                               textX, levelY, hudTextSize, hudSecondaryColor);
+        }
+        textY += statisticsLineHeight * 4 + 8;
+        raylib::Text::Draw("Map resources",
+                           statisticsPanelMargin + statisticsPanelPadding,
+                           textY, hudTextSize, hudMessageColor);
+        textY += statisticsLineHeight;
+        for (std::size_t index = 0; index < mapResources.size(); ++index) {
+            const int column = static_cast<int>(index % 2);
+            const int row = static_cast<int>(index / 2);
+            const int textX = statisticsPanelMargin + statisticsPanelPadding +
+                              (column * 165);
+            const int resourceY = textY + (row * statisticsLineHeight);
+
+            raylib::Text::Draw(
+                std::string(resourceModelNames.at(index)) + ": " +
+                    std::to_string(mapResources.at(index)),
+                textX, resourceY,
+                hudTextSize, hudSecondaryColor);
+        }
+    }
+
+    void WorldRenderer::_updateStatisticsMenu()
+    {
+        if (!raylib::Mouse::IsButtonPressed(MOUSE_BUTTON_LEFT)) {
+            return;
+        }
+
+        const int panelY = _window.GetHeight() - statisticsPanelHeight -
+                           statisticsPanelMargin;
+        const int toggleY = _statisticsVisible
+                                ? panelY + statisticsPanelPadding
+                                : _window.GetHeight() - statisticsToggleSize -
+                                      statisticsPanelMargin;
+        const raylib::Rectangle toggle(
+            static_cast<float>(statisticsPanelMargin + statisticsPanelWidth -
+                               statisticsToggleSize - statisticsPanelPadding),
+            static_cast<float>(toggleY),
+            static_cast<float>(statisticsToggleSize),
+            static_cast<float>(statisticsToggleSize));
+
+        if (toggle.CheckCollision(raylib::Mouse::GetPosition())) {
+            _statisticsVisible = !_statisticsVisible;
+        }
+    }
+
+    bool WorldRenderer::_isMouseOverStatisticsMenu() const
+    {
+        const int panelY = _window.GetHeight() - statisticsPanelHeight -
+                           statisticsPanelMargin;
+        const int toggleY = _statisticsVisible
+                                ? panelY + statisticsPanelPadding
+                                : _window.GetHeight() - statisticsToggleSize -
+                                      statisticsPanelMargin;
+        const raylib::Rectangle toggle(
+            static_cast<float>(statisticsPanelMargin + statisticsPanelWidth -
+                               statisticsToggleSize - statisticsPanelPadding),
+            static_cast<float>(toggleY),
+            static_cast<float>(statisticsToggleSize),
+            static_cast<float>(statisticsToggleSize));
+        const raylib::Rectangle panel(
+            static_cast<float>(statisticsPanelMargin),
+            static_cast<float>(panelY),
+            static_cast<float>(statisticsPanelWidth),
+            static_cast<float>(statisticsPanelHeight));
+        const Vector2 mousePosition = raylib::Mouse::GetPosition();
+
+        return toggle.CheckCollision(mousePosition) ||
+               (_statisticsVisible && panel.CheckCollision(mousePosition));
+    }
+
 } // namespace gui

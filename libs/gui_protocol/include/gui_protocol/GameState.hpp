@@ -52,6 +52,7 @@ namespace gui {
         int width = 0;
         int height = 0;
         int timeUnit = 0;
+        std::size_t totalDeaths = 0;
 
         std::string winningTeam;
         std::string lastServerMessage;

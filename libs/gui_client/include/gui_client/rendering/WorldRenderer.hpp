@@ -107,6 +107,7 @@ namespace gui {
         int _backgroundMusicIndex = -1;
         int _logScrollOffset = 0;
         bool _logsVisible = false;
+        bool _statisticsVisible = true;
         Selection _selection = Selection::None;
         int _selectedTileX = 0;
         int _selectedTileY = 0;
@@ -128,7 +129,9 @@ namespace gui {
         void _updateTransition(float deltaTime);
         void _updateSelection(const GameState &state, int width, int height);
         void _updateLogs(const GameState &state);
+        void _updateStatisticsMenu();
         [[nodiscard]] bool _isMouseOverLogInterface() const;
+        [[nodiscard]] bool _isMouseOverStatisticsMenu() const;
 
         void _drawWorld(const GameState &state, int width, int height,
                         float deltaTime);
@@ -141,6 +144,7 @@ namespace gui {
         void _drawTile(int x, int y, int width, int height,
                        const raylib::Texture2D &texture) const;
         void _drawHud(const GameState &state, int width, int height) const;
+        void _drawStatistics(const GameState &state) const;
         void _drawSelectionInfo(const GameState &state, int width,
                                 int height) const;
         void _drawBroadcastMessages(int width, int height) const;
