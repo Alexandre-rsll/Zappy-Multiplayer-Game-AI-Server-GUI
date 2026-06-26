@@ -211,8 +211,8 @@ namespace gui {
         }
         const std::filesystem::path animationPath =
             playerModelRoot / "slime_level1.gltf";
-        _playerAnimations = raylib::ModelAnimation::Load(
-            animationPath.string());
+        _playerAnimations =
+            raylib::ModelAnimation::Load(animationPath.string());
         _playerIdleAnimationIndex =
             findAnimationIndex(_playerAnimations, "idle");
         _playerJumpAnimationIndex =

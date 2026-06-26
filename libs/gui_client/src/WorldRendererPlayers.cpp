@@ -57,8 +57,8 @@ namespace gui {
                     renderState.level = player.level;
                     renderState.turnAnimationTime = playerTurnAnimationDuration;
                 }
-                renderState.yaw = smoothAngleTowards(renderState.yaw,
-                                                     targetYaw, deltaTime);
+                renderState.yaw =
+                    smoothAngleTowards(renderState.yaw, targetYaw, deltaTime);
                 if (renderState.broadcastVersion != player.broadcastVersion) {
                     renderState.broadcastVersion = player.broadcastVersion;
                     renderState.broadcastMessage = player.lastBroadcast;
@@ -70,16 +70,14 @@ namespace gui {
 
                 renderState.startX = renderState.visualX;
                 renderState.startY = renderState.visualY;
-                renderState.targetX =
-                    useWrappedMovement
-                        ? closestWrappedCoordinate(renderState.visualX, x,
-                                                   width)
-                        : static_cast<float>(x);
-                renderState.targetY =
-                    useWrappedMovement
-                        ? closestWrappedCoordinate(renderState.visualY, y,
-                                                   height)
-                        : static_cast<float>(y);
+                renderState.targetX = useWrappedMovement
+                                          ? closestWrappedCoordinate(
+                                                renderState.visualX, x, width)
+                                          : static_cast<float>(x);
+                renderState.targetY = useWrappedMovement
+                                          ? closestWrappedCoordinate(
+                                                renderState.visualY, y, height)
+                                          : static_cast<float>(y);
                 renderState.moveElapsed = 0.0F;
                 renderState.targetTileX = x;
                 renderState.targetTileY = y;
@@ -88,18 +86,15 @@ namespace gui {
                 renderState.moving = true;
             }
             if (renderState.moving) {
-                renderState.moveElapsed =
-                    std::min(renderState.moveElapsed + deltaTime,
-                             playerMoveDuration);
+                renderState.moveElapsed = std::min(
+                    renderState.moveElapsed + deltaTime, playerMoveDuration);
                 const float moveAmount =
                     smoothStep(renderState.moveElapsed / playerMoveDuration);
 
-                renderState.visualX =
-                    lerpFloat(renderState.startX, renderState.targetX,
-                              moveAmount);
-                renderState.visualY =
-                    lerpFloat(renderState.startY, renderState.targetY,
-                              moveAmount);
+                renderState.visualX = lerpFloat(
+                    renderState.startX, renderState.targetX, moveAmount);
+                renderState.visualY = lerpFloat(
+                    renderState.startY, renderState.targetY, moveAmount);
                 if (renderState.moveElapsed >= playerMoveDuration) {
                     renderState.visualX =
                         static_cast<float>(renderState.targetTileX);
@@ -110,16 +105,16 @@ namespace gui {
             }
             renderState.turnAnimationTime =
                 std::max(0.0F, renderState.turnAnimationTime - deltaTime);
-            renderState.jumpAnimationTime = std::max(
-                0.0F, renderState.jumpAnimationTime - deltaTime);
+            renderState.jumpAnimationTime =
+                std::max(0.0F, renderState.jumpAnimationTime - deltaTime);
             renderState.broadcastElapsed =
                 std::max(0.0F, renderState.broadcastElapsed - deltaTime);
             const bool isTurning =
                 isEvolving || renderState.turnAnimationTime > 0.0F ||
                 std::abs(shortestAngleDelta(renderState.yaw, targetYaw)) >
                     playerTurnAnimationThreshold;
-            const bool isJumping = renderState.moving ||
-                                   renderState.jumpAnimationTime > 0.0F;
+            const bool isJumping =
+                renderState.moving || renderState.jumpAnimationTime > 0.0F;
             const PlayerAnimation nextAnimation =
                 isJumping ? PlayerAnimation::Jump
                           : (isTurning ? PlayerAnimation::Turn
@@ -133,8 +128,7 @@ namespace gui {
                     deltaTime * playerAnimationFrameRate;
             }
             const TileSurface surface = getTileSurfaceAt(
-                renderState.visualX, renderState.visualY, width, height,
-                morph);
+                renderState.visualX, renderState.visualY, width, height, morph);
             const Vector3 position =
                 offsetOnSurface(surface, 0.0F, 0.0F, playerSurfaceOffset);
 
@@ -148,34 +142,32 @@ namespace gui {
             int animationIndex = _playerIdleAnimationIndex;
 
             switch (renderState.animation) {
-                case PlayerAnimation::Jump:
-                    animationIndex = _playerJumpAnimationIndex >= 0
-                                         ? _playerJumpAnimationIndex
-                                         : _playerIdleAnimationIndex;
-                    break;
-                case PlayerAnimation::Turn:
-                    animationIndex = _playerTurnAnimationIndex >= 0
-                                         ? _playerTurnAnimationIndex
-                                         : _playerIdleAnimationIndex;
-                    break;
-                case PlayerAnimation::Idle:
-                default:
-                    break;
+            case PlayerAnimation::Jump:
+                animationIndex = _playerJumpAnimationIndex >= 0
+                                     ? _playerJumpAnimationIndex
+                                     : _playerIdleAnimationIndex;
+                break;
+            case PlayerAnimation::Turn:
+                animationIndex = _playerTurnAnimationIndex >= 0
+                                     ? _playerTurnAnimationIndex
+                                     : _playerIdleAnimationIndex;
+                break;
+            case PlayerAnimation::Idle:
+            default:
+                break;
             }
             if (!_playerAnimations.empty() && animationIndex >= 0) {
-                const raylib::ModelAnimation &animation =
-                    _playerAnimations.at(static_cast<std::size_t>(animationIndex));
-                const int frame =
-                    static_cast<int>(renderState.animationFrame) %
-                    std::max(animation.GetFrameCount(), 1);
+                const raylib::ModelAnimation &animation = _playerAnimations.at(
+                    static_cast<std::size_t>(animationIndex));
+                const int frame = static_cast<int>(renderState.animationFrame) %
+                                  std::max(animation.GetFrameCount(), 1);
 
                 playerModel.UpdateAnimation(animation, frame);
             }
             drawModelWithTransform(
                 playerModel,
                 buildPlayerTransform(surface, position,
-                                     renderState.yaw +
-                                         playerModelYawOffset +
+                                     renderState.yaw + playerModelYawOffset +
                                          (playerTorusYawOffset * morph)));
         }
     }
@@ -191,33 +183,33 @@ namespace gui {
                 continue;
             }
             const TileSurface surface = getTileSurfaceAt(
-                renderState.visualX, renderState.visualY, width, height,
-                morph);
+                renderState.visualX, renderState.visualY, width, height, morph);
             const Vector3 labelPosition = offsetOnSurface(
                 surface, 0.0F, 0.0F, playerBroadcastLabelOffset);
-            const Vector2 screenPosition = _camera.GetWorldToScreen(labelPosition);
+            const Vector2 screenPosition =
+                _camera.GetWorldToScreen(labelPosition);
             const std::string message =
                 "#" + std::to_string(id) + ": " +
                 truncateText(renderState.broadcastMessage,
                              broadcastMessageCharacterLimit);
             const raylib::Text broadcastText(message, broadcastTextSize);
             const int textWidth = broadcastText.Measure();
-            const float alpha = renderState.broadcastElapsed /
-                                broadcastDisplayDuration;
-            const Color background = {.r = 9,
-                                      .g = 14,
-                                      .b = 18,
-                                      .a = static_cast<unsigned char>(
-                                          190.0F * alpha)};
-            const Color textColor = {.r = 255,
-                                     .g = 247,
-                                     .b = 214,
-                                     .a = static_cast<unsigned char>(
-                                         255.0F * alpha)};
-            const int textX = static_cast<int>(screenPosition.x) -
-                              (textWidth / 2);
-            const int textY = static_cast<int>(screenPosition.y) -
-                              broadcastTextSize;
+            const float alpha =
+                renderState.broadcastElapsed / broadcastDisplayDuration;
+            const Color background = {
+                .r = 9,
+                .g = 14,
+                .b = 18,
+                .a = static_cast<unsigned char>(190.0F * alpha)};
+            const Color textColor = {
+                .r = 255,
+                .g = 247,
+                .b = 214,
+                .a = static_cast<unsigned char>(255.0F * alpha)};
+            const int textX =
+                static_cast<int>(screenPosition.x) - (textWidth / 2);
+            const int textY =
+                static_cast<int>(screenPosition.y) - broadcastTextSize;
 
             raylib::Rectangle(textX - broadcastLabelPadding, textY - 2,
                               textWidth + (broadcastLabelPadding * 2),

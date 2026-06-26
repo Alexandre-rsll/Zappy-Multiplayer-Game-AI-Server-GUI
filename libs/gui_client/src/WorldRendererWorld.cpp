@@ -41,8 +41,8 @@ namespace gui {
             const int y = wrapCoordinate(egg.y, height);
             const TileSurface surface =
                 getTileSurface(x, y, width, height, morph);
-            const Vector3 position = offsetOnSurface(
-                surface, 0.0F, 0.0F, _eggSurfaceOffset);
+            const Vector3 position =
+                offsetOnSurface(surface, 0.0F, 0.0F, _eggSurfaceOffset);
 
             _eggModel->Draw(position, rotationAxisForNormal(surface.normal),
                             rotationAngleForNormal(surface.normal),
@@ -235,15 +235,15 @@ namespace gui {
                            hudSecondaryColor);
 
         if (!state.lastServerMessage.empty()) {
-            raylib::Text::Draw(state.lastServerMessage, hudMessageX,
-                               hudTitleY, hudTextSize, hudMessageColor);
+            raylib::Text::Draw(state.lastServerMessage, hudMessageX, hudTitleY,
+                               hudTextSize, hudMessageColor);
         }
     }
 
     void WorldRenderer::_drawStatistics(const GameState &state) const
     {
-        const int panelY = _window.GetHeight() - statisticsPanelHeight -
-                           statisticsPanelMargin;
+        const int panelY =
+            _window.GetHeight() - statisticsPanelHeight - statisticsPanelMargin;
         const int toggleY = _statisticsVisible
                                 ? panelY + statisticsPanelPadding
                                 : _window.GetHeight() - statisticsToggleSize -
@@ -258,8 +258,8 @@ namespace gui {
         if (!_statisticsVisible) {
             toggle.Draw(hudBackgroundColor);
             raylib::Text::Draw("+", static_cast<int>(toggle.x) + 8,
-                               static_cast<int>(toggle.y) + 3,
-                               hudTitleSize, hudSecondaryColor);
+                               static_cast<int>(toggle.y) + 3, hudTitleSize,
+                               hudSecondaryColor);
             return;
         }
 
@@ -274,8 +274,8 @@ namespace gui {
 
         for (const auto &[id, player] : state.players) {
             static_cast<void>(id);
-            const int level = std::clamp(player.level, 1,
-                                         static_cast<int>(playerLevelCount));
+            const int level =
+                std::clamp(player.level, 1, static_cast<int>(playerLevelCount));
 
             ++playersByLevel.at(static_cast<std::size_t>(level - 1));
         }
@@ -287,19 +287,18 @@ namespace gui {
         }
 
         panel.Draw(hudBackgroundColor);
-        raylib::Text::Draw("World statistics", statisticsPanelMargin +
-                                                statisticsPanelPadding,
+        raylib::Text::Draw("World statistics",
+                           statisticsPanelMargin + statisticsPanelPadding,
                            textY, statisticsTitleSize, hudModeColor);
         toggle.Draw(hudBackgroundColor);
         raylib::Text::Draw("x", static_cast<int>(toggle.x) + 8,
                            static_cast<int>(toggle.y) + 3, hudTitleSize,
                            hudSecondaryColor);
         textY += statisticsTitleSize + 8;
-        raylib::Text::Draw(
-            "Alive: " + std::to_string(state.players.size()) +
-                "  Dead: " + std::to_string(state.totalDeaths),
-            statisticsPanelMargin + statisticsPanelPadding, textY, hudTextSize,
-            hudSecondaryColor);
+        raylib::Text::Draw("Alive: " + std::to_string(state.players.size()) +
+                               "  Dead: " + std::to_string(state.totalDeaths),
+                           statisticsPanelMargin + statisticsPanelPadding,
+                           textY, hudTextSize, hudSecondaryColor);
         textY += statisticsLineHeight + 8;
         raylib::Text::Draw("Players by level",
                            statisticsPanelMargin + statisticsPanelPadding,
@@ -308,8 +307,8 @@ namespace gui {
         for (std::size_t index = 0; index < playersByLevel.size(); ++index) {
             const int column = static_cast<int>(index % 2);
             const int row = static_cast<int>(index / 2);
-            const int textX = statisticsPanelMargin + statisticsPanelPadding +
-                              (column * 145);
+            const int textX =
+                statisticsPanelMargin + statisticsPanelPadding + (column * 145);
             const int levelY = textY + (row * statisticsLineHeight);
 
             raylib::Text::Draw("L" + std::to_string(index + 1) + ": " +
@@ -324,15 +323,14 @@ namespace gui {
         for (std::size_t index = 0; index < mapResources.size(); ++index) {
             const int column = static_cast<int>(index % 2);
             const int row = static_cast<int>(index / 2);
-            const int textX = statisticsPanelMargin + statisticsPanelPadding +
-                              (column * 165);
+            const int textX =
+                statisticsPanelMargin + statisticsPanelPadding + (column * 165);
             const int resourceY = textY + (row * statisticsLineHeight);
 
             raylib::Text::Draw(
                 std::string(resourceModelNames.at(index)) + ": " +
                     std::to_string(mapResources.at(index)),
-                textX, resourceY,
-                hudTextSize, hudSecondaryColor);
+                textX, resourceY, hudTextSize, hudSecondaryColor);
         }
     }
 
@@ -342,8 +340,8 @@ namespace gui {
             return;
         }
 
-        const int panelY = _window.GetHeight() - statisticsPanelHeight -
-                           statisticsPanelMargin;
+        const int panelY =
+            _window.GetHeight() - statisticsPanelHeight - statisticsPanelMargin;
         const int toggleY = _statisticsVisible
                                 ? panelY + statisticsPanelPadding
                                 : _window.GetHeight() - statisticsToggleSize -
@@ -362,8 +360,8 @@ namespace gui {
 
     bool WorldRenderer::_isMouseOverStatisticsMenu() const
     {
-        const int panelY = _window.GetHeight() - statisticsPanelHeight -
-                           statisticsPanelMargin;
+        const int panelY =
+            _window.GetHeight() - statisticsPanelHeight - statisticsPanelMargin;
         const int toggleY = _statisticsVisible
                                 ? panelY + statisticsPanelPadding
                                 : _window.GetHeight() - statisticsToggleSize -
