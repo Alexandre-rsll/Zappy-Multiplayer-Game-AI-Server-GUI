@@ -104,26 +104,22 @@ namespace gui {
             assetsPath() / "objects" / "slime.gltf";
 
         _playerModel.emplace(playerModelPath.string());
-        _playerAnimations =
-            LoadModelAnimations(playerModelPath.string().c_str(),
-                                &_playerAnimationCount);
-        _playerIdleAnimationIndex =
-            findAnimationIndex(_playerAnimations, _playerAnimationCount,
-                               "idle");
-        _playerJumpAnimationIndex =
-            findAnimationIndex(_playerAnimations, _playerAnimationCount,
-                               "jump");
-        _playerTurnAnimationIndex =
-            findAnimationIndex(_playerAnimations, _playerAnimationCount,
-                               "turn");
+        _playerAnimations = LoadModelAnimations(
+            playerModelPath.string().c_str(), &_playerAnimationCount);
+        _playerIdleAnimationIndex = findAnimationIndex(
+            _playerAnimations, _playerAnimationCount, "idle");
+        _playerJumpAnimationIndex = findAnimationIndex(
+            _playerAnimations, _playerAnimationCount, "jump");
+        _playerTurnAnimationIndex = findAnimationIndex(
+            _playerAnimations, _playerAnimationCount, "turn");
         std::cerr << "[GUI DEBUG] loaded player model: "
-                  << playerModelPath.string() << " meshes="
-                  << _playerModel->meshCount << " materials="
-                  << _playerModel->materialCount << " animations="
-                  << _playerAnimationCount << " idle="
-                  << _playerIdleAnimationIndex << " jump="
-                  << _playerJumpAnimationIndex << " turn="
-                  << _playerTurnAnimationIndex << '\n';
+                  << playerModelPath.string()
+                  << " meshes=" << _playerModel->meshCount
+                  << " materials=" << _playerModel->materialCount
+                  << " animations=" << _playerAnimationCount
+                  << " idle=" << _playerIdleAnimationIndex
+                  << " jump=" << _playerJumpAnimationIndex
+                  << " turn=" << _playerTurnAnimationIndex << '\n';
     }
 
     void WorldRenderer::_refreshTileTextures(const int width, const int height)
