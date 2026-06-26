@@ -51,6 +51,19 @@ class MentalMap:
             pos = ((self.x + dx) % self.width, (self.y + dy) % self.height)
             self.known_tiles[pos] = tile.objects
 
+    def nearest_known(self, resource: str) -> tuple[int, int] | None:
+        best: tuple[int, int] | None = None
+        best_dist = 0
+        for pos, objects in self.known_tiles.items():
+            if pos == (self.x, self.y) or resource not in objects:
+                continue
+            dist = abs(_axis_delta(self.x, pos[0], self.width)) + abs(
+                _axis_delta(self.y, pos[1], self.height)
+            )
+            if best is None or dist < best_dist:
+                best, best_dist = pos, dist
+        return best
+
 
 def _axis_delta(current: int, target: int, size: int) -> int:
     delta = (target - current) % size

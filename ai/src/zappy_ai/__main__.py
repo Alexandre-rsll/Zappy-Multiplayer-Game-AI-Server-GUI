@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import signal
 import sys
 
@@ -17,6 +18,8 @@ from zappy_ai.protocol import messages, parser
 _INVENTORY_POLL_INTERVAL = 5
 _CONNECT_NBR_POLL_INTERVAL = 11
 
+_READY_FD_ENV = "ZAPPY_AI_READY_FD"
+
 
 class ShutdownRequested(Exception):
     pass
@@ -24,6 +27,17 @@ class ShutdownRequested(Exception):
 
 def _on_sigterm(_signum: int, _frame: object) -> None:
     raise ShutdownRequested()
+
+
+def _signal_ready() -> None:
+    fd_str = os.environ.get(_READY_FD_ENV)
+    if fd_str is None:
+        return
+    try:
+        os.write(int(fd_str), b"READY\n")
+        os.close(int(fd_str))
+    except OSError:
+        pass
 
 
 def _do_handshake(
@@ -84,10 +98,15 @@ def main(argv: list[str] | None = None) -> int:
         print(f"zappy_ai: connection failed: {exc}", file=sys.stderr)
         conn.close()
         return 1
+    except (KeyboardInterrupt, ShutdownRequested):
+        log.debug("shutdown requested during handshake")
+        conn.close()
+        return 1
     log.debug(
         f"handshake complete: width={width} height={height} "
         f"client_num={client_num}"
     )
+    _signal_ready()
 
     queue = CommandQueue(is_terminal=messages.is_response_terminal)
     bot = BotState(conn, queue, log, width, height, client_num)
@@ -113,24 +132,39 @@ def main(argv: list[str] | None = None) -> int:
                     if isinstance(call, broadcast_codec.RecruitCall):
                         if call.level == bot.level:
                             bot.team_knowledge.note_recruit_call(
-                                bot, call.level, notification.direction
+                                bot,
+                                call.level,
+                                call.count,
+                                call.rally,
+                                notification.direction,
                             )
                 continue
 
-            if line == "Elevation underway" and queue.head_command() != "Incantation":
-                bot.frozen_by_incantation = True
-                log.debug("<- passive incantation start (not ours)")
-                continue
-            if bot.frozen_by_incantation:
-                bot.frozen_by_incantation = False
-                if line.startswith("Current level:"):
+            head = queue.head_command()
+            if line == "Elevation underway":
+                if head != "Incantation":
+                    bot.frozen_by_incantation = True
+                    log.debug("<- passive incantation start (not ours)")
+                    continue
+            elif line.startswith("Current level:"):
+                if head != "Incantation":
                     bot.level = int(line.split(":")[1].strip())
-                    log.debug(f"<- passive incantation succeeded, now level {bot.level}")
-                else:
-                    log.debug("<- passive incantation failed (not ours)")
+                    bot.frozen_by_incantation = False
+                    bot.last_look = None
+                    bot.depositing = False
+                    bot.leader_wait_ticks = 0
+                    log.debug(f"<- passive incantation -> level {bot.level}")
+                    continue
+            elif (
+                line == "ko"
+                and bot.frozen_by_incantation
+                and head != "Incantation"
+            ):
+                bot.frozen_by_incantation = False
                 bot.last_look = None
                 bot.depositing = False
                 bot.leader_wait_ticks = 0
+                log.debug("<- passive incantation failed (not ours)")
                 continue
 
             result = queue.feed_line(line)

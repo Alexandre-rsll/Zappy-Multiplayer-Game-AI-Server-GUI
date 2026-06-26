@@ -11,7 +11,17 @@ from zappy_ai.protocol.constants import ELEVATION_REQUIREMENTS
 def is_triggered(bot, config: LeaderConfig) -> bool:
     if bot.tick_count < bot.leader_cooldown_until:
         return False
-    return collector.stones_ready(bot)
+    if not collector.stones_ready(bot):
+        return False
+    return not _outclassed(bot, config)
+
+
+def _outclassed(bot, config: LeaderConfig) -> bool:
+    own_count = collector.tile_count(bot, "player")
+    rival_count = bot.team_knowledge.best_known_count(
+        bot.level, bot.tick_count, config.rival_call_max_age_ticks
+    )
+    return rival_count >= own_count + config.yield_margin
 
 
 def _ready_to_incant(bot) -> bool:
@@ -33,7 +43,15 @@ def _patience_exhausted(bot, config: LeaderConfig) -> bool:
 def _recruit_step(bot, config: LeaderConfig):
     bot.leader_wait_ticks += 1
     if bot.leader_wait_ticks % config.broadcast_interval_ticks == 0:
-        return actions.broadcast(broadcast_codec.encode_recruit(bot.level))(bot)
+        count = collector.tile_count(bot, "player")
+        requirement = ELEVATION_REQUIREMENTS.get(bot.level)
+        rally = (
+            requirement is not None
+            and requirement.players >= config.rally_min_players
+        )
+        return actions.broadcast(
+            broadcast_codec.encode_recruit(bot.level, count, rally)
+        )(bot)
     return actions.look(bot)
 
 
