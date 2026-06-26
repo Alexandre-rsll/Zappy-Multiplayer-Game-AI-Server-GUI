@@ -217,7 +217,7 @@ namespace gui {
                                  const int height) const
     {
         const char *mode = _donutMode ? "Donut" : "Flat";
-        constexpr std::string title = "Zappy GUI";
+        static constexpr std::string title = "Zappy GUI";
         const std::string mapText =
             "Map " + std::to_string(width) + "x" + std::to_string(height);
         const std::string modeText = std::string("Mode ") + mode;
