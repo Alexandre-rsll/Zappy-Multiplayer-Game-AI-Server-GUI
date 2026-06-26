@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from zappy_ai.config.roles_config import CollectorConfig
 from zappy_ai.decision import actions
-from zappy_ai.decision.behaviour_tree import Node, Status, condition, selector, sequence
-from zappy_ai.decision.navigation import navigate_towards, navigate_towards_position
+from zappy_ai.decision.behaviour_tree import Node, condition, selector, sequence
+from zappy_ai.decision.navigation import seek_resource
 from zappy_ai.protocol.constants import ELEVATION_REQUIREMENTS
 
 _TRACKED_RESOURCES = (
@@ -56,8 +56,7 @@ def _take_target(bot):
 
 
 def _seek_target(bot):
-    target = missing_resource(bot)
-    return navigate_towards(bot, lambda tile: target in tile.objects)
+    return seek_resource(bot, missing_resource(bot))
 
 
 def _resource_to_deposit(bot) -> str | None:
@@ -75,49 +74,89 @@ def _resource_to_deposit(bot) -> str | None:
     return None
 
 
-def _enter_or_continue_depositing(bot) -> bool:
-    if bot.depositing:
-        if bot.mental_map.position() == bot.deposit_position:
-            return True
-        bot.depositing = False
-    if missing_resource(bot) is None:
-        bot.depositing = True
-        bot.deposit_position = bot.mental_map.position()
-        return True
-    return False
+def _recruit_heading(bot, config: CollectorConfig) -> int | None:
+    return bot.team_knowledge.recruit_heading(
+        bot.level, bot.tick_count, config.recruit_call_max_age_ticks
+    )
 
 
-def _deposit_step(bot):
+def _step_towards_sound(bot, direction: int):
+    if direction in (1, 2, 8):
+        return actions.move_forward(bot)
+    if direction in (3, 4, 5):
+        return actions.turn_right(bot)
+    return actions.turn_left(bot)
+
+
+def _deposit_here_or_look(bot):
+    if bot.last_look is None:
+        return actions.look(bot)
     resource = _resource_to_deposit(bot)
     if resource is not None:
         return actions.set_down(resource)(bot)
     return actions.look(bot)
 
 
-def _has_fresh_recruit_call(bot, config: CollectorConfig) -> bool:
-    target = bot.team_knowledge.fresh_recruit_target(
-        bot.level, bot.tick_count, config.recruit_call_max_age_ticks
-    )
-    return target is not None
+def _waiting_at_rendezvous(bot, config: CollectorConfig) -> bool:
+    return _recruit_heading(bot, config) == 0
 
 
-def _respond_to_recruit_call(bot, config: CollectorConfig):
-    target = bot.team_knowledge.fresh_recruit_target(
+def _answering_rally(bot, config: CollectorConfig) -> bool:
+    return bot.team_knowledge.committed_is_rally(
         bot.level, bot.tick_count, config.recruit_call_max_age_ticks
     )
-    status = navigate_towards_position(bot, target)
-    if status is Status.FAILURE:
-        bot.team_knowledge.consume_recruit_call()
-    return status
+
+
+def _rally_step(bot, config: CollectorConfig):
+    heading = _recruit_heading(bot, config)
+    if heading is None or heading == 0:
+        return _deposit_here_or_look(bot)
+    bot.last_look = None
+    return _step_towards_sound(bot, heading)
+
+
+def _beaconing(bot, config: CollectorConfig) -> bool:
+    if _recruit_heading(bot, config) is not None:
+        bot.depositing = False
+        return False
+    pos = bot.mental_map.position()
+    if bot.depositing:
+        if bot.deposit_position == pos:
+            return True
+        bot.depositing = False
+    if missing_resource(bot) is None:
+        bot.depositing = True
+        bot.deposit_position = pos
+        return True
+    return False
+
+
+def _regroup_step(bot, config: CollectorConfig):
+    heading = _recruit_heading(bot, config)
+    if heading is not None and heading != 0:
+        bot.last_look = None
+        return _step_towards_sound(bot, heading)
+    return _deposit_here_or_look(bot)
 
 
 def build_tree(config: CollectorConfig) -> Node:
     return selector(
-        sequence(condition(_enter_or_continue_depositing), _deposit_step),
-        sequence(condition(_has_target_here), _take_target),
         sequence(
-            condition(lambda bot: _has_fresh_recruit_call(bot, config)),
-            lambda bot: _respond_to_recruit_call(bot, config),
+            condition(lambda bot: _waiting_at_rendezvous(bot, config)),
+            _deposit_here_or_look,
         ),
+        sequence(
+            condition(lambda bot: _answering_rally(bot, config)),
+            lambda bot: _rally_step(bot, config),
+        ),
+        sequence(
+            condition(lambda bot: _beaconing(bot, config)),
+            _deposit_here_or_look,
+        ),
+        sequence(
+            condition(lambda bot: missing_resource(bot) is None),
+            lambda bot: _regroup_step(bot, config),
+        ),
+        sequence(condition(_has_target_here), _take_target),
         _seek_target,
     )
