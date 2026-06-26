@@ -25,25 +25,24 @@ namespace gui {
         [[nodiscard]] const char *orientationName(const int orientation)
         {
             switch (orientation) {
-                case 1:
-                    return "North";
-                case 2:
-                    return "East";
-                case 3:
-                    return "South";
-                case 4:
-                    return "West";
-                default:
-                    return "Unknown";
+            case 1:
+                return "North";
+            case 2:
+                return "East";
+            case 3:
+                return "South";
+            case 4:
+                return "West";
+            default:
+                return "Unknown";
             }
         }
 
         [[nodiscard]] bool isInFrontOfCamera(const Camera3D &camera,
                                              const Vector3 position)
         {
-            const Vector3 cameraForward =
-                Vector3Normalize(Vector3Subtract(camera.target,
-                                                 camera.position));
+            const Vector3 cameraForward = Vector3Normalize(
+                Vector3Subtract(camera.target, camera.position));
             const Vector3 toPosition =
                 Vector3Subtract(position, camera.position);
 
@@ -51,7 +50,7 @@ namespace gui {
         }
 
         [[nodiscard]] RayCollision getTileCollision(const Ray ray,
-                                                     const TileSurface &surface)
+                                                    const TileSurface &surface)
         {
             const Vector3 bottomLeft = offsetOnSurface(
                 surface, -tileSelectionHalfSize, -tileSelectionHalfSize, 0.0F);
@@ -63,8 +62,8 @@ namespace gui {
                 surface, tileSelectionHalfSize, -tileSelectionHalfSize, 0.0F);
             const RayCollision first =
                 GetRayCollisionTriangle(ray, bottomLeft, topLeft, topRight);
-            const RayCollision second = GetRayCollisionTriangle(
-                ray, bottomLeft, topRight, bottomRight);
+            const RayCollision second =
+                GetRayCollisionTriangle(ray, bottomLeft, topRight, bottomRight);
 
             if (!first.hit) {
                 return second;
@@ -76,8 +75,8 @@ namespace gui {
         }
     } // namespace
 
-    void WorldRenderer::_updateSelection(const GameState &state, const int width,
-                                         const int height)
+    void WorldRenderer::_updateSelection(const GameState &state,
+                                         const int width, const int height)
     {
         if (_selection == Selection::Player &&
             !state.players.contains(_selectedPlayerId)) {
@@ -87,12 +86,14 @@ namespace gui {
             (_selectedTileX >= width || _selectedTileY >= height)) {
             _selection = Selection::None;
         }
-        if (!IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+        if (!IsMouseButtonPressed(MOUSE_BUTTON_LEFT) ||
+            _isMouseOverLogInterface()) {
             return;
         }
 
         const Vector2 mousePosition = GetMousePosition();
-        float closestPlayerDistance = playerSelectionRadius * playerSelectionRadius;
+        float closestPlayerDistance =
+            playerSelectionRadius * playerSelectionRadius;
         std::optional<int> closestPlayerId;
 
         for (const auto &entry : state.players) {
@@ -103,10 +104,10 @@ namespace gui {
                 continue;
             }
             const TileSurface surface = getTileSurfaceAt(
-                renderState->second.visualX, renderState->second.visualY,
-                width, height, smoothStep(_donutFactor));
-            const Vector3 position = offsetOnSurface(
-                surface, 0.0F, 0.0F, playerSurfaceOffset);
+                renderState->second.visualX, renderState->second.visualY, width,
+                height, smoothStep(_donutFactor));
+            const Vector3 position =
+                offsetOnSurface(surface, 0.0F, 0.0F, playerSurfaceOffset);
 
             if (!isInFrontOfCamera(_camera, position)) {
                 continue;
@@ -178,16 +179,18 @@ namespace gui {
             }
             title = "Player #" + std::to_string(player->second.id);
             lines.emplace_back("Team: " + player->second.teamName);
-            lines.emplace_back("Level: " + std::to_string(player->second.level));
+            lines.emplace_back("Level: " +
+                               std::to_string(player->second.level));
             lines.emplace_back("Position: " + std::to_string(player->second.x) +
                                ", " + std::to_string(player->second.y));
-            lines.emplace_back("Direction: " +
-                               std::string(orientationName(player->second.orientation)));
+            lines.emplace_back(
+                "Direction: " +
+                std::string(orientationName(player->second.orientation)));
             for (std::size_t index = 0; index < resourceModelNames.size();
                  ++index) {
-                lines.emplace_back(std::string(resourceModelNames.at(index)) +
-                                   ": " +
-                                   std::to_string(player->second.inventory.at(index)));
+                lines.emplace_back(
+                    std::string(resourceModelNames.at(index)) + ": " +
+                    std::to_string(player->second.inventory.at(index)));
             }
         } else {
             const std::size_t tileIndex = static_cast<std::size_t>(
@@ -200,32 +203,35 @@ namespace gui {
                     std::to_string(_selectedTileY);
             for (std::size_t index = 0; index < resourceModelNames.size();
                  ++index) {
-                lines.emplace_back(std::string(resourceModelNames.at(index)) +
-                                   ": " + std::to_string(
-                                              state.tiles.at(tileIndex)
-                                                  .resources.at(index)));
+                lines.emplace_back(
+                    std::string(resourceModelNames.at(index)) + ": " +
+                    std::to_string(
+                        state.tiles.at(tileIndex).resources.at(index)));
             }
         }
 
-        const int panelHeight = selectionPanelPadding * 2 +
-                                selectionPanelTitleSize +
-                                static_cast<int>(lines.size()) *
-                                    selectionPanelLineHeight;
+        const int panelHeight =
+            selectionPanelPadding * 2 + selectionPanelTitleSize +
+            static_cast<int>(lines.size()) * selectionPanelLineHeight;
         const Rectangle panel = {
-            .x = static_cast<float>(GetScreenWidth() - selectionPanelWidth -
-                                    selectionPanelMargin),
-            .y = static_cast<float>(selectionPanelMargin),
+            .x = static_cast<float>(_logsVisible ? selectionPanelMargin
+                                                 : GetScreenWidth() -
+                                                       selectionPanelWidth -
+                                                       selectionPanelMargin),
+            .y = static_cast<float>(_logsVisible ? 138 : selectionPanelMargin),
             .width = static_cast<float>(selectionPanelWidth),
             .height = static_cast<float>(panelHeight)};
         int textY = static_cast<int>(panel.y) + selectionPanelPadding;
 
         DrawRectangleRec(panel, selectionPanelColor);
-        DrawText(title.c_str(), static_cast<int>(panel.x) + selectionPanelPadding,
-                 textY, selectionPanelTitleSize, selectionTitleColor);
+        DrawText(title.c_str(),
+                 static_cast<int>(panel.x) + selectionPanelPadding, textY,
+                 selectionPanelTitleSize, selectionTitleColor);
         textY += selectionPanelTitleSize + selectionPanelPadding / 2;
         for (const std::string &line : lines) {
-            DrawText(line.c_str(), static_cast<int>(panel.x) + selectionPanelPadding,
-                     textY, selectionPanelTextSize, hudSecondaryColor);
+            DrawText(line.c_str(),
+                     static_cast<int>(panel.x) + selectionPanelPadding, textY,
+                     selectionPanelTextSize, hudSecondaryColor);
             textY += selectionPanelLineHeight;
         }
     }

@@ -63,6 +63,13 @@ namespace gui {
         constexpr float playerAnimationFrameRate = 24.0F;
         constexpr float playerTurnAnimationDuration = 0.45F;
         constexpr float playerTurnAnimationThreshold = 0.05F;
+        constexpr float broadcastDisplayDuration = 2.0F;
+        constexpr float broadcastWaveMinRadius = 0.2F;
+        constexpr float broadcastWaveMaxRadius = 1.6F;
+        constexpr float playerBroadcastLabelOffset = 1.35F;
+        constexpr int broadcastTextSize = 16;
+        constexpr int broadcastLabelPadding = 6;
+        constexpr std::size_t broadcastMessageCharacterLimit = 54;
         constexpr float backgroundMusicVolume = 0.35F;
         constexpr float evolutionMusicVolume = 0.70F;
         constexpr float playerEvolutionHaloOuterRadius = 0.95F;
@@ -419,6 +426,15 @@ namespace gui {
             return -1;
         }
 
+        [[nodiscard]] std::string truncateText(const std::string &text,
+                                               const std::size_t maximumLength)
+        {
+            if (text.size() <= maximumLength) {
+                return text;
+            }
+            return text.substr(0, maximumLength - 3) + "...";
+        }
+
         [[nodiscard]] bool isPlayerIncanting(const GameState &state,
                                              const int playerId)
         {
@@ -456,6 +472,28 @@ namespace gui {
         [[nodiscard]] float rotationAngleForNormal(const Vector3 normal)
         {
             return Vector3Angle(cameraUp, normal) * RAD2DEG;
+        }
+
+        void drawBroadcastWave(const TileSurface &surface,
+                               const float remainingTime)
+        {
+            const float progress =
+                1.0F - (remainingTime / broadcastDisplayDuration);
+            const float radius = lerpFloat(broadcastWaveMinRadius,
+                                           broadcastWaveMaxRadius, progress);
+            const Color waveColor = {
+                .r = 255,
+                .g = 232,
+                .b = 137,
+                .a = static_cast<unsigned char>(180.0F * (1.0F - progress))};
+            const Vector3 wavePosition = offsetOnSurface(
+                surface, 0.0F, 0.0F, playerSurfaceOffset * 0.5F);
+
+            rlSetBlendMode(RL_BLEND_ADDITIVE);
+            DrawCircle3D(wavePosition, radius,
+                         rotationAxisForNormal(surface.normal),
+                         rotationAngleForNormal(surface.normal), waveColor);
+            rlSetBlendMode(RL_BLEND_ALPHA);
         }
 
         [[nodiscard]] Mesh buildSkyboxMesh()

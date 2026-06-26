@@ -55,6 +55,7 @@ namespace gui {
         _updateTransition(deltaTime);
         _updateCamera(width, height, deltaTime);
         _updateWorldShader();
+        _updateLogs(state);
 
         BeginDrawing();
         ClearBackground(backgroundColor);
@@ -65,8 +66,10 @@ namespace gui {
         _worldShader.EndMode();
         _updateSelection(state, width, height);
         _camera.EndMode();
+        _drawBroadcastMessages(width, height);
         _drawHud(state, width, height);
         _drawSelectionInfo(state, width, height);
+        _drawLogs(state);
         EndDrawing();
     }
 

@@ -46,7 +46,9 @@ namespace gui {
         if (IsKeyDown(KEY_DOWN)) {
             _orbitPitch -= keyboardSpeed;
         }
-        _orbitDistance -= GetMouseWheelMove() * zoomStep;
+        if (!_isMouseOverLogInterface()) {
+            _orbitDistance -= GetMouseWheelMove() * zoomStep;
+        }
         _orbitPitch = std::clamp(_orbitPitch, minOrbitPitch, maxOrbitPitch);
         _orbitDistance = std::clamp(_orbitDistance, minDistance, maxDistance);
 

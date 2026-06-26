@@ -60,6 +60,9 @@ namespace gui {
             int level = 0;
             float animationFrame = 0.0F;
             float turnAnimationTime = 0.0F;
+            float broadcastElapsed = 0.0F;
+            std::size_t broadcastVersion = 0;
+            std::string broadcastMessage;
             PlayerAnimation animation = PlayerAnimation::Idle;
             bool moving = false;
         };
@@ -98,6 +101,8 @@ namespace gui {
         int _playerJumpAnimationIndex = -1;
         int _playerTurnAnimationIndex = -1;
         int _backgroundMusicIndex = -1;
+        int _logScrollOffset = 0;
+        bool _logsVisible = false;
         Selection _selection = Selection::None;
         int _selectedTileX = 0;
         int _selectedTileY = 0;
@@ -117,6 +122,8 @@ namespace gui {
         void _updateWorldShader();
         void _updateTransition(float deltaTime);
         void _updateSelection(const GameState &state, int width, int height);
+        void _updateLogs(const GameState &state);
+        [[nodiscard]] bool _isMouseOverLogInterface() const;
 
         void _drawWorld(const GameState &state, int width, int height,
                         float deltaTime);
@@ -130,6 +137,8 @@ namespace gui {
         void _drawHud(const GameState &state, int width, int height) const;
         void _drawSelectionInfo(const GameState &state, int width,
                                 int height) const;
+        void _drawBroadcastMessages(int width, int height) const;
+        void _drawLogs(const GameState &state) const;
     };
 
 } // namespace gui

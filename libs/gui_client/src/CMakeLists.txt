@@ -5,6 +5,7 @@ target_sources(${PROJECT_NAME} PRIVATE
         WorldRendererAssets.cpp
         WorldRendererCamera.cpp
         WorldRendererInteraction.cpp
+        WorldRendererLogs.cpp
         WorldRendererPlayers.cpp
         WorldRendererWorld.cpp
 )

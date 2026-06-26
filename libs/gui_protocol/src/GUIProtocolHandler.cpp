@@ -93,6 +93,8 @@ namespace gui {
 
         stream >> command;
 
+        _appendLog(command, line);
+
         const auto handler = _handlers.find(command);
 
         if (handler == _handlers.end()) {
@@ -102,6 +104,20 @@ namespace gui {
         }
 
         handler->second(stream);
+    }
+
+    void GUIProtocolHandler::_appendLog(const std::string &command,
+                                        const std::string &line)
+    {
+        if (command == "bct" || command == "ppo" || command == "plv" ||
+            command == "pin") {
+            return;
+        }
+
+        _state.logs.push_back(line);
+        if (_state.logs.size() > maxLogEntries) {
+            _state.logs.erase(_state.logs.begin());
+        }
     }
 
     void GUIProtocolHandler::_handleMsz(std::istringstream &stream)
@@ -250,7 +266,10 @@ namespace gui {
         const std::string message = _readRemainingMessage(stream);
 
         if (_state.players.contains(id)) {
-            _state.players.at(id).lastBroadcast = message;
+            Player &player = _state.players.at(id);
+
+            player.lastBroadcast = message;
+            ++player.broadcastVersion;
         }
 
         _state.lastServerMessage = message;

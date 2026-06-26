@@ -45,6 +45,8 @@ namespace gui {
                 renderState.targetTileX = x;
                 renderState.targetTileY = y;
                 renderState.level = player.level;
+                renderState.broadcastVersion = player.broadcastVersion;
+                renderState.broadcastMessage = player.lastBroadcast;
             } else {
                 if (renderState.level != player.level) {
                     renderState.level = player.level;
@@ -52,6 +54,11 @@ namespace gui {
                 }
                 renderState.yaw =
                     smoothAngleTowards(renderState.yaw, targetYaw, deltaTime);
+                if (renderState.broadcastVersion != player.broadcastVersion) {
+                    renderState.broadcastVersion = player.broadcastVersion;
+                    renderState.broadcastMessage = player.lastBroadcast;
+                    renderState.broadcastElapsed = broadcastDisplayDuration;
+                }
             }
             if (renderState.targetTileX != x || renderState.targetTileY != y) {
                 const bool useWrappedMovement = morph > 0.5F;
@@ -91,6 +98,8 @@ namespace gui {
             }
             renderState.turnAnimationTime =
                 std::max(0.0F, renderState.turnAnimationTime - deltaTime);
+            renderState.broadcastElapsed =
+                std::max(0.0F, renderState.broadcastElapsed - deltaTime);
             const bool isTurning =
                 isEvolving || renderState.turnAnimationTime > 0.0F ||
                 std::abs(shortestAngleDelta(renderState.yaw, targetYaw)) >
@@ -114,6 +123,9 @@ namespace gui {
 
             if (isEvolving) {
                 drawEvolutionHalo(position);
+            }
+            if (renderState.broadcastElapsed > 0.0F) {
+                drawBroadcastWave(surface, renderState.broadcastElapsed);
             }
 
             int animationIndex = _playerIdleAnimationIndex;
@@ -146,6 +158,54 @@ namespace gui {
                 buildPlayerTransform(surface, position,
                                      renderState.yaw + playerModelYawOffset +
                                          (playerTorusYawOffset * morph)));
+        }
+    }
+
+    void WorldRenderer::_drawBroadcastMessages(const int width,
+                                               const int height) const
+    {
+        const float morph = smoothStep(_donutFactor);
+
+        for (const auto &[id, renderState] : _playerStates) {
+            if (renderState.broadcastElapsed <= 0.0F ||
+                renderState.broadcastMessage.empty()) {
+                continue;
+            }
+            const TileSurface surface = getTileSurfaceAt(
+                renderState.visualX, renderState.visualY, width, height, morph);
+            const Vector3 labelPosition = offsetOnSurface(
+                surface, 0.0F, 0.0F, playerBroadcastLabelOffset);
+            const Vector2 screenPosition =
+                GetWorldToScreen(labelPosition, _camera);
+            const std::string message =
+                "#" + std::to_string(id) + ": " +
+                truncateText(renderState.broadcastMessage,
+                             broadcastMessageCharacterLimit);
+            const int textWidth =
+                MeasureText(message.c_str(), broadcastTextSize);
+            const float alpha =
+                renderState.broadcastElapsed / broadcastDisplayDuration;
+            const Color background = {
+                .r = 9,
+                .g = 14,
+                .b = 18,
+                .a = static_cast<unsigned char>(190.0F * alpha)};
+            const Color textColor = {
+                .r = 255,
+                .g = 247,
+                .b = 214,
+                .a = static_cast<unsigned char>(255.0F * alpha)};
+            const int textX =
+                static_cast<int>(screenPosition.x) - (textWidth / 2);
+            const int textY =
+                static_cast<int>(screenPosition.y) - broadcastTextSize;
+
+            DrawRectangle(textX - broadcastLabelPadding, textY - 2,
+                          textWidth + (broadcastLabelPadding * 2),
+                          broadcastTextSize + broadcastLabelPadding,
+                          background);
+            DrawText(message.c_str(), textX, textY, broadcastTextSize,
+                     textColor);
         }
     }
 
