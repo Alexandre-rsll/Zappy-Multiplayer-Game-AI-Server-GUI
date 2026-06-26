@@ -35,6 +35,8 @@ class BotState:
         self.depositing = False
         self.deposit_position: tuple[int, int] | None = None
         self.free_slots = client_num
+        self.forks_done = 0
+        self.seek_position: tuple[int, int] | None = None
         self.leader_wait_ticks = 0
         self.leader_cooldown_until = 0
         self.team_knowledge = TeamKnowledge()
