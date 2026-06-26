@@ -20,10 +20,8 @@ namespace gui {
         constexpr int logTextSize = 15;
         constexpr int logLineHeight = 19;
         constexpr int logScrollStep = 3;
-        constexpr Color logPanelColor = {
-            .r = 10, .g = 14, .b = 18, .a = 224};
-        constexpr Color logButtonColor = {
-            .r = 38, .g = 55, .b = 63, .a = 235};
+        constexpr Color logPanelColor = {.r = 10, .g = 14, .b = 18, .a = 224};
+        constexpr Color logButtonColor = {.r = 38, .g = 55, .b = 63, .a = 235};
         constexpr Color logButtonActiveColor = {
             .r = 92, .g = 119, .b = 87, .a = 245};
         constexpr Color logTitleColor = {
@@ -44,8 +42,9 @@ namespace gui {
                                             logButtonMargin),
                     .y = static_cast<float>(logPanelTop),
                     .width = static_cast<float>(logPanelWidth),
-                    .height = static_cast<float>(
-                        GetScreenHeight() - logPanelTop - logPanelBottomMargin)};
+                    .height =
+                        static_cast<float>(GetScreenHeight() - logPanelTop -
+                                           logPanelBottomMargin)};
         }
 
         [[nodiscard]] int getVisibleLogCount(const Rectangle panel)
@@ -73,8 +72,8 @@ namespace gui {
 
         const Rectangle panel = getLogPanelBounds();
         const int visibleLogCount = getVisibleLogCount(panel);
-        const int maximumScroll = std::max(
-            0, static_cast<int>(state.logs.size()) - visibleLogCount);
+        const int maximumScroll =
+            std::max(0, static_cast<int>(state.logs.size()) - visibleLogCount);
 
         if (CheckCollisionPointRec(mousePosition, panel)) {
             const int scroll = static_cast<int>(GetMouseWheelMove());
@@ -111,14 +110,13 @@ namespace gui {
 
         const Rectangle panel = getLogPanelBounds();
         const int visibleLogCount = getVisibleLogCount(panel);
-        const int maximumScroll = std::max(
-            0, static_cast<int>(state.logs.size()) - visibleLogCount);
+        const int maximumScroll =
+            std::max(0, static_cast<int>(state.logs.size()) - visibleLogCount);
         const int scrollOffset = std::clamp(_logScrollOffset, 0, maximumScroll);
-        const int firstLog = std::max(
-            0, static_cast<int>(state.logs.size()) - visibleLogCount -
-                   scrollOffset);
-        const int lastLog = std::min(
-            static_cast<int>(state.logs.size()), firstLog + visibleLogCount);
+        const int firstLog = std::max(0, static_cast<int>(state.logs.size()) -
+                                             visibleLogCount - scrollOffset);
+        const int lastLog = std::min(static_cast<int>(state.logs.size()),
+                                     firstLog + visibleLogCount);
         int textY = static_cast<int>(panel.y) + logPanelPadding;
 
         DrawRectangleRec(panel, logPanelColor);
@@ -126,8 +124,8 @@ namespace gui {
                  textY, logTitleSize, logTitleColor);
         textY += logTitleSize + logPanelPadding;
         for (int index = firstLog; index < lastLog; ++index) {
-            const std::string line =
-                truncateText(state.logs.at(static_cast<std::size_t>(index)), 42);
+            const std::string line = truncateText(
+                state.logs.at(static_cast<std::size_t>(index)), 42);
 
             DrawText(line.c_str(), static_cast<int>(panel.x) + logPanelPadding,
                      textY, logTextSize, hudSecondaryColor);

@@ -64,8 +64,13 @@ namespace gui {
         constexpr float playerTurnAnimationDuration = 0.45F;
         constexpr float playerTurnAnimationThreshold = 0.05F;
         constexpr float broadcastDisplayDuration = 2.0F;
-        constexpr float broadcastWaveMinRadius = 0.2F;
-        constexpr float broadcastWaveMaxRadius = 1.6F;
+        constexpr float broadcastWaveMinRadius = 0.6F;
+        constexpr float broadcastWaveMaxRadius = 4.8F;
+        constexpr float broadcastWaveDistortion = 0.075F;
+        constexpr float broadcastWaveHeight = 0.12F;
+        constexpr float broadcastWaveLineWidth = 1.6F;
+        constexpr int broadcastWaveCount = 3;
+        constexpr int broadcastWaveSegmentCount = 48;
         constexpr float playerBroadcastLabelOffset = 1.35F;
         constexpr int broadcastTextSize = 16;
         constexpr int broadcastLabelPadding = 6;
@@ -479,20 +484,62 @@ namespace gui {
         {
             const float progress =
                 1.0F - (remainingTime / broadcastDisplayDuration);
-            const float radius = lerpFloat(broadcastWaveMinRadius,
-                                           broadcastWaveMaxRadius, progress);
-            const Color waveColor = {
-                .r = 255,
-                .g = 232,
-                .b = 137,
-                .a = static_cast<unsigned char>(180.0F * (1.0F - progress))};
-            const Vector3 wavePosition = offsetOnSurface(
-                surface, 0.0F, 0.0F, playerSurfaceOffset * 0.5F);
-
             rlSetBlendMode(RL_BLEND_ADDITIVE);
-            DrawCircle3D(wavePosition, radius,
-                         rotationAxisForNormal(surface.normal),
-                         rotationAngleForNormal(surface.normal), waveColor);
+            rlSetLineWidth(broadcastWaveLineWidth);
+            for (int waveIndex = 0; waveIndex < broadcastWaveCount;
+                 ++waveIndex) {
+                const float waveProgress = std::clamp(
+                    progress - (static_cast<float>(waveIndex) * 0.16F), 0.0F,
+                    1.0F);
+                const float radius =
+                    lerpFloat(broadcastWaveMinRadius, broadcastWaveMaxRadius,
+                              waveProgress);
+                const float phase = (progress * fullTurn * 2.0F) +
+                                    static_cast<float>(waveIndex);
+                const float alpha =
+                    (1.0F - waveProgress) * (1.0F - (progress * 0.35F));
+                const Color waveColor = {
+                    .r = 221,
+                    .g = 236,
+                    .b = 247,
+                    .a = static_cast<unsigned char>(130.0F * alpha)};
+
+                rlBegin(RL_LINES);
+                rlColor4ub(waveColor.r, waveColor.g, waveColor.b, waveColor.a);
+                for (int segment = 0; segment < broadcastWaveSegmentCount;
+                     ++segment) {
+                    const float firstAngle =
+                        static_cast<float>(segment) /
+                        static_cast<float>(broadcastWaveSegmentCount) *
+                        fullTurn;
+                    const float secondAngle =
+                        static_cast<float>(segment + 1) /
+                        static_cast<float>(broadcastWaveSegmentCount) *
+                        fullTurn;
+                    const auto getWavePoint = [&](const float angle) {
+                        const float distortion =
+                            std::sin((angle * 5.0F) + phase) *
+                            (broadcastWaveDistortion * (1.0F + radius));
+                        const float distortedRadius = radius + distortion;
+
+                        return offsetOnSurface(
+                            surface, std::cos(angle) * distortedRadius,
+                            std::sin(angle) * distortedRadius,
+                            broadcastWaveHeight);
+                    };
+                    const Vector3 first = getWavePoint(firstAngle);
+                    const Vector3 second = getWavePoint(secondAngle);
+
+                    rlNormal3f(surface.normal.x, surface.normal.y,
+                               surface.normal.z);
+                    rlVertex3f(first.x, first.y, first.z);
+                    rlNormal3f(surface.normal.x, surface.normal.y,
+                               surface.normal.z);
+                    rlVertex3f(second.x, second.y, second.z);
+                }
+                rlEnd();
+            }
+            rlSetLineWidth(1.0F);
             rlSetBlendMode(RL_BLEND_ALPHA);
         }
 
