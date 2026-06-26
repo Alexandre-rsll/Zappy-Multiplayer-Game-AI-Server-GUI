@@ -129,6 +129,6 @@ namespace cli {
     {
         _options.push_back(configOption);
         _logger.debug() << "config option '" << configOption.key
-                       << "' registered." << std::endl;
+                        << "' registered." << std::endl;
     }
 } // namespace cli
