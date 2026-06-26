@@ -128,7 +128,7 @@ namespace cli {
     void CLIManager::registerConfigOption(const CLIOption &configOption)
     {
         _options.push_back(configOption);
-        _logger.info() << "config option '" << configOption.key
+        _logger.debug() << "config option '" << configOption.key
                        << "' registered." << std::endl;
     }
 } // namespace cli
