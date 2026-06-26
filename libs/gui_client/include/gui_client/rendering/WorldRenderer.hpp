@@ -13,6 +13,7 @@
 #include <optional>
 #include <random>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #include "gui_protocol/GameState.hpp"
@@ -23,7 +24,7 @@ namespace gui {
     class WorldRenderer {
     public:
         WorldRenderer();
-        ~WorldRenderer() = default;
+        ~WorldRenderer();
 
         WorldRenderer(const WorldRenderer &) = delete;
         WorldRenderer &operator=(const WorldRenderer &) = delete;
@@ -33,6 +34,30 @@ namespace gui {
         void render(const GameState &state);
 
     private:
+        enum class PlayerAnimation {
+            Idle,
+            Jump,
+            Turn,
+        };
+
+        struct PlayerRenderState {
+            float yaw = 0.0F;
+            float visualX = 0.0F;
+            float visualY = 0.0F;
+            float startX = 0.0F;
+            float startY = 0.0F;
+            float targetX = 0.0F;
+            float targetY = 0.0F;
+            float moveElapsed = 0.0F;
+            int targetTileX = 0;
+            int targetTileY = 0;
+            int level = 0;
+            float animationFrame = 0.0F;
+            float turnAnimationTime = 0.0F;
+            PlayerAnimation animation = PlayerAnimation::Idle;
+            bool moving = false;
+        };
+
         static constexpr int windowWidth = 1280;
         static constexpr int windowHeight = 720;
         static constexpr float transitionSpeed = 3.0F;
@@ -44,6 +69,8 @@ namespace gui {
         raylib::Shader _worldShader;
         raylib::Texture2D _skyboxTexture;
         std::optional<raylib::Model> _skyboxSphere;
+        std::optional<raylib::Model> _playerModel;
+        ModelAnimation *_playerAnimations = nullptr;
         std::array<std::optional<raylib::Model>, resourceCount> _resourceModels;
         std::vector<raylib::Texture2D> _grassTextures;
         std::vector<std::size_t> _tileTextureIndices;
@@ -56,8 +83,14 @@ namespace gui {
         float _orbitYaw = baseOrbitYaw;
         float _orbitPitch = baseOrbitPitch;
         float _orbitDistance = 0.0F;
+        std::unordered_map<int, PlayerRenderState> _playerStates;
+        int _playerAnimationCount = 0;
+        int _playerIdleAnimationIndex = -1;
+        int _playerJumpAnimationIndex = -1;
+        int _playerTurnAnimationIndex = -1;
 
         void _loadGrassTextures();
+        void _loadPlayerModel();
         void _loadResourceModels();
         void _loadSkybox();
         void _loadWorldShader();
@@ -66,7 +99,10 @@ namespace gui {
         void _updateWorldShader();
         void _updateTransition(float deltaTime);
 
-        void _drawWorld(const GameState &state, int width, int height) const;
+        void _drawWorld(const GameState &state, int width, int height,
+                        float deltaTime);
+        void _drawPlayers(const GameState &state, int width, int height,
+                          float deltaTime);
         void _drawResources(const GameState &state, int width,
                             int height) const;
         void _drawSkybox(float worldSpan) const;

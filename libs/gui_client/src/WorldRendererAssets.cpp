@@ -1,0 +1,148 @@
+/*
+** EPITECH PROJECT, 2026
+** zappy
+** File description:
+** WorldRenderer
+*/
+
+#include "WorldRendererInternals.hpp"
+
+namespace gui {
+
+    void WorldRenderer::_loadWorldShader()
+    {
+        const std::filesystem::path shaderRoot = assetsPath() / "shaders";
+        const std::filesystem::path vertexPath =
+            shaderRoot / "world_lighting.vs";
+        const std::filesystem::path fragmentPath =
+            shaderRoot / "world_lighting.fs";
+
+        _worldShader =
+            raylib::Shader(vertexPath.string(), fragmentPath.string());
+    }
+
+    void WorldRenderer::_loadSkybox()
+    {
+        const std::filesystem::path skyboxTexturePath =
+            assetsPath() / "textures" / "skybox.jpeg";
+
+        _skyboxTexture = raylib::Texture2D(skyboxTexturePath.string());
+        SetTextureFilter(_skyboxTexture, TEXTURE_FILTER_BILINEAR);
+        SetTextureWrap(_skyboxTexture, TEXTURE_WRAP_REPEAT);
+        _skyboxSphere.emplace(buildSkyboxMesh());
+        SetMaterialTexture(&_skyboxSphere->materials[0], MATERIAL_MAP_DIFFUSE,
+                           _skyboxTexture);
+    }
+
+    void WorldRenderer::_updateWorldShader()
+    {
+        const Vector3 normalizedSunDirection = Vector3Normalize(sunDirection);
+        const auto sun = colorToShaderValue(sunColor);
+        const auto ambient = colorToShaderValue(ambientLightColor);
+        constexpr std::array diffuse = {1.0F, 1.0F, 1.0F, 1.0F};
+
+        _worldShader.SetValue(_worldShader.GetLocation("lightDirection"),
+                              &normalizedSunDirection, SHADER_UNIFORM_VEC3);
+        _worldShader.SetValue(_worldShader.GetLocation("lightColor"),
+                              sun.data(), SHADER_UNIFORM_VEC4);
+        _worldShader.SetValue(_worldShader.GetLocation("ambientColor"),
+                              ambient.data(), SHADER_UNIFORM_VEC4);
+        _worldShader.SetValue(_worldShader.GetLocation("viewPosition"),
+                              &_camera.position, SHADER_UNIFORM_VEC3);
+        _worldShader.SetValue(_worldShader.GetLocation("rimStrength"),
+                              &rimLightStrength, SHADER_UNIFORM_FLOAT);
+        _worldShader.SetValue(_worldShader.GetLocation("colDiffuse"),
+                              diffuse.data(), SHADER_UNIFORM_VEC4);
+    }
+
+    void WorldRenderer::_loadGrassTextures()
+    {
+        const std::filesystem::path textureRoot = assetsPath() / "textures";
+
+        for (int index = firstGrassTextureIndex; index <= lastGrassTextureIndex;
+             ++index) {
+            const std::filesystem::path texturePath =
+                textureRoot / ("grass" + std::to_string(index) + ".png");
+
+            if (!std::filesystem::exists(texturePath)) {
+                continue;
+            }
+            _grassTextures.emplace_back(texturePath.string());
+            SetTextureFilter(_grassTextures.back(), TEXTURE_FILTER_POINT);
+            SetTextureWrap(_grassTextures.back(), TEXTURE_WRAP_CLAMP);
+        }
+        if (_grassTextures.empty()) {
+            throw std::runtime_error("No grass texture found in " +
+                                     textureRoot.string());
+        }
+    }
+
+    void WorldRenderer::_loadResourceModels()
+    {
+        const std::filesystem::path resourceRoot =
+            assetsPath() / "objects" / "resources";
+
+        for (std::size_t index = 0; index < resourceModelNames.size();
+             ++index) {
+            const std::filesystem::path modelPath =
+                resourceRoot /
+                (std::string(resourceModelNames.at(index)) + ".gltf");
+
+            _resourceModels.at(index).emplace(modelPath.string());
+            for (int materialIndex = 0;
+                 materialIndex < _resourceModels.at(index)->materialCount;
+                 ++materialIndex) {
+                _resourceModels.at(index)->materials[materialIndex].shader =
+                    _worldShader;
+            }
+        }
+    }
+
+    void WorldRenderer::_loadPlayerModel()
+    {
+        const std::filesystem::path playerModelPath =
+            assetsPath() / "objects" / "slime.gltf";
+
+        _playerModel.emplace(playerModelPath.string());
+        _playerAnimations =
+            LoadModelAnimations(playerModelPath.string().c_str(),
+                                &_playerAnimationCount);
+        _playerIdleAnimationIndex =
+            findAnimationIndex(_playerAnimations, _playerAnimationCount,
+                               "idle");
+        _playerJumpAnimationIndex =
+            findAnimationIndex(_playerAnimations, _playerAnimationCount,
+                               "jump");
+        _playerTurnAnimationIndex =
+            findAnimationIndex(_playerAnimations, _playerAnimationCount,
+                               "turn");
+        std::cerr << "[GUI DEBUG] loaded player model: "
+                  << playerModelPath.string() << " meshes="
+                  << _playerModel->meshCount << " materials="
+                  << _playerModel->materialCount << " animations="
+                  << _playerAnimationCount << " idle="
+                  << _playerIdleAnimationIndex << " jump="
+                  << _playerJumpAnimationIndex << " turn="
+                  << _playerTurnAnimationIndex << '\n';
+    }
+
+    void WorldRenderer::_refreshTileTextures(const int width, const int height)
+    {
+        if (_knownWidth == width && _knownHeight == height) {
+            return;
+        }
+
+        _knownWidth = width;
+        _knownHeight = height;
+        _tileTextureIndices.clear();
+        _tileTextureIndices.resize(static_cast<std::size_t>(width) * height);
+
+        std::uniform_int_distribution<std::size_t> distribution(
+            0, _grassTextures.size() - 1);
+
+        for (std::size_t &textureIndex : _tileTextureIndices) {
+            textureIndex = distribution(_randomGenerator);
+        }
+    }
+
+} // namespace gui
