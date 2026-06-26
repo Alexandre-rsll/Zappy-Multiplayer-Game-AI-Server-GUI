@@ -3,7 +3,7 @@ from __future__ import annotations
 from zappy_ai.config.roles_config import SurvivorConfig
 from zappy_ai.decision import actions
 from zappy_ai.decision.behaviour_tree import Node, condition, selector, sequence
-from zappy_ai.decision.navigation import navigate_towards
+from zappy_ai.decision.navigation import seek_resource
 
 
 def is_triggered(bot, config: SurvivorConfig) -> bool:
@@ -15,7 +15,7 @@ def _has_food_here(bot) -> bool:
 
 
 def _seek_food(bot):
-    return navigate_towards(bot, lambda tile: "food" in tile.objects)
+    return seek_resource(bot, "food")
 
 
 def build_tree(_config: SurvivorConfig) -> Node:
