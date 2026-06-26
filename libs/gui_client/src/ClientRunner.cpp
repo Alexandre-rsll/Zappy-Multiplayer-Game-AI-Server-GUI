@@ -5,17 +5,16 @@
 ** ClientRunner
 */
 
-#include <chrono>
 #include <iostream>
 #include <stdexcept>
 #include <string>
-#include <thread>
 #include <vector>
 
 #include "cli/CLIManager.hpp"
-#include "gui_client/GUIClient.hpp"
 #include "gui_client/GUIConfig.hpp"
 #include "gui_client/ClientRunner.hpp"
+#include "gui_client/GUIClient.hpp"
+#include "gui_client/rendering/WorldRenderer.hpp"
 
 namespace gui {
     static void registerOptions(cli::CLIManager &manager)
@@ -76,12 +75,13 @@ namespace gui {
             }
             GUIConfig config = buildConfig(manager);
             GUIClient client(config);
+            WorldRenderer renderer;
+
             client.startProtocolThread();
-            while (client.isRunning()) {
+            while (client.isRunning() && !renderer.shouldClose()) {
                 const GameState state = client.getGameStateSnapshot();
-                (void)state;
-                std::this_thread::sleep_for(
-                    std::chrono::milliseconds(gui::guiLoopSleepMs));
+
+                renderer.render(state);
             }
             client.stop();
         } catch (const std::exception &exception) {

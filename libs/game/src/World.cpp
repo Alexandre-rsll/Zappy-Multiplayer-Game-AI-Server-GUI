@@ -237,16 +237,6 @@ bool World::canElevate(const std::shared_ptr<Trantorian> &player) const
            isEnoughResources(player);
 }
 
-bool World::incantationInProgress(
-    const std::shared_ptr<Trantorian> &player) const
-{
-    const Tile &tile = _map[(player->getY() * _width) + player->getX()];
-
-    return std::ranges::any_of(
-        tile.trantorian,
-        [](const std::shared_ptr<Trantorian> &t) { return t->isFrozen(); });
-}
-
 std::vector<std::shared_ptr<Trantorian>>
 World::startElevation(const std::shared_ptr<Trantorian> &player) const
 {
@@ -272,7 +262,7 @@ World::finishElevation(const std::shared_ptr<Trantorian> &player)
     Tile &tile = _map[(player->getY() * _width) + player->getX()];
 
     for (const auto &trantorian : tile.trantorian) {
-        if (trantorian->getLvl() == lvl && trantorian->isFrozen()) {
+        if (trantorian->getLvl() == lvl) {
             result.participants.push_back(trantorian);
         }
     }

@@ -61,6 +61,7 @@ namespace gui {
 
         static int _parseId(const std::string &raw);
         static std::string _readRemainingMessage(std::istringstream &stream);
+        void _appendLog(const std::string &command, const std::string &line);
     };
 } // namespace gui
 
