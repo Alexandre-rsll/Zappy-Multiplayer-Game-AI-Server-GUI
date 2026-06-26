@@ -4,9 +4,14 @@ import os
 import sys
 
 _REPO_ROOT = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(_REPO_ROOT, "ai", "src"))
 
-from zappy_ai.__main__ import main
+if "--rl" in sys.argv:
+    sys.argv.remove("--rl")
+    sys.path.insert(0, os.path.join(_REPO_ROOT, "bonus", "ai", "src"))
+    from zappy_ai_rl.__main__ import main
+else:
+    sys.path.insert(0, os.path.join(_REPO_ROOT, "ai", "src"))
+    from zappy_ai.__main__ import main
 
 if __name__ == "__main__":
     raise SystemExit(main())
