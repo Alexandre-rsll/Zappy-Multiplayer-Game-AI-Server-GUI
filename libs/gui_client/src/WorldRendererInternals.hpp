@@ -54,10 +54,12 @@ namespace gui {
         constexpr float resourceRingRadius = 0.28F;
         constexpr float resourceStackHeight = 0.10F;
         constexpr int maxVisibleStackPerResource = 3;
-        constexpr float playerModelScale = 2.4F;
+        constexpr float playerModelScale = 1.68F;
         constexpr float playerSurfaceOffset = 0.28F;
+        constexpr float eggModelScale = 0.50F;
+        constexpr float eggGroundClearance = -0.02F;
         constexpr float playerModelYawOffset = -pi * 0.5F;
-        constexpr float playerTorusYawOffset = -pi * 0.5F;
+        constexpr float playerTorusYawOffset = pi;
         constexpr float playerTurnSpeed = 8.0F;
         constexpr float playerMoveDuration = 0.22F;
         constexpr float playerAnimationFrameRate = 1000.0F / 17.0F;
@@ -214,9 +216,9 @@ namespace gui {
                 static_cast<float>(minorTiles) * tileWorldSize / fullTurn;
             const float majorRadiusFromTiles =
                 static_cast<float>(majorTiles) * tileWorldSize / fullTurn;
-            const float minimumMajorRadius =
-                std::max(layout.minorRadius + torusMinimumInnerRadius,
-                         layout.minorRadius * torusMinimumMajorToMinorRatio);
+            const float minimumMajorRadius = std::max(
+                layout.minorRadius + torusMinimumInnerRadius,
+                layout.minorRadius * torusMinimumMajorToMinorRatio);
 
             layout.majorRadius =
                 std::max(majorRadiusFromTiles, minimumMajorRadius);
@@ -248,14 +250,15 @@ namespace gui {
                     tileY / static_cast<float>(height) * fullTurn};
         }
 
-        [[nodiscard]] TileSurface getTileSurfaceAt(const float x, const float y,
+        [[nodiscard]] TileSurface getTileSurfaceAt(const float x,
+                                                   const float y,
                                                    const int width,
                                                    const int height,
                                                    const float morph)
         {
             const TorusLayout layout = buildTorusLayout(width, height);
-            const auto angles =
-                getTorusAngles(layout, width, height, x + 0.5F, y + 0.5F);
+            const auto angles = getTorusAngles(layout, width, height,
+                                               x + 0.5F, y + 0.5F);
             const Vector3 flatCenter = {
                 .x = (x + 0.5F - (static_cast<float>(width) / 2.0F)) *
                      tileWorldSize,
@@ -271,10 +274,12 @@ namespace gui {
                                   .z = std::cos(angles[0])});
             const Vector3 torusMinorTangent = Vector3Normalize(
                 Vector3CrossProduct(torusMajorTangent, torusNormalValue));
-            const Vector3 torusRight =
-                layout.yIsMajorAxis ? torusMinorTangent : torusMajorTangent;
-            const Vector3 torusForward =
-                layout.yIsMajorAxis ? torusMajorTangent : torusMinorTangent;
+            const Vector3 torusRight = layout.yIsMajorAxis
+                                           ? torusMinorTangent
+                                           : torusMajorTangent;
+            const Vector3 torusForward = layout.yIsMajorAxis
+                                             ? torusMajorTangent
+                                             : torusMinorTangent;
             TileSurface surface{};
 
             surface.center = morphedVertex(flatCenter, torusCenter, morph);
@@ -325,8 +330,10 @@ namespace gui {
                                                      const int limit)
         {
             const float targetValue = static_cast<float>(target);
-            const float wrappedAbove = targetValue + static_cast<float>(limit);
-            const float wrappedBelow = targetValue - static_cast<float>(limit);
+            const float wrappedAbove =
+                targetValue + static_cast<float>(limit);
+            const float wrappedBelow =
+                targetValue - static_cast<float>(limit);
             float closest = targetValue;
 
             if (std::abs(wrappedAbove - current) <
@@ -343,19 +350,20 @@ namespace gui {
         [[nodiscard]] float playerYawForOrientation(const int orientation)
         {
             switch (orientation) {
-            case 1:
-                return pi;
-            case 2:
-                return pi * 0.5F;
-            case 4:
-                return -pi * 0.5F;
-            case 3:
-            default:
-                return 0.0F;
+                case 1:
+                    return pi;
+                case 2:
+                    return pi * 0.5F;
+                case 4:
+                    return -pi * 0.5F;
+                case 3:
+                default:
+                    return 0.0F;
             }
         }
 
-        [[nodiscard]] float shortestAngleDelta(const float from, const float to)
+        [[nodiscard]] float shortestAngleDelta(const float from,
+                                               const float to)
         {
             return std::atan2(std::sin(to - from), std::cos(to - from));
         }
@@ -364,7 +372,8 @@ namespace gui {
                                                const float target,
                                                const float deltaTime)
         {
-            const float amount = 1.0F - std::exp(-playerTurnSpeed * deltaTime);
+            const float amount =
+                1.0F - std::exp(-playerTurnSpeed * deltaTime);
 
             return current + (shortestAngleDelta(current, target) * amount);
         }
@@ -372,9 +381,9 @@ namespace gui {
         [[nodiscard]] Vector3 playerForwardOnSurface(const TileSurface &surface,
                                                      const float yaw)
         {
-            return Vector3Normalize(
-                Vector3Add(Vector3Scale(surface.forward, std::cos(yaw)),
-                           Vector3Scale(surface.right, std::sin(yaw))));
+            return Vector3Normalize(Vector3Add(
+                Vector3Scale(surface.forward, std::cos(yaw)),
+                Vector3Scale(surface.right, std::sin(yaw))));
         }
 
         [[nodiscard]] Matrix buildPlayerTransform(const TileSurface &surface,
@@ -420,8 +429,8 @@ namespace gui {
         }
 
         [[nodiscard]] int findAnimationIndex(
-            const std::vector<raylib::ModelAnimation> &animations,
-            const std::string_view name)
+                                             const std::vector<raylib::ModelAnimation> &animations,
+                                             const std::string_view name)
         {
             for (std::size_t index = 0; index < animations.size(); ++index) {
                 if (std::string_view(animations.at(index).name) == name) {
@@ -439,10 +448,11 @@ namespace gui {
                 static_cast<std::size_t>(animationIndex) >= animations.size()) {
                 return playerMoveDuration;
             }
-            return static_cast<float>(std::max(
-                       animations.at(static_cast<std::size_t>(animationIndex))
-                           .GetFrameCount(),
-                       1)) /
+            return static_cast<float>(
+                       std::max(animations.at(static_cast<std::size_t>(
+                                    animationIndex))
+                                    .GetFrameCount(),
+                                1)) /
                    playerAnimationFrameRate;
         }
 
@@ -484,6 +494,9 @@ namespace gui {
             const Vector3 axis = Vector3CrossProduct(cameraUp, normal);
 
             if (Vector3Length(axis) < 0.001F) {
+                if (Vector3DotProduct(cameraUp, normal) < 0.0F) {
+                    return {.x = 1.0F, .y = 0.0F, .z = 0.0F};
+                }
                 return cameraUp;
             }
             return Vector3Normalize(axis);
@@ -504,11 +517,11 @@ namespace gui {
             for (int waveIndex = 0; waveIndex < broadcastWaveCount;
                  ++waveIndex) {
                 const float waveProgress = std::clamp(
-                    progress - (static_cast<float>(waveIndex) * 0.16F), 0.0F,
-                    1.0F);
-                const float radius =
-                    lerpFloat(broadcastWaveMinRadius, broadcastWaveMaxRadius,
-                              waveProgress);
+                    progress - (static_cast<float>(waveIndex) * 0.16F),
+                    0.0F, 1.0F);
+                const float radius = lerpFloat(
+                    broadcastWaveMinRadius, broadcastWaveMaxRadius,
+                    waveProgress);
                 const float phase = (progress * fullTurn * 2.0F) +
                                     static_cast<float>(waveIndex);
                 const float alpha =
@@ -525,15 +538,13 @@ namespace gui {
                      ++segment) {
                     const float firstAngle =
                         static_cast<float>(segment) /
-                        static_cast<float>(broadcastWaveSegmentCount) *
-                        fullTurn;
+                        static_cast<float>(broadcastWaveSegmentCount) * fullTurn;
                     const float secondAngle =
                         static_cast<float>(segment + 1) /
-                        static_cast<float>(broadcastWaveSegmentCount) *
-                        fullTurn;
+                        static_cast<float>(broadcastWaveSegmentCount) * fullTurn;
                     const auto getWavePoint = [&](const float angle) {
-                        const float distortion =
-                            std::sin((angle * 5.0F) + phase) *
+                        const float distortion = std::sin(
+                            (angle * 5.0F) + phase) *
                             (broadcastWaveDistortion * (1.0F + radius));
                         const float distortedRadius = radius + distortion;
 

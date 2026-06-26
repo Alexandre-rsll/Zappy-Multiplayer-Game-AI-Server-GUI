@@ -23,7 +23,34 @@ namespace gui {
             }
         }
         _drawResources(state, width, height);
+        _drawEggs(state, width, height);
         _drawPlayers(state, width, height, deltaTime);
+    }
+
+    void WorldRenderer::_drawEggs(const GameState &state, const int width,
+                                  const int height) const
+    {
+        const float morph = smoothStep(_donutFactor);
+
+        if (!_eggModel.has_value()) {
+            return;
+        }
+        for (const auto &[id, egg] : state.eggs) {
+            static_cast<void>(id);
+            const int x = wrapCoordinate(egg.x, width);
+            const int y = wrapCoordinate(egg.y, height);
+            const TileSurface surface =
+                getTileSurface(x, y, width, height, morph);
+            const Vector3 position = offsetOnSurface(
+                surface, 0.0F, 0.0F, _eggSurfaceOffset);
+
+            _eggModel->Draw(position, rotationAxisForNormal(surface.normal),
+                            rotationAngleForNormal(surface.normal),
+                            Vector3{.x = eggModelScale,
+                                    .y = eggModelScale,
+                                    .z = eggModelScale},
+                            WHITE);
+        }
     }
 
     void WorldRenderer::_drawResources(const GameState &state, const int width,
@@ -208,8 +235,8 @@ namespace gui {
                            hudSecondaryColor);
 
         if (!state.lastServerMessage.empty()) {
-            raylib::Text::Draw(state.lastServerMessage, hudMessageX, hudTitleY,
-                               hudTextSize, hudMessageColor);
+            raylib::Text::Draw(state.lastServerMessage, hudMessageX,
+                               hudTitleY, hudTextSize, hudMessageColor);
         }
     }
 

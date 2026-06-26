@@ -22,6 +22,7 @@ namespace gui {
         _loadWorldShader();
         _loadSkybox();
         _loadGrassTextures();
+        _loadEggModel();
         _loadPlayerModel();
         _loadResourceModels();
     }

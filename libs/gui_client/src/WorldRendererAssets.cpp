@@ -7,8 +7,6 @@
 
 #include "WorldRendererInternals.hpp"
 
-#include <iostream>
-
 namespace gui {
 
     void WorldRenderer::_loadAudio()
@@ -178,24 +176,49 @@ namespace gui {
         }
     }
 
+    void WorldRenderer::_loadEggModel()
+    {
+        const std::filesystem::path eggModelPath =
+            assetsPath() / "objects" / "egg.glb";
+
+        _eggModel.emplace(eggModelPath.string());
+        const BoundingBox bounds = _eggModel->GetBoundingBox();
+
+        _eggSurfaceOffset =
+            (-bounds.min.y * eggModelScale) + eggGroundClearance;
+        for (int materialIndex = 0; materialIndex < _eggModel->materialCount;
+             ++materialIndex) {
+            _eggModel->materials[materialIndex].shader = _worldShader;
+        }
+    }
+
     void WorldRenderer::_loadPlayerModel()
     {
-        const std::filesystem::path playerModelPath =
-            assetsPath() / "objects" / "slime.gltf";
+        const std::filesystem::path playerModelRoot = assetsPath() / "objects";
 
-        _playerModel.emplace(playerModelPath.string());
-        _playerAnimations =
-            raylib::ModelAnimation::Load(playerModelPath.string());
+        for (std::size_t index = 0; index < _playerModels.size(); ++index) {
+            const std::filesystem::path playerModelPath =
+                playerModelRoot /
+                ("slime_level" + std::to_string(index + 1) + ".gltf");
+
+            _playerModels.at(index).emplace(playerModelPath.string());
+            for (int materialIndex = 0;
+                 materialIndex < _playerModels.at(index)->materialCount;
+                 ++materialIndex) {
+                _playerModels.at(index)->materials[materialIndex].shader =
+                    _worldShader;
+            }
+        }
+        const std::filesystem::path animationPath =
+            playerModelRoot / "slime_level1.gltf";
+        _playerAnimations = raylib::ModelAnimation::Load(
+            animationPath.string());
         _playerIdleAnimationIndex =
             findAnimationIndex(_playerAnimations, "idle");
         _playerJumpAnimationIndex =
             findAnimationIndex(_playerAnimations, "jump");
         _playerTurnAnimationIndex =
             findAnimationIndex(_playerAnimations, "turn");
-        std::cout << "animation " << _playerIdleAnimationIndex << std::endl;
-        std::cout << "animation " << _playerJumpAnimationIndex << std::endl;
-        std::cout << "animation " << _playerTurnAnimationIndex << std::endl;
-        std::cout << "nininin " << _playerAnimations.size() << std::endl;
     }
 
     void WorldRenderer::_refreshTileTextures(const int width, const int height)

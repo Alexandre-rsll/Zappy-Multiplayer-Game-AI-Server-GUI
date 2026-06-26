@@ -73,6 +73,7 @@ namespace gui {
         static constexpr float transitionSpeed = 3.0F;
         static constexpr float baseOrbitYaw = 0.25F;
         static constexpr float baseOrbitPitch = 0.52F;
+        static constexpr std::size_t playerLevelCount = 8;
 
         raylib::Window _window;
         raylib::Camera3D _camera;
@@ -82,7 +83,9 @@ namespace gui {
         std::optional<raylib::Music> _backgroundMusic;
         std::optional<raylib::Music> _evolutionMusic;
         std::optional<raylib::Model> _skyboxSphere;
-        std::optional<raylib::Model> _playerModel;
+        std::optional<raylib::Model> _eggModel;
+        std::array<std::optional<raylib::Model>, playerLevelCount>
+            _playerModels;
         std::vector<raylib::ModelAnimation> _playerAnimations;
         std::array<std::optional<raylib::Model>, resourceCount> _resourceModels;
         std::vector<raylib::Texture2D> _grassTextures;
@@ -96,6 +99,7 @@ namespace gui {
         float _orbitYaw = baseOrbitYaw;
         float _orbitPitch = baseOrbitPitch;
         float _orbitDistance = 0.0F;
+        float _eggSurfaceOffset = 0.0F;
         std::unordered_map<int, PlayerRenderState> _playerStates;
         int _playerIdleAnimationIndex = -1;
         int _playerJumpAnimationIndex = -1;
@@ -113,6 +117,7 @@ namespace gui {
         void _loadNextBackgroundMusic();
         void _updateAudio(const GameState &state);
         void _loadGrassTextures();
+        void _loadEggModel();
         void _loadPlayerModel();
         void _loadResourceModels();
         void _loadSkybox();
@@ -131,6 +136,7 @@ namespace gui {
                           float deltaTime);
         void _drawResources(const GameState &state, int width,
                             int height) const;
+        void _drawEggs(const GameState &state, int width, int height) const;
         void _drawSkybox(float worldSpan) const;
         void _drawTile(int x, int y, int width, int height,
                        const raylib::Texture2D &texture) const;
