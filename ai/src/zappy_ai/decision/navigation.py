@@ -49,3 +49,26 @@ def navigate_towards_position(bot, target: tuple[int, int]) -> Status:
 
     forward, lateral = bot.mental_map.heading_to(target)
     return _step_towards(bot, forward, lateral)
+
+
+def seek_resource(bot, resource: str) -> Status:
+    pos = bot.mental_map.position()
+
+    if bot.seek_position == pos:
+        bot.seek_position = None
+        bot.last_look = None
+        return actions.look(bot)
+
+    if bot.last_look is not None and any(
+        resource in tile.objects for tile in bot.last_look
+    ):
+        bot.seek_position = None
+        return navigate_towards(bot, lambda tile: resource in tile.objects)
+
+    if bot.seek_position is None:
+        bot.seek_position = bot.mental_map.nearest_known(resource)
+    if bot.seek_position is not None:
+        bot.last_look = None
+        return navigate_towards_position(bot, bot.seek_position)
+
+    return navigate_towards(bot, lambda tile: resource in tile.objects)
