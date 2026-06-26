@@ -63,6 +63,7 @@ def fork(bot) -> Status:
     def _on_complete(lines: list[str]) -> None:
         if lines[-1] == "ok":
             bot.free_slots += 1
+            bot.forks_done += 1
 
     bot.send(messages.FORK, on_complete=_on_complete)
     return Status.RUNNING
