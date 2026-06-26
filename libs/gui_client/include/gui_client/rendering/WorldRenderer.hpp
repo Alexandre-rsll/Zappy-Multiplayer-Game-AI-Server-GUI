@@ -40,6 +40,12 @@ namespace gui {
             Turn,
         };
 
+        enum class Selection {
+            None,
+            Tile,
+            Player,
+        };
+
         struct PlayerRenderState {
             float yaw = 0.0F;
             float visualX = 0.0F;
@@ -92,6 +98,10 @@ namespace gui {
         int _playerJumpAnimationIndex = -1;
         int _playerTurnAnimationIndex = -1;
         int _backgroundMusicIndex = -1;
+        Selection _selection = Selection::None;
+        int _selectedTileX = 0;
+        int _selectedTileY = 0;
+        int _selectedPlayerId = 0;
 
         void _loadAudio();
         void _unloadAudio();
@@ -106,6 +116,7 @@ namespace gui {
         void _updateCamera(int width, int height, float deltaTime);
         void _updateWorldShader();
         void _updateTransition(float deltaTime);
+        void _updateSelection(const GameState &state, int width, int height);
 
         void _drawWorld(const GameState &state, int width, int height,
                         float deltaTime);
@@ -117,6 +128,8 @@ namespace gui {
         void _drawTile(int x, int y, int width, int height,
                        const raylib::Texture2D &texture) const;
         void _drawHud(const GameState &state, int width, int height) const;
+        void _drawSelectionInfo(const GameState &state, int width,
+                                int height) const;
     };
 
 } // namespace gui

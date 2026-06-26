@@ -63,8 +63,10 @@ namespace gui {
         _worldShader.BeginMode();
         _drawWorld(state, width, height, deltaTime);
         _worldShader.EndMode();
+        _updateSelection(state, width, height);
         _camera.EndMode();
         _drawHud(state, width, height);
+        _drawSelectionInfo(state, width, height);
         EndDrawing();
     }
 
