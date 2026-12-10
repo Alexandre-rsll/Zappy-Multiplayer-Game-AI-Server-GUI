@@ -189,4 +189,4 @@ Built in 6 weeks at Epitech (module G-YEP-400), graded A. I worked across the en
 
 ### Team
 
-Team of 4 at Epitech.
+Team of 6 at Epitech.
